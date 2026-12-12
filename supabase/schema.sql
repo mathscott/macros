@@ -101,8 +101,8 @@ begin
     raise exception 'O estado precisa conter listas de alimentos e dias.';
   end if;
 
-  delete from public.dias;
-  delete from public.alimentos;
+  delete from public.dias where id is not null;
+  delete from public.alimentos where id is not null;
 
   for v_food in select value from jsonb_array_elements(p_payload->'alimentos')
   loop
