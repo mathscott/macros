@@ -1,32 +1,34 @@
-# Configuração do Netlify + Supabase
+# Netlify + Supabase sem login no app
+
+O app não usa mais login ou cadastro do Supabase. Os dados ficam compartilhados por quem acessar o mesmo site; proteja o site inteiro com o controle de acesso/senha do Netlify.
 
 ## 1. Preparar o banco
 
 1. Crie um projeto no Supabase.
-2. No **SQL Editor**, execute [`supabase/schema.sql`](./supabase/schema.sql). O script cria as tabelas usadas pelo app e ativa políticas RLS para que cada conta só acesse os próprios dados.
-3. Em **Authentication → URL Configuration**, defina a URL do site publicado como **Site URL** e adicione também `http://localhost:8888/**` em **Redirect URLs**. Inclua o domínio Netlify em Redirect URLs se for diferente do Site URL.
-4. Em **Project Settings → API Keys**, copie a **Project URL** e a **Publishable key**. Não use a Secret key nem `service_role`.
+2. No **SQL Editor**, execute [`supabase/schema.sql`](./supabase/schema.sql). As tabelas não têm `user_id` nem políticas por usuário: o RLS fica habilitado e somente a função do servidor recebe acesso.
+3. Em **Project Settings → API Keys**, copie a **Project URL** e a chave **service_role**. A chave service_role é secreta e deve ficar somente nas variáveis de ambiente do Netlify/local; nunca a coloque no HTML, no GitHub ou em uma variável pública do frontend.
+
+Se você já executou o schema anterior, faça backup antes: o novo script remove a coluna `user_id` e transforma os dados existentes em um conjunto compartilhado no site.
 
 ## 2. Publicar no Netlify
 
 1. Importe este projeto no Netlify a partir do repositório Git.
-2. Em **Site configuration → Environment variables**, crie:
+2. Ative a proteção de acesso/senha do site no Netlify. Um repositório privado, por si só, não torna o site nem as funções privadas.
+3. Em **Site configuration → Environment variables**, crie:
    - `SUPABASE_URL`: a Project URL do Supabase.
-   - `SUPABASE_PUBLISHABLE_KEY`: a Publishable key do Supabase.
-3. Faça um novo deploy para que a função do Netlify receba as variáveis.
+   - `SUPABASE_SERVICE_ROLE_KEY`: a chave secreta service_role do Supabase.
+4. Faça um novo deploy para que a função do Netlify receba as variáveis.
 
-O `netlify.toml` já configura a pasta publicada, `index.html` na raiz e `netlify/functions` para as funções. A função `/.netlify/functions/supabase-config` entrega ao navegador somente a URL e a chave publicável; não coloque chaves secretas no frontend ou nas variáveis usadas por essa função.
+O `netlify.toml` já configura a pasta publicada e `netlify/functions`. O navegador conversa com `/.netlify/functions/cloud-data`; somente essa função usa a chave service_role para acessar o banco.
+
+Depois do deploy, teste `https://SEU_SITE/.netlify/functions/cloud-data` em uma janela anônima. O Netlify deve exigir a mesma autenticação de acesso do site; se o endereço retornar os dados em JSON sem pedir acesso, não deixe a função publicada até restringir esse endpoint.
 
 ## 3. Rodar localmente
 
-Instale as dependências com `npm install`, copie `.env.example` para `.env` e preencha as mesmas duas variáveis do projeto Supabase. Depois rode:
+Instale as dependências com `npm install`, copie `.env.example` para `.env` e preencha as duas variáveis do projeto Supabase. Depois rode:
 
 ```sh
 npm run dev
 ```
 
 Abra `http://localhost:8888`. O arquivo `.env` é ignorado pelo Git; nunca o envie ao repositório.
-
-## 4. Primeiro acesso
-
-Abra o site, crie uma conta e confirme o e-mail caso a confirmação esteja habilitada no Supabase. Depois entre com essa conta. Se as variáveis ainda não estiverem configuradas ou a função não estiver implantada, a tela de login mostrará um erro de configuração.
