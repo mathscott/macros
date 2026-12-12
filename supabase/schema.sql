@@ -172,3 +172,5 @@ $$;
 
 revoke all on function public.save_app_state(jsonb) from public, anon, authenticated;
 grant execute on function public.save_app_state(jsonb) to service_role;
+
+notify pgrst, 'reload schema';

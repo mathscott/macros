@@ -14,6 +14,8 @@ O app não usa mais login ou cadastro do Supabase. Os dados ficam compartilhados
 
 Se você já executou o schema anterior, faça backup antes: o novo script remove a coluna `user_id` e transforma os dados existentes em um conjunto compartilhado no site.
 
+Se a função retornar `Could not find the function public.save_app_state(p_payload) in the schema cache`, execute o schema atualizado no SQL Editor do Supabase. O script termina notificando o PostgREST para recarregar o cache. Se necessário, execute também `notify pgrst, 'reload schema';` após o script.
+
 ## 2. Publicar no Netlify
 
 1. Importe este projeto no Netlify a partir do repositório Git.
