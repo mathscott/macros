@@ -82,13 +82,17 @@ exports.handler=async function(event){
         supabaseRequest(apiUrl,"alimentos?select=*&order=nome.asc"),
         supabaseRequest(apiUrl,"dias?select=*&order=data.asc"),
         supabaseRequest(apiUrl,"refeicoes?select=*&order=ordem.asc"),
-        supabaseRequest(apiUrl,"consumo?select=*")
+        supabaseRequest(apiUrl,"consumo?select=*"),
+        supabaseRequest(apiUrl,"receitas?select=*&order=nome.asc"),
+        supabaseRequest(apiUrl,"receita_ingredientes?select=*")
       ]);
       return jsonResponse(200,{
         foods:results[0]||[],
         days:results[1]||[],
         meals:results[2]||[],
-        consumption:results[3]||[]
+        consumption:results[3]||[],
+        recipes:results[4]||[],
+        recipeIngredients:results[5]||[]
       });
     }catch(error){
       console.error("Erro ao carregar dados do Supabase:",error);
@@ -103,8 +107,9 @@ exports.handler=async function(event){
     }catch(error){
       return jsonResponse(400,{error:"Envie um corpo JSON válido."});
     }
-    if(!payload||!Array.isArray(payload.alimentos)||!Array.isArray(payload.dias)){
-      return jsonResponse(400,{error:"O JSON precisa conter as listas alimentos e dias."});
+    if(!payload||!Array.isArray(payload.alimentos)||!Array.isArray(payload.dias)||
+      !Array.isArray(payload.receitas)){
+      return jsonResponse(400,{error:"O JSON precisa conter as listas alimentos, dias e receitas."});
     }
     try{
       await supabaseRequest(apiUrl,"rpc/save_app_state",{

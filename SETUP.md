@@ -5,7 +5,7 @@ O app não usa mais login ou cadastro do Supabase. Os dados ficam compartilhados
 ## 1. Preparar o banco
 
 1. Crie um projeto no Supabase.
-2. No **SQL Editor**, execute [`supabase/schema.sql`](./supabase/schema.sql). As tabelas não têm `user_id` nem políticas por usuário: o RLS fica habilitado e somente a função do servidor recebe acesso.
+2. No **SQL Editor**, execute [`supabase/schema.sql`](./supabase/schema.sql). O script cria também `receitas` e `receita_ingredientes`, usadas para salvar receitas e seus ingredientes. As tabelas não têm `user_id` nem políticas por usuário: o RLS fica habilitado e somente a função do servidor recebe acesso.
 3. Use as variáveis criadas pela extensão do Netlify:
    - `SUPABASE_DATABASE_URL`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -13,6 +13,8 @@ O app não usa mais login ou cadastro do Supabase. Os dados ficam compartilhados
    A função usa a primeira para identificar o projeto e a segunda para autenticar as chamadas ao Supabase. A chave service_role é secreta; nunca a coloque no HTML, no GitHub ou em uma variável pública do frontend.
 
 Se você já executou o schema anterior, faça backup antes: o novo script remove a coluna `user_id` e transforma os dados existentes em um conjunto compartilhado no site.
+
+Se o site já estava conectado ao Supabase, execute novamente o `supabase/schema.sql` atualizado no SQL Editor antes de publicar a versão com receitas. Ele adiciona as tabelas/coluna de receitas e atualiza `save_app_state`; os registros existentes são mantidos durante essa atualização.
 
 Se a função retornar `Could not find the function public.save_app_state(p_payload) in the schema cache`, execute o schema atualizado no SQL Editor do Supabase. O script termina notificando o PostgREST para recarregar o cache. Se necessário, execute também `notify pgrst, 'reload schema';` após o script.
 
