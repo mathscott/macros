@@ -9,7 +9,23 @@ function jsonResponse(statusCode,body){
   };
 }
 
-async function supabaseRequest(path,options){
+function supabaseApiUrl(){
+  var databaseUrl;
+  try{
+    databaseUrl=new URL(process.env.SUPABASE_DATABASE_URL);
+  }catch(error){
+    throw new Error("SUPABASE_DATABASE_URL não contém uma URL válida.");
+  }
+  var directHost=databaseUrl.hostname.match(/^db\.([a-z0-9-]+)\.supabase\.co$/i);
+  var pooledUser=decodeURIComponent(databaseUrl.username).match(/^postgres\.([a-z0-9-]+)$/i);
+  var projectRef=directHost?directHost[1]:(pooledUser?pooledUser[1]:null);
+  if(!projectRef){
+    throw new Error("Não foi possível identificar o projeto Supabase em SUPABASE_DATABASE_URL.");
+  }
+  return "https://"+projectRef+".supabase.co";
+}
+
+async function supabaseRequest(apiUrl,path,options){
   var headers={
     "apikey":process.env.SUPABASE_SERVICE_ROLE_KEY,
     "Authorization":"Bearer "+process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -17,7 +33,7 @@ async function supabaseRequest(path,options){
   };
   Object.assign(headers,options&&options.headers||{});
   var response=await fetch(
-    process.env.SUPABASE_URL.replace(/\/+$/,"")+"/rest/v1/"+path,
+    apiUrl+"/rest/v1/"+path,
     Object.assign({},options||{},{headers:headers})
   );
   var text=await response.text(),result;
@@ -33,17 +49,23 @@ async function supabaseRequest(path,options){
 }
 
 exports.handler=async function(event){
-  if(!process.env.SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY){
-    return jsonResponse(503,{error:"Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY no Netlify."});
+  if(!process.env.SUPABASE_DATABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY){
+    return jsonResponse(503,{error:"Configure SUPABASE_DATABASE_URL e SUPABASE_SERVICE_ROLE_KEY no Netlify."});
+  }
+  var apiUrl;
+  try{
+    apiUrl=supabaseApiUrl();
+  }catch(error){
+    return jsonResponse(503,{error:error.message});
   }
 
   if(event.httpMethod==="GET"){
     try{
       var results=await Promise.all([
-        supabaseRequest("alimentos?select=*&order=nome.asc"),
-        supabaseRequest("dias?select=*&order=data.asc"),
-        supabaseRequest("refeicoes?select=*&order=ordem.asc"),
-        supabaseRequest("consumo?select=*")
+        supabaseRequest(apiUrl,"alimentos?select=*&order=nome.asc"),
+        supabaseRequest(apiUrl,"dias?select=*&order=data.asc"),
+        supabaseRequest(apiUrl,"refeicoes?select=*&order=ordem.asc"),
+        supabaseRequest(apiUrl,"consumo?select=*")
       ]);
       return jsonResponse(200,{
         foods:results[0]||[],
@@ -68,7 +90,7 @@ exports.handler=async function(event){
       return jsonResponse(400,{error:"O JSON precisa conter as listas alimentos e dias."});
     }
     try{
-      await supabaseRequest("rpc/save_app_state",{
+      await supabaseRequest(apiUrl,"rpc/save_app_state",{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({p_payload:payload})

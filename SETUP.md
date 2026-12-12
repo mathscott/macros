@@ -6,7 +6,11 @@ O app não usa mais login ou cadastro do Supabase. Os dados ficam compartilhados
 
 1. Crie um projeto no Supabase.
 2. No **SQL Editor**, execute [`supabase/schema.sql`](./supabase/schema.sql). As tabelas não têm `user_id` nem políticas por usuário: o RLS fica habilitado e somente a função do servidor recebe acesso.
-3. Em **Project Settings → API Keys**, copie a **Project URL** e a chave **service_role**. A chave service_role é secreta e deve ficar somente nas variáveis de ambiente do Netlify/local; nunca a coloque no HTML, no GitHub ou em uma variável pública do frontend.
+3. Use as variáveis criadas pela extensão do Netlify:
+   - `SUPABASE_DATABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+
+   A função usa a primeira para identificar o projeto e a segunda para autenticar as chamadas ao Supabase. A chave service_role é secreta; nunca a coloque no HTML, no GitHub ou em uma variável pública do frontend.
 
 Se você já executou o schema anterior, faça backup antes: o novo script remove a coluna `user_id` e transforma os dados existentes em um conjunto compartilhado no site.
 
@@ -14,9 +18,7 @@ Se você já executou o schema anterior, faça backup antes: o novo script remov
 
 1. Importe este projeto no Netlify a partir do repositório Git.
 2. Ative a proteção de acesso/senha do site no Netlify. Um repositório privado, por si só, não torna o site nem as funções privadas.
-3. Em **Site configuration → Environment variables**, crie:
-   - `SUPABASE_URL`: a Project URL do Supabase.
-   - `SUPABASE_SERVICE_ROLE_KEY`: a chave secreta service_role do Supabase.
+3. Em **Site configuration → Environment variables**, confirme que `SUPABASE_DATABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` estão disponíveis para as funções.
 4. Faça um novo deploy para que a função do Netlify receba as variáveis.
 
 O `netlify.toml` já configura a pasta publicada e `netlify/functions`. O navegador conversa com `/.netlify/functions/cloud-data`; somente essa função usa a chave service_role para acessar o banco.
@@ -25,7 +27,7 @@ Depois do deploy, teste `https://SEU_SITE/.netlify/functions/cloud-data` em uma 
 
 ## 3. Rodar localmente
 
-Instale as dependências com `npm install`, copie `.env.example` para `.env` e preencha as duas variáveis do projeto Supabase. Depois rode:
+Instale as dependências com `npm install`, copie `.env.example` para `.env` e cole os valores correspondentes às variáveis criadas pela extensão. Depois rode:
 
 ```sh
 npm run dev
