@@ -9,6 +9,18 @@ function jsonResponse(statusCode,body){
   };
 }
 
+function projectRefFromJwt(token){
+  if(!token) return null;
+  var parts=token.split(".");
+  if(parts.length!==3) return null;
+  try{
+    var claims=JSON.parse(Buffer.from(parts[1].replace(/-/g,"+").replace(/_/g,"/"),"base64").toString("utf8"));
+    return typeof claims.ref==="string"&&/^[a-z0-9-]+$/i.test(claims.ref)?claims.ref:null;
+  }catch(error){
+    return null;
+  }
+}
+
 function supabaseApiUrl(){
   var databaseUrl;
   try{
@@ -18,7 +30,12 @@ function supabaseApiUrl(){
   }
   var directHost=databaseUrl.hostname.match(/^db\.([a-z0-9-]+)\.supabase\.co$/i);
   var pooledUser=decodeURIComponent(databaseUrl.username).match(/^postgres\.([a-z0-9-]+)$/i);
-  var projectRef=directHost?directHost[1]:(pooledUser?pooledUser[1]:null);
+  var projectRef=directHost
+    ? directHost[1]
+    : pooledUser
+      ? pooledUser[1]
+      : projectRefFromJwt(process.env.SUPABASE_ANON_KEY)||
+        projectRefFromJwt(process.env.SUPABASE_SERVICE_ROLE_KEY);
   if(!projectRef){
     throw new Error("Não foi possível identificar o projeto Supabase em SUPABASE_DATABASE_URL.");
   }
