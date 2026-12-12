@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Macros + Preço</title>
+<meta name="claude:search" content="Contador de calorias e macros no estilo de app de dieta. Escolha alimentos por refeição, veja carboidratos, proteína, gordura, calorias e o custo em reais do dia. Visual coral com barras de progresso, parecido com apps de macros.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--tx:#1b1b1f;--mu:#8a8d98;--ln:#e8e9ef;--pri:#ff5a4d;--c:#e8457c;--p:#3b6df0;--g:#f5b21a;--k:#2f6bf0;--money:#1c9c5a;--bar:#dfe3f2;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111218;--card:#1c1d25;--tx:#f1f1f5;--mu:#9a9dab;--ln:#2d2f3a;--bar:#2d3144;--money:#4cd08a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111218;--card:#1c1d25;--tx:#f1f1f5;--mu:#9a9dab;--ln:#2d2f3a;--bar:#2d3144;--money:#4cd08a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:40px}
+.wrap{max-width:480px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 2px}.sum{background:var(--card);padding:12px 14px}
+.nav{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:12px}
+.nav button{background:none;border:0;color:#fff;font-size:26px;padding:0 10px;cursor:pointer}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.m b{display:block;font-size:14px;margin-bottom:3px}
+.bar{height:6px;border-radius:4px;background:var(--bar);overflow:hidden}.m.c .bar{background:rgba(232,69,124,.25)}.m.p .bar{background:rgba(59,109,240,.25)}.m.g .bar{background:rgba(245,178,26,.3)}.m.c b,.m.c small{color:var(--c)}.m.p b,.m.p small{color:var(--p)}.m.g b,.m.g small{color:var(--g)}
+.bar i{display:block;height:100%;border-radius:4px}
+.m small{display:block;margin-top:3px;font-size:13px;font-weight:700}
+.kc{margin-top:10px;text-align:center;font-size:13px;font-weight:400;color:var(--k)}
+.kc .bar{height:7px;margin-bottom:4px}
+.cost{cursor:pointer;color:var(--money);margin:10px 0 0;text-align:center;font-weight:700;font-size:14px}
+.meal{background:var(--card);border-radius:14px;margin:14px 12px 0;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.meal h2{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between}
+.mb{display:flex;height:3px;margin-bottom:8px;gap:4px}.mb i{display:block;border-radius:3px;height:3px}
+.it{position:relative;overflow:hidden;border-bottom:1px solid var(--ln);cursor:pointer}.sw{padding:9px 0;background:var(--card);position:relative;transition:transform .2s;touch-action:pan-y}.trash{position:absolute;inset:0;background:#e0503f;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:32px;font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.nm{font-weight:500}.sub{color:var(--mu);font-size:12px;margin-top:2px}
+.kcal{color:var(--k);font-weight:600}
+.mac{font-size:13px;text-align:right}
+.mac span{margin-left:6px}
+.cC{color:var(--c)}.cP{color:var(--p)}.cG{color:var(--g)}.money{color:var(--money);font-weight:600}
+.tot{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-top:10px;font-size:11px;color:var(--mu)}
+.tot b{display:block;font-size:15px;margin-bottom:2px}
+.add{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:12px;color:var(--pri);font-weight:600;background:none;border:0;width:100%;font-size:14px;cursor:pointer}
+.add u{width:20px;height:20px;border-radius:50%;background:var(--pri);color:#fff;text-decoration:none;display:grid;place-items:center;font-size:15px}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column;max-width:480px;margin:0 auto}
+.ov.on{display:flex}
+.oh{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0}
+.oh .nav{margin-bottom:10px}
+.sb{background:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:8px}
+.sb input{border:0;outline:0;flex:1;font-size:16px;background:none;color:#222}
+.tabs{display:flex;margin-top:10px}
+.tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.8);padding:10px 0;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
+.tabs button.on{color:#fff;border-color:#fff;font-weight:600}
+.list{flex:1;overflow:auto;background:var(--card)}
+.list .lt{padding:12px 14px;color:var(--mu);font-size:14px;background:var(--bg)}
+.fi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln);cursor:pointer}
+.fi .cb{width:24px;height:24px;border:2px solid var(--mu);border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.fi.sel .cb{background:var(--pri);border-color:var(--pri)}
+.fi .in{flex:1}
+.go{padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--card);border-top:1px solid var(--ln)}
+.btn{width:100%;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--tx);margin-top:8px}
+.btn[disabled]{opacity:.4}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sh{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:90%;overflow:auto}
+.sh h3{margin:0 0 12px}
+.sh label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
+.sh input{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;font-size:16px;background:var(--bg);color:var(--tx)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.live{margin-top:12px;font-size:13px;color:var(--mu)}
+.note{text-align:center;color:var(--mu);font-size:12px;margin:18px 20px 0}
+.it{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mgl{background:var(--bg);padding:12px}
+.grp{background:var(--card);border-radius:14px;margin-bottom:14px;overflow:hidden}
+.mh,.mi{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--ln);cursor:pointer;background:var(--card)}
+.gl{min-height:10px}
+.mh .cb,.mi .cb{width:24px;height:24px;border:2px solid var(--mu);border-radius:6px;flex:none;display:grid;place-items:center;color:#fff;font-size:15px}
+.mh .cb.on,.mi .cb.on{background:var(--pri);border-color:var(--pri)}
+.mi.drag{box-shadow:0 4px 14px rgba(0,0,0,.3);opacity:.92}
+.mn{flex:1}.mn small{color:var(--mu);margin-left:4px}
+.hd{color:var(--mu);font-size:22px;padding:0 6px;touch-action:none;cursor:grab;user-select:none}
+.ed{color:var(--mu);padding:6px 4px;font-size:18px}
+.mi{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.opt{display:flex;gap:14px;align-items:center;width:100%;background:none;border:0;padding:16px 4px;font-size:17px;color:var(--tx);text-align:left;cursor:pointer}.opt:disabled{opacity:.4}
+.qty{margin-top:8px;font-size:13px;color:var(--mu)}.qty input{width:90px;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;font-size:16px;background:var(--bg);color:var(--tx)}
+.nv{display:grid;grid-template-columns:1fr auto 1fr}.ctr{display:flex;align-items:center;gap:20px}.rt{justify-self:end;display:flex}.rt button{padding:0 8px}
+.m.over b,.m.over small,.kc.over{color:#e5372b!important}.m.over .bar i,.kc.over .bar i{background:#e5372b!important}.dots{background:none;border:0;font-size:22px;line-height:1;color:var(--tx);padding:0 2px 0 12px;cursor:pointer}
+.mrow{display:flex;gap:8px;margin-bottom:8px}.mrow input{flex:1;width:auto}.mrow button{background:var(--bg);border:0;border-radius:10px;padding:0 16px;color:var(--pri);font-size:18px;cursor:pointer}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    #cloudAuth{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+    #cloudAuth .auth-card{background:var(--card);width:100%;max-width:380px;padding:24px;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,.12)}
+    #cloudAuth h2{margin-top:0}
+    #cloudAuth label{display:block;font-size:13px;margin:12px 0 5px;color:var(--mu)}
+    #cloudAuth input{width:100%;padding:12px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font-size:16px}
+    #cloudAuth button{margin-top:12px}
+    #cloudStatus{font-size:12px;color:var(--mu);margin-top:12px;min-height:16px}
+    #appContent{display:none}
+  </style>
+</head>
+<body>
+<div id="cloudAuth">
+  <div class="auth-card">
+    <h2>Macros + Preço</h2>
+    <p style="color:var(--mu);font-size:13px">Entre para sincronizar seus alimentos e dias entre dispositivos.</p>
+    <label for="cloudEmail">E-mail</label>
+    <input id="cloudEmail" type="email" autocomplete="email" placeholder="seu@email.com">
+    <label for="cloudPassword">Senha</label>
+    <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Sua senha">
+    <button class="btn" id="cloudLogin">Entrar</button>
+    <button class="btn sec" id="cloudSignup">Criar conta</button>
+    <div id="cloudStatus"></div>
+  </div>
+</div>
+<div id="appContent">
+<div class="wrap">
+<header>
+ <div class="top"><div class="nav nv"><span></span><span class="ctr"><button id="prev" aria-label="Dia anterior">‹</button><span id="dt">Hoje</span><button id="next" aria-label="Próximo dia">›</button></span><span class="rt"><button id="cfg" aria-label="Ajustes">⚙</button><button id="mng" aria-label="Organizar">⋮</button></span></div></div>
+ <div class="sum">
+ <div class="macros">
+  <div class="m c"><b>Carboidratos</b><div class="bar"><i id="bc" style="background:var(--c)"></i></div><small id="tc"></small></div>
+  <div class="m p"><b>Proteína</b><div class="bar"><i id="bp" style="background:var(--p)"></i></div><small id="tp"></small></div>
+  <div class="m g"><b>Gordura</b><div class="bar"><i id="bg" style="background:var(--g)"></i></div><small id="tg"></small></div>
+ </div>
+ <div class="kc"><div class="bar"><i id="bk" style="background:var(--k)"></i></div><span id="tk"></span></div>
+ <div class="cost" id="cost"></div>
+ </div>
+</header>
+<div id="meals"></div>
+<p class="note">Preços são estimativas por kg e podem ser editados em cada alimento.</p>
+</div>
+
+<div class="ov" id="ov">
+ <div class="oh">
+  <div class="nav"><button id="back" aria-label="Voltar">‹</button><span>Procurar</span><button id="new" aria-label="Novo alimento">+</button></div>
+  <div class="sb">🔍<input id="q" placeholder="Procurar" autocomplete="off"></div>
+  <div class="tabs"><button class="on" data-t="mine">Meus alimentos</button></div>
+ </div>
+ <div class="list" id="list"></div>
+ <div class="go"><button class="btn" id="ok" disabled>Adicionar</button></div>
+</div>
+
+<div class="ov" id="mg"><div class="oh"><div class="nav"><button id="mgb" aria-label="Voltar">‹</button><span>Organizar</span><span style="width:40px"></span></div></div><div class="list" id="mgl"></div><div class="go"><button class="btn" id="del" disabled>Apagar</button></div></div>
+
+<div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
+<input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+
+<script>
+var supabaseClient = null;
+var cloudUser = null;
+var cloudSaveTimer = null;
+var cloudLoading = false;
+
+function setCloudStatus(message){
+  var status = document.getElementById("cloudStatus");
+  if(status) status.textContent = message;
+}
+
+function cloudReady(){
+  return supabaseClient !== null;
+}
+
+async function cloudLogin(createAccount){
+  var email = document.getElementById("cloudEmail").value.trim();
+  var password = document.getElementById("cloudPassword").value;
+  if(!email || !password){
+    setCloudStatus("Preencha e-mail e senha.");
+    return;
+  }
+  if(!cloudReady()){
+    setCloudStatus("Configuração do Supabase indisponível. Confira as variáveis no Netlify.");
+    return;
+  }
+  setCloudStatus("Conectando...");
+  var result;
+  try{
+    if(createAccount){
+      result = await supabaseClient.auth.signUp({email:email,password:password});
+    }else{
+      result = await supabaseClient.auth.signInWithPassword({email:email,password:password});
+    }
+  }catch(error){
+    console.error("Erro ao autenticar com Supabase:",error);
+    setCloudStatus("Erro ao conectar com Supabase: " + error.message);
+    return;
+  }
+  if(result.error){
+    setCloudStatus(result.error.message);
+    return;
+  }
+  if(createAccount && !result.data.session){
+    setCloudStatus("Conta criada. Confirme seu e-mail e depois entre.");
+    return;
+  }
+  cloudUser = result.data.user;
+  await startCloudApp();
+}
+
+async function startCloudApp(){
+  setCloudStatus("Carregando seus dados...");
+  try{
+    await loadCloudData();
+    document.getElementById("cloudAuth").style.display = "none";
+    document.getElementById("appContent").style.display = "block";
+    render();
+    setCloudStatus("");
+  }catch(error){
+    setCloudStatus("Erro ao carregar dados: " + error.message);
+  }
+}
+
+async function loadCloudData(){
+  cloudLoading = true;
+  try{
+    var foodResult = await supabaseClient.from("alimentos").select("*").order("nome");
+    if(foodResult.error) throw foodResult.error;
+
+    var dayResult = await supabaseClient.from("dias").select("*").order("data");
+    if(dayResult.error) throw dayResult.error;
+
+    var remoteFoods = foodResult.data || [];
+    var remoteDays = dayResult.data || [];
+
+    if(remoteFoods.length){
+      S.custom = remoteFoods.map(function(item){
+        S.prices[item.id] = {p:Number(item.preco_kg)||0,q:1000};
+        S.brands[item.id] = item.marca || "";
+        return {
+          id:item.id,n:item.nome,b:item.marca||"",
+          k:Number(item.calorias)||0,c:Number(item.carboidratos)||0,
+          p:Number(item.proteina)||0,g:Number(item.gordura)||0,
+          kg:Number(item.preco_kg)||0
+        };
+      });
+    }
+
+    if(remoteDays.length){
+      var dayIds = remoteDays.map(function(item){return item.id});
+      var mealResult = await supabaseClient.from("refeicoes").select("*").in("dia_id",dayIds).order("ordem");
+      if(mealResult.error) throw mealResult.error;
+      var meals = mealResult.data || [];
+      var mealIds = meals.map(function(item){return item.id});
+      var consumption = [];
+      if(mealIds.length){
+        var consumptionResult = await supabaseClient.from("consumo").select("*").in("refeicao_id",mealIds);
+        if(consumptionResult.error) throw consumptionResult.error;
+        consumption = consumptionResult.data || [];
+      }
+
+      var daysById = {};
+      remoteDays.forEach(function(item){
+        var date = String(item.data).slice(0,10);
+        daysById[item.id] = date;
+        S.days[date] = {};
+        GOAL = {
+          k:Number(item.meta_calorias)||1900,
+          c:Number(item.meta_carboidratos)||238,
+          p:Number(item.meta_proteina)||95,
+          g:Number(item.meta_gordura)||63
+        };
+      });
+
+      meals.forEach(function(meal){
+        var date = daysById[meal.dia_id];
+        if(!S.days[date][meal.nome]) S.days[date][meal.nome] = [];
+        consumption.filter(function(item){return item.refeicao_id===meal.id;})
+          .forEach(function(item){
+            var foodId = item.alimento_id || "snapshot_" + item.id;
+            if(!food(item.alimento_id || "")){
+              var snapshotFood = {
+                id:foodId,n:item.nome,b:item.marca||"",
+                k:Number(item.calorias_100g)||0,c:Number(item.carboidratos_100g)||0,
+                p:Number(item.proteina_100g)||0,g:Number(item.gordura_100g)||0,
+                kg:Number(item.preco_kg)||0
+              };
+              if(!S.custom.some(function(existing){return existing.id===foodId})){
+                S.custom.push(snapshotFood);
+              }
+              S.prices[foodId]={p:snapshotFood.kg,q:1000};
+              S.brands[foodId]=snapshotFood.b;
+            }
+            S.days[date][meal.nome].push({
+              f:foodId,
+              g:Number(item.quantidade)||0
+            });
+          });
+      });
+    }else if(Object.keys(S.days).length || S.custom.length){
+      // Primeiro acesso: envia para a nuvem o que já estava salvo neste navegador.
+      cloudLoading = false;
+      await saveCloudData();
+      cloudLoading = true;
+    }
+  }finally{
+    cloudLoading = false;
+  }
+}
+
+async function saveCloudData(){
+  if(!cloudUser || cloudLoading) return;
+  // Converte IDs antigos do navegador em UUIDs aceitos pelo banco.
+  var idMap = {};
+  S.custom.forEach(function(item){
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id)){
+      idMap[item.id] = crypto.randomUUID();
+    }
+  });
+  Object.keys(idMap).forEach(function(oldId){
+    var newId = idMap[oldId];
+    S.custom.forEach(function(item){if(item.id===oldId)item.id=newId});
+    Object.keys(S.days).forEach(function(date){
+      Object.keys(S.days[date]).forEach(function(meal){
+        S.days[date][meal].forEach(function(item){if(item.f===oldId)item.f=newId});
+      });
+    });
+    if(S.prices[oldId] != null){S.prices[newId]=S.prices[oldId];delete S.prices[oldId]}
+    if(S.brands[oldId] != null){S.brands[newId]=S.brands[oldId];delete S.brands[oldId]}
+    if(S.over[oldId] != null){S.over[newId]=S.over[oldId];delete S.over[oldId]}
+  });
+
+  var foodsToSave = S.custom.map(function(item){
+    return {
+      id:item.id,nome:item.n,marca:brand(item),
+      calorias:item.k,carboidratos:item.c,proteina:item.p,
+      gordura:item.g,preco_kg:price(item)
+    };
+  });
+  if(foodsToSave.length){
+    var foodSaveResult = await supabaseClient.from("alimentos").upsert(foodsToSave,{onConflict:"id"});
+    if(foodSaveResult.error) throw foodSaveResult.error;
+  }
+
+  for(var date in S.days){
+    var dayResult = await supabaseClient.from("dias").upsert({
+      data:date,
+      meta_calorias:GOAL.k,
+      meta_carboidratos:GOAL.c,
+      meta_proteina:GOAL.p,
+      meta_gordura:GOAL.g
+    },{onConflict:"user_id,data"}).select("id").single();
+    if(dayResult.error) throw dayResult.error;
+
+    var oldMeals = await supabaseClient.from("refeicoes").delete().eq("dia_id",dayResult.data.id);
+    if(oldMeals.error) throw oldMeals.error;
+
+    var mealRows = [];
+    MEALS.forEach(function(meal,index){
+      mealRows.push({dia_id:dayResult.data.id,nome:meal[0],ordem:index});
+    });
+    if(mealRows.length){
+      var insertedMeals = await supabaseClient.from("refeicoes").insert(mealRows).select("*");
+      if(insertedMeals.error) throw insertedMeals.error;
+
+      var consumptionRows = [];
+      insertedMeals.data.forEach(function(mealRow){
+        var localMeal = MEALS.filter(function(meal){return meal[0]===mealRow.nome})[0];
+        var items = S.days[date][mealRow.nome] || [];
+        items.forEach(function(entry){
+          var foodItem = food(entry.f);
+          var snapshot = entry.cloudSnapshot || foodItem || {n:"Alimento removido",b:"",k:0,c:0,p:0,g:0};
+          var customFood = S.custom.some(function(item){return item.id===entry.f});
+          consumptionRows.push({
+            refeicao_id:mealRow.id,
+            alimento_id:customFood ? entry.f : null,
+            nome:snapshot.n,
+            marca:brand(snapshot),
+            quantidade:entry.g,
+            calorias_100g:snapshot.k,
+            carboidratos_100g:snapshot.c,
+            proteina_100g:snapshot.p,
+            gordura_100g:snapshot.g,
+            preco_kg:price(snapshot)
+          });
+        });
+      });
+      if(consumptionRows.length){
+        var consumptionSave = await supabaseClient.from("consumo").insert(consumptionRows);
+        if(consumptionSave.error) throw consumptionSave.error;
+      }
+    }
+  }
+}
+
+function scheduleCloudSave(){
+  if(!cloudUser || cloudLoading) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(function(){
+    saveCloudData().catch(function(error){
+      console.error("Erro ao sincronizar com Supabase:",error);
+    });
+  },900);
+}
+
+document.getElementById("cloudLogin").onclick=function(){cloudLogin(false)};
+document.getElementById("cloudSignup").onclick=function(){cloudLogin(true)};
+
+async function initializeSupabase(){
+  setCloudStatus("Carregando configuração do Supabase...");
+  try{
+    var configResponse = await fetch("/.netlify/functions/supabase-config");
+    if(!configResponse.ok){
+      throw new Error(configResponse.status===503
+        ? "Configure SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY nas variáveis do Netlify."
+        : "A função de configuração retornou HTTP " + configResponse.status + ".");
+    }
+    var config = await configResponse.json();
+    if(!config.url || !config.publishableKey){
+      throw new Error("A função do Netlify não retornou as configurações necessárias.");
+    }
+    if(typeof window.supabase === "undefined"){
+      throw new Error("A biblioteca do Supabase não carregou. Verifique sua conexão.");
+    }
+    supabaseClient = window.supabase.createClient(config.url,config.publishableKey);
+    supabaseClient.auth.onAuthStateChange(function(event,session){
+      if(event==="SIGNED_OUT"){
+        cloudUser=null;
+        document.getElementById("appContent").style.display="none";
+        document.getElementById("cloudAuth").style.display="flex";
+      }
+    });
+    var result = await supabaseClient.auth.getSession();
+    if(result.error) throw result.error;
+    if(result.data.session){
+      cloudUser = result.data.session.user;
+      await startCloudApp();
+    }else{
+      setCloudStatus("");
+    }
+  }catch(error){
+    console.error("Erro ao inicializar Supabase:",error);
+    setCloudStatus("Não foi possível iniciar o Supabase: " + error.message);
+  }
+}
+initializeSupabase();
+
+var GOAL={k:1900,c:238,p:95,g:63};
+var MEALS=[["cafe","Café da manhã"],["almoco","Almoço"],["jantar","Jantar"],["lanche","Lanches"]];
+// por 100 g: k kcal, c carbo, p proteína, g gordura; kg = preço estimado por kg (R$)
+var LIB=[
+{id:"abacate",n:"Abacate",k:160,c:8.5,p:2,g:14.7,kg:8},
+{id:"ovo",n:"Ovo",k:143,c:.7,p:12.6,g:9.6,kg:16},
+{id:"maca",n:"Maçã",k:52,c:14,p:.3,g:.2,kg:9},
+{id:"pao",n:"Pão francês",k:300,c:58.7,p:8.1,g:3.2,kg:18},
+{id:"flocos",n:"Flocos de arroz",k:269,c:65,p:1,g:.5,kg:14},
+{id:"arroz",n:"Arroz branco cozido",k:128,c:28.1,p:2.5,g:.2,kg:6},
+{id:"feijao",n:"Feijão cozido",k:76,c:13.6,p:4.8,g:.5,kg:9},
+{id:"frango",n:"Frango grelhado",k:159,c:0,p:32,g:3.2,kg:25},
+{id:"patinho",n:"Patinho grelhado",k:190,c:0,p:32,g:7,kg:42},
+{id:"banana",n:"Banana",k:89,c:22.8,p:1.1,g:.3,kg:6},
+{id:"leite",n:"Leite integral",k:61,c:4.7,p:3.2,g:3.3,kg:5},
+{id:"aveia",n:"Aveia em flocos",k:394,c:66.6,p:13.9,g:8.5,kg:12},
+{id:"batata",n:"Batata-doce cozida",k:77,c:18,p:1.4,g:.1,kg:6},
+{id:"queijo",n:"Queijo mussarela",k:330,c:3,p:22,g:25,kg:45},
+{id:"tomate",n:"Tomate",k:18,c:3.9,p:.9,g:.2,kg:8},
+{id:"alface",n:"Alface",k:15,c:2.9,p:1.4,g:.2,kg:10},
+{id:"macarrao",n:"Macarrão cozido",k:158,c:30.9,p:5.8,g:.9,kg:10},
+{id:"iogurte",n:"Iogurte natural",k:51,c:4,p:4.3,g:2,kg:12},
+{id:"azeite",n:"Azeite de oliva",k:884,c:0,p:0,g:100,kg:45},
+{id:"whey",n:"Whey protein",k:400,c:8,p:80,g:6,kg:120}
+];
+var S={day:key(new Date()),days:{},custom:[],prices:{},brands:{},over:{}};
+try{var r=localStorage.getItem("mp-state");if(r){var o=JSON.parse(r);S.days=o.days||{};S.custom=o.custom||[];S.prices=o.prices||{};S.brands=o.brands||{};S.over=o.over||{};if(o.meals&&o.meals.length)MEALS=o.meals;if(o.goal)GOAL=o.goal}}catch(e){}
+function save(){try{localStorage.setItem("mp-state",JSON.stringify({days:S.days,custom:S.custom,prices:S.prices,brands:S.brands,over:S.over,meals:MEALS,goal:GOAL}))}catch(e){}scheduleCloudSave()}
+function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function all(){return LIB.concat(S.custom).map(function(f){return S.over[f.id]?Object.assign({},f,S.over[f.id]):f})}
+function food(id){return all().filter(function(f){return f.id===id})[0]}
+function pk(f){var r=S.prices[f.id];if(r==null)return{p:f.kg,q:1000};if(typeof r==="number")return{p:r,q:1000};return r}
+function price(f){var r=pk(f);return r.q>0?r.p/r.q*1000:0}
+function brand(f){return S.brands[f.id]!=null?S.brands[f.id]:(f.b||"")}
+function day(){if(!S.days[S.day])S.days[S.day]={};return S.days[S.day]}
+function f1(n){return (Math.round(n*10)/10).toString().replace(".",",")}
+function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
+function calc(it){var f=food(it.f);if(!f)return{k:0,c:0,p:0,g:0,$:0};var m=it.g/100;return{k:f.k*m,c:f.c*m,p:f.p*m,g:f.g*m,$:it.g/1000*price(f)}}
+function sum(list){var t={k:0,c:0,p:0,g:0,$:0};list.forEach(function(it){var x=calc(it);for(var a in t)t[a]+=x[a]});return t}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(){
+ var d=day(),tot={k:0,c:0,p:0,g:0,$:0},h="";
+ MEALS.forEach(function(m){
+  var list=d[m[0]]||[],t=sum(list);for(var a in tot)tot[a]+=t[a];
+  h+='<section class="meal"><h2><span>'+m[1]+'</span><span><button class="dots" data-mm="'+m[0]+'" aria-label="Opções">⋮</button></span></h2><div class="mb"><i style="flex:1;background:var(--c)"></i><i style="flex:1;background:var(--p)"></i><i style="flex:3;background:var(--g)"></i></div>';
+  list.forEach(function(it,i){var f=food(it.f);if(!f)return;var x=calc(it);
+   h+='<div class="it" data-m="'+m[0]+'" data-i="'+i+'"><div class="trash">🗑</div><div class="sw"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(x.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+f1(it.g)+' g · <span class="money">'+brl(x.$)+'</span></span><span class="mac"><span class="cC">C: '+f1(x.c)+'</span><span class="cP">P: '+f1(x.p)+'</span><span class="cG">G: '+f1(x.g)+'</span></span></div></div></div>'});
+  h+='<div class="tot"><div class="cC"><b>'+Math.round(t.c)+'</b>Carboidratos</div><div class="cP"><b>'+Math.round(t.p)+'</b>Proteína</div><div class="cG"><b>'+Math.round(t.g)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(t.k)+'</b>Calorias</div><div class="money"><b>'+brl(t.$).replace("R$ ","")+'</b>Custo R$</div></div>';
+  h+='<button class="add" data-add="'+m[0]+'"><u>+</u>Adicionar alimento</button></section>'});
+ document.getElementById("meals").innerHTML=h;
+ function set(id,v,g,col){document.getElementById("b"+id).style.width=Math.min(100,v/g*100)+"%";document.getElementById("t"+id).textContent=Math.round(v)+" / "+g+" g";document.getElementById("b"+id).closest(".m").classList.toggle("over",Math.round(v)>g)}
+ set("c",tot.c,GOAL.c);set("p",tot.p,GOAL.p);set("g",tot.g,GOAL.g);
+ document.getElementById("bk").style.width=Math.min(100,tot.k/GOAL.k*100)+"%";
+ document.getElementById("tk").textContent=Math.round(tot.k)+" / "+GOAL.k+" kcal";document.querySelector(".kc").classList.toggle("over",Math.round(tot.k)>GOAL.k);
+ document.getElementById("cost").textContent="Custo do dia: "+brl(tot.$);
+ var today=key(new Date());
+ document.getElementById("dt").textContent=S.day===today?"Hoje":S.day.split("-").reverse().join("/");
+}
+document.getElementById("prev").onclick=function(){sh(-1)};
+document.getElementById("next").onclick=function(){sh(1)};
+function sh(n){var p=S.day.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]+n);S.day=key(d);render()}
+// busca
+var target=null,sel={},qt={},tab="all";
+var ov=document.getElementById("ov"),q=document.getElementById("q");
+function openSearch(m){target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list()}
+function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab)})}
+function list(){
+ var t=q.value.trim().toLowerCase(),src=S.custom;
+ var r=src.filter(function(f){return !t||(f.n+" "+brand(f)).toLowerCase().indexOf(t)>-1});
+ var h='<div class="lt">'+(tab==="mine"?"Meus alimentos":"Alimentos")+'</div>';
+ if(!r.length)h+='<div class="lt">Nada encontrado. Toque em + para criar.</div>';
+ r.forEach(function(f){h+='<div class="fi'+(sel[f.id]?" sel":"")+'" data-id="'+f.id+'"><span class="cb">'+(sel[f.id]?"✓":"")+'</span><div class="in"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(f.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+'100 g · <span class="money">'+brl(price(f)/10)+'</span></span><span class="mac"><span class="cC">C: '+f1(f.c)+'</span><span class="cP">P: '+f1(f.p)+'</span><span class="cG">G: '+f1(f.g)+'</span></span></div>'+(sel[f.id]?'<div class="qty">Quantidade: <input type="number" inputmode="decimal" data-q="'+f.id+'" value="'+(qt[f.id]||100)+'"> g</div>':'')+'</div><span class="ed" data-ed="'+f.id+'">✎</span></div>'});
+ document.getElementById("list").innerHTML=h;
+ var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=n?"Adicionar ("+n+")":"Adicionar";
+}
+q.oninput=list;
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;tabs();list()}});
+document.getElementById("list").onclick=function(e){var ed=e.target.closest(".ed");if(ed){openFood(ed.dataset.ed);return}if(e.target.closest(".qty"))return;var el=e.target.closest(".fi");if(!el)return;var id=el.dataset.id;if(sel[id])delete sel[id];else sel[id]=1;list();var qi=document.querySelector('[data-q="'+id+'"]');if(qi){qi.focus();qi.select()}};
+document.getElementById("list").oninput=function(e){var q=e.target.dataset.q;if(q)qt[q]=+e.target.value||0};
+document.getElementById("back").onclick=function(){ov.classList.remove("on")};
+document.getElementById("ok").onclick=function(){var d=day();d[target]=d[target]||[];Object.keys(sel).forEach(function(id){d[target].push({f:id,g:qt[id]||100})});save();ov.classList.remove("on");render()};
+document.getElementById("meals").onclick=function(e){
+ if(lp||swiped){lp=false;swiped=false;return}var tr=e.target.closest(".trash");if(tr){var ti=tr.parentNode;day()[ti.dataset.m].splice(+ti.dataset.i,1);save();render();return}var op=e.target.closest(".sw.open");if(op){op.classList.remove("open");op.style.transform="";return}var dm=e.target.closest("[data-mm]");if(dm)return openMealMenu(dm.dataset.mm);var a=e.target.closest("[data-add]");if(a)return openSearch(a.dataset.add);
+ var it=e.target.closest(".it");if(it)editItem(it.dataset.m,+it.dataset.i)};
+// sheets
+var sheet=document.getElementById("sheet"),shb=document.getElementById("sh");
+sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("on")};
+function editItem(m,i){
+ var it=day()[m][i],f=food(it.f);
+ shb.innerHTML='<h3>'+esc(f.n)+'</h3><label>Marca</label><input id="eb" value="'+esc(brand(f))+'"><label>Quantidade comida (g)</label><input id="eg" type="number" inputmode="decimal" value="'+it.g+'"><div class="g2"><div><label>Preço (R$)</label><input id="ep" type="number" inputmode="decimal" step="0.01" value="'+pk(f).p+'"></div><div><label>Por quantos gramas?</label><input id="eq" type="number" inputmode="decimal" value="'+pk(f).q+'"></div></div><div class="live" id="lv"></div><button class="btn" id="sv" style="margin-top:14px">Salvar</button><button class="btn sec" id="ef">Editar alimento (nome, macros, preço)</button><button class="btn sec" id="rm">Remover</button>';
+ function lv(){var g=+document.getElementById("eg").value||0,p=+document.getElementById("ep").value||0,q=+document.getElementById("eq").value||0,x=g/100;document.getElementById("lv").innerHTML=Math.round(f.k*x)+" kcal · C "+f1(f.c*x)+" · P "+f1(f.p*x)+" · G "+f1(f.g*x)+" · <b class='money'>"+brl(q>0?g*p/q:0)+"</b>"+(q>0?" ("+brl(p/q*1000)+"/kg)":"")}
+ lv();document.getElementById("eg").oninput=lv;document.getElementById("ep").oninput=lv;document.getElementById("eq").oninput=lv;
+ document.getElementById("sv").onclick=function(){it.g=Math.max(0,+document.getElementById("eg").value||0);S.prices[f.id]={p:Math.max(0,+document.getElementById("ep").value||0),q:Math.max(0,+document.getElementById("eq").value||0)||1000};S.brands[f.id]=document.getElementById("eb").value.trim();save();sheet.classList.remove("on");render()};
+ document.getElementById("ef").onclick=function(){openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");render()};
+ sheet.classList.add("on")}
+document.getElementById("new").onclick=function(){
+ shb.innerHTML='<h3>Novo alimento</h3><label>Nome</label><input id="nn"><label>Marca</label><input id="nb"><div class="g2"><div><label>Calorias (100 g)</label><input id="nk" type="number" inputmode="decimal"></div><div><label>Carboidratos (g)</label><input id="nc" type="number" inputmode="decimal"></div><div><label>Proteína (g)</label><input id="np" type="number" inputmode="decimal"></div><div><label>Gordura (g)</label><input id="ng" type="number" inputmode="decimal"></div><div><label>Preço (R$)</label><input id="nv" type="number" inputmode="decimal" step="0.01"></div><div><label>Por quantos gramas?</label><input id="nq" type="number" inputmode="decimal" value="1000"></div></div><button class="btn" id="cr" style="margin-top:14px">Criar</button>';
+ document.getElementById("cr").onclick=function(){var n=document.getElementById("nn").value.trim();if(!n)return;var v=function(i){return +document.getElementById(i).value||0};
+  var id="c"+Date.now();S.custom.push({id:id,n:n,b:document.getElementById("nb").value.trim(),k:v("nk"),c:v("nc"),p:v("np"),g:v("ng"),kg:0});S.prices[id]={p:v("nv"),q:v("nq")||1000};save();sheet.classList.remove("on");tab="mine";tabs();list()};
+ sheet.classList.add("on")};
+// organizar: reordenar e apagar em massa
+var mg=document.getElementById("mg"),mgl=document.getElementById("mgl"),msel={},lpT=null,lp=false,dr=null,sx=0,sy=0;
+function uid(){return "u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function openMg(){var d=day();MEALS.forEach(function(m){(d[m[0]]=d[m[0]]||[]).forEach(function(it){if(!it.u)it.u=uid()})});msel={};drawMg();mg.classList.add("on")}
+function drawMg(){var d=day(),h="";
+ MEALS.forEach(function(m){var l=d[m[0]]||[],a=l.length&&l.every(function(it){return msel[it.u]});
+  h+='<div class="grp" data-m="'+m[0]+'"><div class="mh" data-gm="'+m[0]+'"><span class="cb'+(a?" on":"")+'">'+(a?"✓":"")+'</span><b>'+m[1]+'</b></div><div class="gl">';
+  l.forEach(function(it){var f=food(it.f);if(!f)return;h+='<div class="mi" data-u="'+it.u+'"><span class="cb'+(msel[it.u]?" on":"")+'">'+(msel[it.u]?"✓":"")+'</span><span class="mn">'+esc(f.n)+(brand(f)?'<small>'+esc(brand(f))+'</small>':'')+'</span><span class="hd">⠿</span></div>'});
+  h+='</div></div>'});
+ mgl.innerHTML=h;var n=Object.keys(msel).length,b=document.getElementById("del");b.disabled=!n;b.textContent=n?"Apagar ("+n+")":"Apagar"}
+mgl.onclick=function(e){if(e.target.closest(".hd"))return;var i=e.target.closest(".mi"),g=e.target.closest(".mh");
+ if(i){var u=i.dataset.u;if(msel[u])delete msel[u];else msel[u]=1;drawMg()}
+ else if(g){var l=day()[g.dataset.gm]||[],al=l.length&&l.every(function(it){return msel[it.u]});l.forEach(function(it){if(al)delete msel[it.u];else msel[it.u]=1});drawMg()}};
+document.getElementById("del").onclick=function(){var d=day();MEALS.forEach(function(m){d[m[0]]=(d[m[0]]||[]).filter(function(it){return !msel[it.u]})});msel={};save();drawMg();render()};
+document.getElementById("mgb").onclick=function(){mg.classList.remove("on");lp=false;save();render()};
+function commit(){var by={},d=day();MEALS.forEach(function(m){(d[m[0]]||[]).forEach(function(it){by[it.u]=it})});
+ MEALS.forEach(function(m){d[m[0]]=[].map.call(mgl.querySelectorAll('.grp[data-m="'+m[0]+'"] .mi'),function(n){return by[n.dataset.u]}).filter(Boolean)});save();drawMg();render()}
+mgl.addEventListener("pointerdown",function(e){var h=e.target.closest(".hd");if(!h)return;e.preventDefault();dr=h.closest(".mi");dr.classList.add("drag");mgl.setPointerCapture(e.pointerId);
+ mgl.onpointermove=function(ev){if(!dr)return;
+  if(ev.clientY<120)mgl.scrollTop-=10;else if(ev.clientY>innerHeight-110)mgl.scrollTop+=10;
+  var el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el)return;var t=el.closest(".mi"),gp=el.closest(".grp");
+  if(t&&t!==dr){var r=t.getBoundingClientRect();t.parentNode.insertBefore(dr,ev.clientY<r.top+r.height/2?t:t.nextSibling)}
+  else if(!t&&gp){var gl=gp.querySelector(".gl");if(el.closest(".mh"))gl.insertBefore(dr,gl.firstChild);else if(!gl.querySelector(".mi:not(.drag)"))gl.appendChild(dr)}};
+ var end=function(){if(!dr)return;mgl.onpointermove=null;mgl.onpointerup=null;mgl.onpointercancel=null;dr.classList.remove("drag");dr=null;commit()};
+ mgl.onpointerup=end;mgl.onpointercancel=end});
+document.getElementById("mng").onclick=openDayMenu;
+var mm=document.getElementById("meals");
+mm.addEventListener("pointerdown",function(e){lp=false;if(!e.target.closest(".it"))return;sx=e.clientX;sy=e.clientY;clearTimeout(lpT);lpT=setTimeout(function(){lp=true;openMg()},550)});
+mm.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10)clearTimeout(lpT)});
+["pointerup","pointercancel"].forEach(function(t){mm.addEventListener(t,function(){clearTimeout(lpT)})});
+mm.oncontextmenu=function(e){if(e.target.closest(".it"))e.preventDefault()};
+// editar alimento, metas e refeições
+function openFood(id){var f=id?food(id):null,r=id?pk(f):{p:"",q:1000},mm=f?(f.m||{s:100,k:f.k,c:f.c,p:f.p,g:f.g}):{s:100,k:"",c:"",p:"",g:""};
+ function fld(i,l,v,st){return '<div><label>'+l+'</label><input id="'+i+'" type="number" inputmode="decimal"'+(st?' step="0.01"':'')+' value="'+v+'"></div>'}
+ var isC=id&&S.custom.filter(function(c){return c.id===id}).length;
+ shb.innerHTML='<h3>'+(f?"Editar alimento":"Novo alimento")+'</h3><label>Nome</label><input id="fn" value="'+(f?esc(f.n):"")+'"><label>Marca</label><input id="fb" value="'+(f?esc(brand(f)):"")+'"><label>Macros referentes a quantos gramas?</label><input id="fm" type="number" inputmode="decimal" value="'+mm.s+'"><div class="g2">'+fld("fk","Calorias (kcal)",mm.k)+fld("fc","Carboidratos (g)",mm.c)+fld("fp","Proteína (g)",mm.p)+fld("fg","Gordura (g)",mm.g)+fld("fv","Preço (R$)",r.p,1)+fld("fq","Por quantos gramas?",r.q)+'</div><div class="live">Ex.: 31 g de pão = 93 kcal. O app converte para 100 g sozinho.</div><button class="btn" id="fs" style="margin-top:14px">'+(f?"Salvar":"Criar")+'</button>'+(isC?'<button class="btn sec" id="fd">Excluir alimento</button>':'');
+ document.getElementById("fs").onclick=function(){var v=function(i){return +document.getElementById(i).value||0},n=document.getElementById("fn").value.trim();if(!n)return;
+  var nid=id||"c"+Date.now(),s=v("fm")||100,d={n:n,k:v("fk")*100/s,c:v("fc")*100/s,p:v("fp")*100/s,g:v("fg")*100/s,m:{s:s,k:v("fk"),c:v("fc"),p:v("fp"),g:v("fg")}};
+  if(id)S.over[id]=d;else S.custom.push({id:nid,n:n,k:d.k,c:d.c,p:d.p,g:d.g,m:d.m,kg:0});
+  S.brands[nid]=document.getElementById("fb").value.trim();S.prices[nid]={p:v("fv"),q:v("fq")||1000};save();sheet.classList.remove("on");
+  if(!id){tab="mine";tabs()}render();if(ov.classList.contains("on"))list()};
+ if(isC)document.getElementById("fd").onclick=function(){S.custom=S.custom.filter(function(c){return c.id!==id});delete S.over[id];Object.keys(S.days).forEach(function(k){for(var m in S.days[k])S.days[k][m]=S.days[k][m].filter(function(it){return it.f!==id})});save();sheet.classList.remove("on");render();if(ov.classList.contains("on"))list()};
+ sheet.classList.add("on")}
+document.getElementById("new").onclick=function(){openFood(null)};
+function openGoals(){var i=function(id,l,v){return '<label>'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" value="'+v+'">'};
+ shb.innerHTML='<h3>Metas diárias</h3>'+i("gk","Calorias (kcal)",GOAL.k)+i("gc","Carboidratos (g)",GOAL.c)+i("gp","Proteína (g)",GOAL.p)+i("gg","Gordura (g)",GOAL.g)+'<button class="btn" id="sg" style="margin-top:14px">Salvar</button>';
+ document.getElementById("sg").onclick=function(){var v=function(x){return Math.max(1,+document.getElementById(x).value||1)};GOAL={k:v("gk"),c:v("gc"),p:v("gp"),g:v("gg")};save();sheet.classList.remove("on");render()};
+ sheet.classList.add("on")}
+function openMeals(){var tmp=MEALS.map(function(m){return[m[0],m[1]]});
+ function draw(){shb.innerHTML='<h3>Refeições</h3>'+tmp.map(function(m,i){return '<div class="mrow"><input data-i="'+i+'" value="'+esc(m[1])+'"><button data-x="'+i+'" aria-label="Remover">✕</button></div>'}).join("")+'<div class="live">Remover uma refeição apaga os alimentos dela.</div><button class="btn sec" id="am">+ Adicionar refeição</button><button class="btn" id="sm" style="margin-top:8px">Salvar</button>';
+  function grab(){shb.querySelectorAll("input[data-i]").forEach(function(n){tmp[+n.dataset.i][1]=n.value})}
+  shb.querySelectorAll("[data-x]").forEach(function(b){b.onclick=function(){grab();tmp.splice(+b.dataset.x,1);draw()}});
+  document.getElementById("am").onclick=function(){grab();tmp.push(["m"+Date.now(),"Nova refeição"]);draw()};
+  document.getElementById("sm").onclick=function(){grab();var keep={},nm=tmp.filter(function(m){return m[1].trim()}).map(function(m){keep[m[0]]=1;return[m[0],m[1].trim()]});
+   MEALS.forEach(function(m){if(!keep[m[0]])Object.keys(S.days).forEach(function(k){delete S.days[k][m[0]]})});MEALS=nm;save();sheet.classList.remove("on");render()}}
+ draw();sheet.classList.add("on")}
+
+// Importar e exportar meus alimentos em CSV.
+function csvCell(value){
+  return '"' + String(value==null?"":value).replace(/"/g,'""') + '"';
+}
+function exportFoodsCsv(){
+  var columns=["id","nome","marca","calorias_100g","carboidratos_100g","proteina_100g","gordura_100g","preco_kg"];
+  var rows=[columns.join(";")];
+  S.custom.forEach(function(foodItem){
+    var current=food(foodItem.id);
+    if(!current)return;
+    rows.push([
+      current.id,current.n,brand(current),current.k,current.c,current.p,current.g,price(current)
+    ].map(csvCell).join(";"));
+  });
+  var blob=new Blob(["\ufeff"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var url=URL.createObjectURL(blob);
+  var link=document.createElement("a");
+  link.href=url;link.download="meus-alimentos.csv";
+  document.body.appendChild(link);link.click();link.remove();
+  URL.revokeObjectURL(url);
+  sheet.classList.remove("on");
+}
+function parseCsv(text){
+  var rows=[],row=[],value="",quoted=false;
+  text=text.replace(/^\ufeff/,"");
+  for(var index=0;index<text.length;index++){
+    var character=text[index],next=text[index+1];
+    if(character==='"'&&quoted&&next==='"'){value+='"';index++}
+    else if(character==='"'){quoted=!quoted}
+    else if((character===";"||character===",")&&!quoted){row.push(value);value=""}
+    else if((character==="\n"||character==="\r")&&!quoted){
+      if(character==="\r"&&next==="\n")index++;
+      row.push(value);
+      if(row.some(function(cell){return cell.trim()!==""}))rows.push(row);
+      row=[];value="";
+    }else{value+=character}
+  }
+  row.push(value);
+  if(row.some(function(cell){return cell.trim()!==""}))rows.push(row);
+  return rows;
+}
+function importFoodsCsv(text){
+  var rows=parseCsv(text);
+  if(rows.length<2)throw new Error("O CSV não contém alimentos.");
+  var headers=rows[0].map(function(header){return header.trim().toLowerCase()});
+  function get(row,name,shortName){
+    var position=headers.indexOf(name);
+    if(position<0&&shortName)position=headers.indexOf(shortName);
+    return position<0?"":(row[position]||"").trim();
+  }
+  function number(value){return Number(String(value).replace(",", "."))||0}
+  var imported=0;
+  rows.slice(1).forEach(function(row){
+    var name=get(row,"nome","n");
+    if(!name)return;
+    var brandName=get(row,"marca","b");
+    var existing=S.custom.filter(function(item){
+      return item.n.toLowerCase()===name.toLowerCase()&&
+        String(item.b||"").toLowerCase()===brandName.toLowerCase();
+    })[0];
+    var id=existing?existing.id:(get(row,"id")||"c"+Date.now()+"_"+imported);
+    var item={
+      id:id,n:name,b:brandName,
+      k:number(get(row,"calorias_100g","k")),
+      c:number(get(row,"carboidratos_100g","c")),
+      p:number(get(row,"proteina_100g","p")),
+      g:number(get(row,"gordura_100g","g")),
+      kg:number(get(row,"preco_kg","kg"))
+    };
+    if(existing){Object.assign(existing,item)}
+    else{
+      if(S.custom.some(function(current){return current.id===id}))item.id="c"+Date.now()+"_"+imported;
+      S.custom.push(item);
+    }
+    S.prices[item.id]={p:item.kg,q:1000};
+    S.brands[item.id]=item.b;
+    imported++;
+  });
+  save();render();
+  return imported;
+}
+document.getElementById("csvFile").onchange=function(event){
+  var file=event.target.files[0];
+  if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var count=importFoodsCsv(reader.result);
+      sheet.classList.remove("on");
+      alert(count+" alimento(s) importado(s).");
+      if(ov.classList.contains("on"))list();
+    }catch(error){alert("Não foi possível importar o CSV: "+error.message)}
+    event.target.value="";
+  };
+  reader.onerror=function(){alert("Não foi possível ler o arquivo CSV.");event.target.value=""};
+  reader.readAsText(file,"UTF-8");
+};
+
+document.getElementById("cfg").onclick=function(){shb.innerHTML='<h3>Ajustes</h3><button class="btn sec" id="s1">Metas diárias</button><button class="btn sec" id="s2">Editar refeições</button><button class="btn sec" id="s3">Tirar print da tela inteira</button><button class="btn sec" id="exportFoods">Exportar meus alimentos (CSV)</button><button class="btn sec" id="importFoods">Importar alimentos (CSV)</button><button class="btn sec" id="cloudLogout">Sair da conta</button>';
+ document.getElementById("s1").onclick=openGoals;document.getElementById("s2").onclick=openMeals;document.getElementById("s3").onclick=shot;
+ document.getElementById("exportFoods").onclick=exportFoodsCsv;
+ document.getElementById("importFoods").onclick=function(){document.getElementById("csvFile").click()};
+ document.getElementById("cloudLogout").onclick=function(){supabaseClient.auth.signOut()};
+ sheet.classList.add("on")};
+// copiar e colar alimentos entre refeições
+var clip=[];
+function openMealMenu(mid){var m=MEALS.filter(function(x){return x[0]===mid})[0],l=day()[mid]||[];
+ shb.innerHTML='<h3>'+esc(m[1])+'</h3><button class="btn sec" id="cp"'+(l.length?'':' disabled')+'>Copiar alimentos ('+l.length+')</button><button class="btn sec" id="ps"'+(clip.length?'':' disabled')+'>Colar alimentos ('+clip.length+')</button>';
+ document.getElementById("cp").onclick=function(){clip=l.map(function(it){return{f:it.f,g:it.g}});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
+ document.getElementById("ps").onclick=function(){var d=day();d[mid]=(d[mid]||[]).concat(clip.map(function(it){return{f:it.f,g:it.g}}));save();sheet.classList.remove("on");render()};
+ sheet.classList.add("on")}
+// arrastar para a esquerda para apagar
+var swEl=null,swX=0,swY=0,swBase=0,swCur=0,swOn=false,swiped=false,SW=90;
+mm.addEventListener("pointerdown",function(e){swiped=false;var s=e.target.closest(".sw");if(!s)return;
+ document.querySelectorAll(".sw.open").forEach(function(o){if(o!==s){o.classList.remove("open");o.style.transform=""}});
+ swEl=s;swX=e.clientX;swY=e.clientY;swBase=s.classList.contains("open")?-SW:0;swCur=swBase;swOn=false});
+mm.addEventListener("pointermove",function(e){if(!swEl)return;var dx=e.clientX-swX,dy=e.clientY-swY;
+ if(!swOn){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){swOn=true;swiped=true;swEl.style.transition="none";try{swEl.setPointerCapture(e.pointerId)}catch(x){}}else return}
+ swCur=Math.max(-swEl.parentNode.offsetWidth,Math.min(0,swBase+dx));swEl.style.transform="translateX("+swCur+"px)"});
+function swEnd(){if(!swEl)return;var s=swEl,on=swOn;swEl=null;swOn=false;if(!on)return;s.style.transition="";
+ var it=s.parentNode,w=it.offsetWidth;
+ if(swCur<-w*0.6){day()[it.dataset.m].splice(+it.dataset.i,1);save();render();return}
+ if(swCur<-SW/2){s.classList.add("open");s.style.transform="translateX("+(-SW)+"px)"}else{s.classList.remove("open");s.style.transform=""}}
+mm.addEventListener("pointerup",swEnd);mm.addEventListener("pointercancel",swEnd);
+// custo do mês
+function openCost(){var c=0;MEALS.forEach(function(m){c+=sum(day()[m[0]]||[]).$});
+ shb.innerHTML='<h3>Custo estimado</h3><div style="font-size:15px">Custo do dia: <b class="money">'+brl(c)+'</b></div><label>Quantos dias?</label><input id="cd" type="number" inputmode="numeric" value="30"><div id="cr2" class="money" style="margin-top:14px;font-size:24px;font-weight:700"></div><div class="live">Se você repetir este dia todos os dias.</div>';
+ function up(){var n=+document.getElementById("cd").value||0;document.getElementById("cr2").textContent=brl(c*n)+" em "+n+" dias"}
+ up();document.getElementById("cd").oninput=up;sheet.classList.add("on")}
+document.getElementById("cost").onclick=openCost;
+// print da página inteira
+function shot(){var T='<h3>Print da tela</h3>';shb.innerHTML=T+'<div class="live">Gerando imagem…</div>';
+ if(typeof html2canvas==="undefined"){shb.innerHTML=T+'<div class="live">Não foi possível carregar o gerador de imagem. Verifique a conexão.</div>';return}
+ setTimeout(function(){html2canvas(document.querySelector(".wrap"),{scale:2,backgroundColor:getComputedStyle(document.body).backgroundColor,scrollX:0,scrollY:-window.scrollY,onclone:function(doc){var h=doc.querySelector("header");h.style.position="static";h.style.boxShadow="none";doc.querySelectorAll(".add,.dots,.note,#cfg,#mng,#prev,#next").forEach(function(n){n.style.display="none"})}}).then(function(cv){
+  shb.innerHTML=T+'<img src="'+cv.toDataURL("image/png")+'" alt="Print" style="width:100%;border-radius:10px;border:1px solid var(--ln)"><div class="live">Segure a imagem para salvar (celular) ou clique com o botão direito (computador).</div>'+'<div class="live" id="cpm"></div><button class="btn" id="cpb" style="margin-top:12px">Copiar imagem (Ctrl+V)</button>'+(navigator.canShare?'<button class="btn sec" id="shr">Compartilhar</button>':'');
+  function cp(){var m=document.getElementById("cpm"),er="Não consegui copiar automaticamente. Toque em Copiar imagem; se não funcionar, segure a imagem para salvar.";cv.toBlob(function(bl){try{navigator.clipboard.write([new ClipboardItem({"image/png":bl})]).then(function(){m.textContent="Copiado! Cole com Ctrl+V.";m.style.color="var(--money)"},function(){m.textContent=er})}catch(x){m.textContent=er}})}cp();document.getElementById("cpb").onclick=cp;
+  var b=document.getElementById("shr");if(b)b.onclick=function(){cv.toBlob(function(bl){try{var f=new File([bl],"macros.png",{type:"image/png"});if(navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(function(){})}catch(x){}})}
+ }).catch(function(){shb.innerHTML=T+'<div class="live">Não consegui gerar o print. Tente de novo.</div>'})},300)}
+// menu do dia: copiar e colar refeições
+var clipDay=null;
+function openDayMenu(){var d=day(),n=0,pc=0;MEALS.forEach(function(m){n+=(d[m[0]]||[]).length});if(clipDay)for(var k in clipDay)pc+=clipDay[k].length;
+ shb.innerHTML='<div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">'+(S.day===key(new Date())?"Hoje":S.day.split("-").reverse().join("/"))+'</h3><button class="opt" id="xx" style="width:auto;padding:8px 12px" aria-label="Fechar">✕</button></div><button class="opt" id="cd1"'+(n?'':' disabled')+'>📄 Copiar refeições ('+n+')</button><button class="opt" id="pd1"'+(pc?'':' disabled')+'>📋 Colar refeições ('+pc+')</button>';
+ document.getElementById("xx").onclick=function(){sheet.classList.remove("on")};
+ document.getElementById("cd1").onclick=function(){clipDay={};MEALS.forEach(function(m){clipDay[m[0]]=(d[m[0]]||[]).map(function(it){return{f:it.f,g:it.g}})});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
+ document.getElementById("pd1").onclick=function(){var dd=day();MEALS.forEach(function(m){if(clipDay[m[0]]&&clipDay[m[0]].length)dd[m[0]]=(dd[m[0]]||[]).concat(clipDay[m[0]].map(function(it){return{f:it.f,g:it.g}}))});save();sheet.classList.remove("on");render()};
+ sheet.classList.add("on")}
+render();
+</script>
+</div>
+</body>
+</html>
