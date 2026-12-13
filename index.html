@@ -208,11 +208,14 @@ async function loadCloudData(){
       var meals = remote.meals || [];
       var consumption = remote.consumption || [];
 
-      var daysById = {};
+      var daysById = {},loadedDates = {};
       remoteDays.forEach(function(item){
         var date = String(item.data).slice(0,10);
+        if(!loadedDates[date]){
+          S.days[date] = {};
+          loadedDates[date] = true;
+        }
         daysById[item.id] = date;
-        S.days[date] = S.days[date] || {};
         GOAL = {
           k:Number(item.meta_calorias)||1900,
           c:Number(item.meta_carboidratos)||238,
@@ -460,12 +463,12 @@ function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient"
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""})}
 function list(){
  var t=q.value.trim().toLowerCase(),isRecipe=tab==="recipes";
- var src=isRecipe?S.recipes:(pickerMode==="ingredient"?LIB.concat(S.custom):S.custom);
+ var src=isRecipe?S.recipes:S.custom;
  var r=src.filter(function(item){
   var f=isRecipe?recipeFood(item):item;
   return !t||(f.n+" "+brand(f)).toLowerCase().indexOf(t)>-1;
  });
- var h='<div class="lt">'+(pickerMode==="ingredient"?"Alimentos":isRecipe?"Minhas receitas":"Meus alimentos")+'</div>';
+ var h='<div class="lt">'+(isRecipe?"Minhas receitas":"Meus alimentos")+'</div>';
  if(!r.length)h+='<div class="lt">Nada encontrado. Toque em + para criar.</div>';
  r.forEach(function(item){
   var f=isRecipe?recipeFood(item):item;
