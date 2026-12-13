@@ -104,8 +104,10 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
  .summary-card .summary-macros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;margin-top:8px}
  .summary-card .summary-macros>div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;padding:8px 0;border-bottom:1px solid var(--ln);font-size:12px}
  .summary-card .summary-macros b{font-size:16px;margin:0;white-space:nowrap}
- .summary-card .summary-macros .cK{color:var(--k)}
+ .summary-averages .summary-macros{grid-template-columns:1fr}
+ .summary-averages .summary-macros .cK{color:var(--tx)}
  .summary-averages>span{font-size:14px;color:var(--tx);font-weight:600}
+ .summary-day-count{text-align:center;color:var(--mu);font-size:12px;margin:12px 20px 2px}
  .summary-period{text-align:center;color:var(--mu);font-size:12px;margin:0 20px 14px}
 .btn{width:100%;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer}
 .btn.sec{background:var(--bg);color:var(--tx);margin-top:8px}
@@ -1014,15 +1016,20 @@ function updateSummary(){
  error.textContent="";
  var from=start.split("-").map(Number),to=end.split("-").map(Number);
  var days=(Date.UTC(to[0],to[1]-1,to[2])-Date.UTC(from[0],from[1]-1,from[2]))/86400000+1;
- var total={k:0,c:0,p:0,g:0,$:0};
- Object.keys(S.days).forEach(function(date){
-  if(date<start||date>end)return;
+ var total={k:0,c:0,p:0,g:0,$:0},daysWithCalories=0;
+ for(var offset=0;offset<days;offset++){
+  var date=new Date(Date.UTC(from[0],from[1]-1,from[2]+offset)).toISOString().slice(0,10);
+  var daily={k:0,c:0,p:0,g:0,$:0};
   MEALS.forEach(function(meal){
    var totals=sum((S.days[date]&&S.days[date][meal[0]])||[]);
-   Object.keys(total).forEach(function(key){total[key]+=totals[key]});
+   Object.keys(daily).forEach(function(key){daily[key]+=totals[key]});
   });
- });
+  Object.keys(total).forEach(function(key){total[key]+=daily[key]});
+  if(daily.k>0)daysWithCalories++;
+ }
+ var daysWithoutCalories=days-daysWithCalories;
  results.innerHTML='<div class="summary-card summary-averages"><span>Médias diárias</span><div class="summary-macros"><div class="cK">Calorias<b>'+Math.round(total.k/days)+' kcal</b></div><div class="cC">Carboidratos<b>'+f1(total.c/days)+' g</b></div><div class="cP">Proteína<b>'+f1(total.p/days)+' g</b></div><div class="cG">Gordura<b>'+f1(total.g/days)+' g</b></div></div></div>'+
+  '<p class="summary-day-count">Com calorias: '+daysWithCalories+' '+(daysWithCalories===1?'dia':'dias')+' · Sem calorias: '+daysWithoutCalories+' '+(daysWithoutCalories===1?'dia':'dias')+'</p>'+
   '<div class="summary-pair"><div class="summary-card"><span>Custo médio por dia</span><b class="money">'+brl(total.$/days)+'</b></div>'+
   '<div class="summary-card"><span>Custo total no período</span><b class="money">'+brl(total.$)+'</b></div></div>'+
   '<p class="summary-period">Médias calculadas sobre '+days+(days===1?' dia corrido':' dias corridos')+'; dias sem registro contam como zero.</p>';

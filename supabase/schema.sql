@@ -136,6 +136,8 @@ grant select, insert, update, delete
   on public.alimentos, public.dias, public.refeicoes, public.consumo,
   public.receitas, public.receita_ingredientes, public.app_config
   to service_role;
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.app_config to service_role;
 
 create or replace function public.save_app_state(p_payload jsonb)
 returns void
