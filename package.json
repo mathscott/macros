@@ -4,13 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "netlify dev"
+    "dev": "wrangler pages dev . --port 8888 --compatibility-date=2026-12-13"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "netlify-cli": "^27.29.0"
+    "wrangler": "^4.0.0"
   }
 }
