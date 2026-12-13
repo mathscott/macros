@@ -16,6 +16,8 @@ Se você já executou o schema anterior, faça backup antes: o novo script remov
 
 Se o site já estava conectado ao Supabase, execute novamente o `supabase/schema.sql` atualizado no SQL Editor antes de publicar a versão com receitas. Ele adiciona as tabelas/coluna de receitas e atualiza `save_app_state`; os registros existentes são mantidos durante essa atualização.
 
+Para sincronizar os nomes e a ordem das refeições entre dispositivos, execute também a versão atualizada do `supabase/schema.sql`. Ela adiciona a tabela `app_config` e atualiza `save_app_state`; não é preciso alterar manualmente a tabela `refeicoes`.
+
 Se a função retornar `Could not find the function public.save_app_state(p_payload) in the schema cache`, execute o schema atualizado no SQL Editor do Supabase. O script termina notificando o PostgREST para recarregar o cache. Se necessário, execute também `notify pgrst, 'reload schema';` após o script.
 
 ## 2. Publicar no Netlify

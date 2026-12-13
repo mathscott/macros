@@ -84,7 +84,8 @@ exports.handler=async function(event){
         supabaseRequest(apiUrl,"refeicoes?select=*&order=ordem.asc"),
         supabaseRequest(apiUrl,"consumo?select=*"),
         supabaseRequest(apiUrl,"receitas?select=*&order=nome.asc"),
-        supabaseRequest(apiUrl,"receita_ingredientes?select=*")
+        supabaseRequest(apiUrl,"receita_ingredientes?select=*"),
+        supabaseRequest(apiUrl,"app_config?select=refeicoes&id=eq.global")
       ]);
       return jsonResponse(200,{
         foods:results[0]||[],
@@ -92,7 +93,8 @@ exports.handler=async function(event){
         meals:results[2]||[],
         consumption:results[3]||[],
         recipes:results[4]||[],
-        recipeIngredients:results[5]||[]
+        recipeIngredients:results[5]||[],
+        config:results[6]&&results[6][0]||null
       });
     }catch(error){
       console.error("Erro ao carregar dados do Supabase:",error);

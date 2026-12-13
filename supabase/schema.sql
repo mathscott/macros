@@ -62,6 +62,12 @@ create table if not exists public.receita_ingredientes (
   preco_kg numeric not null default 0
 );
 
+create table if not exists public.app_config (
+  id text primary key check (id = 'global'),
+  refeicoes jsonb not null default '[]'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
 alter table public.consumo
   add column if not exists receita_id uuid;
 
@@ -121,13 +127,14 @@ alter table public.refeicoes enable row level security;
 alter table public.consumo enable row level security;
 alter table public.receitas enable row level security;
 alter table public.receita_ingredientes enable row level security;
+alter table public.app_config enable row level security;
 
 revoke all on public.alimentos, public.dias, public.refeicoes, public.consumo,
-  public.receitas, public.receita_ingredientes
+  public.receitas, public.receita_ingredientes, public.app_config
   from public, anon, authenticated;
 grant select, insert, update, delete
   on public.alimentos, public.dias, public.refeicoes, public.consumo,
-  public.receitas, public.receita_ingredientes
+  public.receitas, public.receita_ingredientes, public.app_config
   to service_role;
 
 create or replace function public.save_app_state(p_payload jsonb)
@@ -150,6 +157,19 @@ begin
      or jsonb_typeof(p_payload->'dias') is distinct from 'array'
      or jsonb_typeof(p_payload->'receitas') is distinct from 'array' then
     raise exception 'O estado precisa conter listas de alimentos, dias e receitas.';
+  end if;
+
+  if p_payload ? 'config'
+     and jsonb_typeof(p_payload->'config'->'refeicoes') is distinct from 'array' then
+    raise exception 'A configuração precisa conter uma lista de refeições.';
+  end if;
+
+  if p_payload ? 'config' then
+    insert into public.app_config (id, refeicoes, updated_at)
+    values ('global', p_payload->'config'->'refeicoes', now())
+    on conflict (id) do update
+      set refeicoes = excluded.refeicoes,
+          updated_at = excluded.updated_at;
   end if;
 
   delete from public.dias where id is not null;
