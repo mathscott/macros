@@ -20,11 +20,14 @@ Se a função retornar `Could not find the function public.save_app_state(p_payl
 
 ## 2. Publicar no Cloudflare Pages
 
-1. Crie um projeto Pages conectado a este repositório.
-2. Configure **Framework preset** como `None`, deixe **Build command** vazio e defina **Build output directory** como `.` (a raiz do repositório). Em **Settings → Functions**, defina a compatibility date como `2026-12-13`.
-3. Em **Settings → Variables and Secrets**, adicione `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` para os ambientes Production e Preview. Marque a chave de serviço como secret. Se estiver migrando do Netlify, use a URL do projeto mostrada pelo Supabase e copie a chave secreta atual para o Cloudflare.
-4. Configure uma aplicação Cloudflare Access para proteger os domínios de produção e preview, liberando somente as pessoas autorizadas.
-5. Faça o deploy. A função em `functions/api/cloud-data.js` disponibiliza `/api/cloud-data`; o navegador usa esse caminho no mesmo domínio, e somente a função do servidor acessa o Supabase com a chave secreta.
+O repositório usa **Pages Functions** (`functions/api/cloud-data.js`). Crie um projeto do tipo **Workers & Pages → Pages → Connect to Git** — não um Worker com um comando de deploy `wrangler deploy`.
+
+1. Configure **Framework preset** como `None`, deixe **Build command** vazio e defina **Build output directory** como `.` (a raiz do repositório). Não configure um deploy command; o Pages publica o diretório e compila as Pages Functions automaticamente.
+2. Em **Settings → Variables and Secrets**, adicione `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` para os ambientes Production e Preview. Marque a chave de serviço como secret. Se estiver migrando do Netlify, use a URL do projeto mostrada pelo Supabase e copie a chave secreta atual para o Cloudflare.
+3. Configure uma aplicação Cloudflare Access para proteger os domínios de produção e preview, liberando somente as pessoas autorizadas.
+4. Faça o deploy. A função em `functions/api/cloud-data.js` disponibiliza `/api/cloud-data`; o navegador usa esse caminho no mesmo domínio, e somente a função do servidor acessa o Supabase com a chave secreta.
+
+Se o log mostrar `Executing user deploy command: npx wrangler deploy`, o projeto está usando o fluxo de deploy de **Workers**, não o fluxo Git de **Pages**. Crie/conecte um projeto Pages e use as configurações acima; não tente resolver removendo ou movendo `functions/`, pois ela contém a API do app.
 
 Teste `https://SEU_SITE/api/cloud-data` depois de autenticar pelo Cloudflare Access. A resposta contém os dados compartilhados do app; não deixe esse endpoint público.
 
