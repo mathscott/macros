@@ -8,14 +8,12 @@ function jsonResponse(status, body) {
   });
 }
 
-async function supabaseRequest(apiUrl, apiKey, path, options) {
+async function supabaseRequest(apiUrl, serviceRoleKey, path, options) {
   var headers = {
-    "apikey": apiKey,
+    "apikey": serviceRoleKey,
+    "Authorization": "Bearer " + serviceRoleKey,
     "Accept": "application/json"
   };
-  if (/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(apiKey)) {
-    headers.Authorization = "Bearer " + apiKey;
-  }
   Object.assign(headers, options && options.headers || {});
   var response = await fetch(
     apiUrl + "/rest/v1/" + path,
