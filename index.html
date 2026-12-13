@@ -93,7 +93,9 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
  .summary-filter h2{margin:0 0 12px;font-size:16px}
  .summary-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
  .summary-dates label{display:block;color:var(--mu);font-size:12px}
- .summary-dates input{width:100%;margin-top:5px;padding:10px 8px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+ .summary-dates input,.summary-month input{width:100%;margin-top:5px;padding:10px 8px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+ .summary-month{margin-top:10px}
+ .summary-month label{display:block;color:var(--mu);font-size:12px}
  .summary-error{color:#e5372b;font-size:13px;margin-top:8px}
  .summary-results{padding:0 6px 20px}
  .summary-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -178,7 +180,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 
 <div class="ov" id="dateOv"><div class="oh"><div class="nav"><button id="dateBack" aria-label="Voltar">‹</button><span>Escolher data</span><button id="dateToday" class="date-today">Hoje</button></div></div><div class="list"><div class="date-calendar"><div class="calendar-month"><button id="monthPrev" aria-label="Mês anterior">‹</button><span id="monthLabel"></span><button id="monthNext" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div class="calendar-grid" id="calendarGrid"></div></div></div></div>
 
-<div class="ov" id="summaryOv"><div class="oh"><div class="nav"><button id="summaryBack" aria-label="Voltar">‹</button><span>Resumo do período</span><span style="width:40px"></span></div></div><div class="list"><div class="summary-filter"><h2>Filtrar período</h2><div class="summary-dates"><label>De<input id="summaryStart" type="date"></label><label>Até<input id="summaryEnd" type="date"></label></div><div id="summaryError" class="summary-error" role="status"></div></div><div id="summaryResults" class="summary-results"></div></div></div>
+<div class="ov" id="summaryOv"><div class="oh"><div class="nav"><button id="summaryBack" aria-label="Voltar">‹</button><span>Resumo do período</span><span style="width:40px"></span></div></div><div class="list"><div class="summary-filter"><h2>Filtrar período</h2><div class="summary-month"><label>Mês inteiro<input id="summaryMonth" type="month" aria-label="Selecionar mês inteiro"></label></div><div class="summary-dates"><label>De<input id="summaryStart" type="date"></label><label>Até<input id="summaryEnd" type="date"></label></div><div id="summaryError" class="summary-error" role="status"></div></div><div id="summaryResults" class="summary-results"></div></div></div>
 
 <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
@@ -188,6 +190,7 @@ var cloudSaveTimer = null;
 var cloudLoading = false;
 var recipeDraft = null;
 var recipeReturnToPicker = false;
+var QUICK_ADD_BRAND = "__quick_add__";
 
 function setCloudStatus(message){
   var status = document.getElementById("cloudStatus");
@@ -294,15 +297,22 @@ async function loadCloudData(){
                 p:Number(item.proteina_100g)||0,g:Number(item.gordura_100g)||0,
                 kg:Number(item.preco_kg)||0
               };
-              if(!S.custom.some(function(existing){return existing.id===foodId})){
+              if(item.marca!==QUICK_ADD_BRAND&&!S.custom.some(function(existing){return existing.id===foodId})){
                 S.custom.push(snapshotFood);
               }
-              S.prices[foodId]={p:snapshotFood.kg,q:1000};
+              S.prices[foodId]=item.marca===QUICK_ADD_BRAND?{p:snapshotFood.kg/10,q:100}:{p:snapshotFood.kg,q:1000};
               S.brands[foodId]=snapshotFood.b;
             }
             S.days[date][meal.nome].push({
               f:foodId,
-              g:Number(item.quantidade)||0
+              g:Number(item.quantidade)||0,
+              quickEntry:item.marca===QUICK_ADD_BRAND,
+              cloudSnapshot:!food(item.receita_id||item.alimento_id||"")?{
+                id:foodId,n:item.nome,b:item.marca||"",
+                k:Number(item.calorias_100g)||0,c:Number(item.carboidratos_100g)||0,
+                p:Number(item.proteina_100g)||0,g:Number(item.gordura_100g)||0,
+                kg:Number(item.preco_kg)||0
+              }:undefined
             });
           });
       });
@@ -387,7 +397,7 @@ async function saveCloudData(){
             alimento_id:customFood&&!S.recipes.some(function(recipe){return recipe.id===entry.f})?entry.f:null,
             receita_id:S.recipes.some(function(recipe){return recipe.id===entry.f})?entry.f:null,
             nome:snapshot.n,
-            marca:brand(snapshot),
+            marca:entry.quickEntry?QUICK_ADD_BRAND:brand(snapshot),
             quantidade:entry.g,
             calorias_100g:snapshot.k,
             carboidratos_100g:snapshot.c,
@@ -492,11 +502,12 @@ function all(){return LIB.concat(S.custom).concat(S.recipes.map(recipeFood)).map
 function food(id){return all().filter(function(f){return f.id===id})[0]}
 function pk(f){var r=S.prices[f.id];if(r==null)return{p:f.kg,q:1000};if(typeof r==="number")return{p:r,q:1000};return r}
 function price(f){var r=pk(f);return r.q>0?r.p/r.q*1000:0}
-function brand(f){return S.brands[f.id]!=null?S.brands[f.id]:(f.b||"")}
+function brand(f){var value=S.brands[f.id]!=null?S.brands[f.id]:(f.b||"");return value===QUICK_ADD_BRAND?"Adição rápida":value}
 function day(){if(!S.days[S.day])S.days[S.day]={};return S.days[S.day]}
 function f1(n){return (Math.round(n*10)/10).toString().replace(".",",")}
 function brl(n){return "R$ "+n.toFixed(2).replace(".",",")}
-function calc(it){var f=food(it.f);if(!f)return{k:0,c:0,p:0,g:0,$:0};var m=it.g/100;return{k:f.k*m,c:f.c*m,p:f.p*m,g:f.g*m,$:it.g/1000*price(f)}}
+function calc(it){var f=food(it.f)||it.cloudSnapshot;if(!f)return{k:0,c:0,p:0,g:0,$:0};var m=it.g/100;return{k:f.k*m,c:f.c*m,p:f.p*m,g:f.g*m,$:it.g/1000*price(f)}}
+function amountLabel(it){return it.quickEntry?"porção":f1(it.g)+" g"}
 function sum(list){var t={k:0,c:0,p:0,g:0,$:0};list.forEach(function(it){var x=calc(it);for(var a in t)t[a]+=x[a]});return t}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function render(){
@@ -504,8 +515,8 @@ function render(){
  MEALS.forEach(function(m){
   var list=d[m[0]]||[],t=sum(list);for(var a in tot)tot[a]+=t[a];
   h+='<section class="meal" data-m="'+m[0]+'"><h2><span>'+m[1]+'</span><span><button class="dots" data-mm="'+m[0]+'" aria-label="Opções">⋮</button></span></h2><div class="mb"><i style="flex:1;background:var(--c)"></i><i style="flex:1;background:var(--p)"></i><i style="flex:3;background:var(--g)"></i></div>';
-  list.forEach(function(it,i){var f=food(it.f);if(!f)return;var x=calc(it);if(selectionMode&&!it.u)it.u=uid();var selected=!!msel[it.u];
-   h+='<div class="it'+(selected?' selected':'')+'" data-u="'+(it.u||"")+'" data-m="'+m[0]+'" data-i="'+i+'"><div class="trash">🗑</div><div class="sw">'+(selectionMode?'<button type="button" class="select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'✓':'')+'</button>':'')+'<div class="meal-content"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(x.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+f1(it.g)+' g · <span class="money">'+brl(x.$)+'</span></span><span class="mac"><span class="cC">C: '+f1(x.c)+'</span><span class="cP">P: '+f1(x.p)+'</span><span class="cG">G: '+f1(x.g)+'</span></span></div></div>' +(selectionMode?'<span class="meal-hd" aria-label="Arrastar alimento">⠿</span>':'')+'</div></div>'});
+  list.forEach(function(it,i){var f=food(it.f)||it.cloudSnapshot;if(!f)return;var x=calc(it);if(selectionMode&&!it.u)it.u=uid();var selected=!!msel[it.u];
+   h+='<div class="it'+(selected?' selected':'')+'" data-u="'+(it.u||"")+'" data-m="'+m[0]+'" data-i="'+i+'"><div class="trash">🗑</div><div class="sw">'+(selectionMode?'<button type="button" class="select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'✓':'')+'</button>':'')+'<div class="meal-content"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(x.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+amountLabel(it)+' · <span class="money">'+brl(x.$)+'</span></span><span class="mac"><span class="cC">C: '+f1(x.c)+'</span><span class="cP">P: '+f1(x.p)+'</span><span class="cG">G: '+f1(x.g)+'</span></span></div></div>' +(selectionMode?'<span class="meal-hd" aria-label="Arrastar alimento">⠿</span>':'')+'</div></div>'});
   h+='<div class="tot"><div class="cC"><b>'+Math.round(t.c)+'</b>Carboidratos</div><div class="cP"><b>'+Math.round(t.p)+'</b>Proteína</div><div class="cG"><b>'+Math.round(t.g)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(t.k)+'</b>Calorias</div><div class="money"><b>'+brl(t.$).replace("R$ ","")+'</b>Custo R$</div></div>';
   h+='<button class="add" data-add="'+m[0]+'"><u>+</u>Adicionar alimento</button></section>'});
  document.getElementById("meals").innerHTML=h;
@@ -552,14 +563,15 @@ calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(b
 // busca
 var target=null,sel={},qt={},tab="mine",pickerMode="meal";
 var ov=document.getElementById("ov"),q=document.getElementById("q");
+function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""})}
 function list(){
- var t=q.value.trim().toLowerCase(),isRecipe=tab==="recipes";
+ var t=normalizeSearchText(q.value.trim()),isRecipe=tab==="recipes";
  var src=isRecipe?S.recipes:S.custom;
  var r=src.filter(function(item){
   var f=isRecipe?recipeFood(item):item;
-  return !t||(f.n+" "+brand(f)).toLowerCase().indexOf(t)>-1;
+  return !t||normalizeSearchText(f.n+" "+brand(f)).indexOf(t)>-1;
  });
  var h='<div class="lt">'+(isRecipe?"Minhas receitas":"Meus alimentos")+'</div>';
  if(!r.length)h+='<div class="lt">Nada encontrado. Toque em + para criar.</div>';
@@ -572,6 +584,15 @@ function list(){
  var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=n?(pickerMode==="ingredient"?"Adicionar ingrediente ("+n+")":"Adicionar ("+n+")"):(pickerMode==="ingredient"?"Adicionar ingrediente":"Adicionar");
 }
 q.oninput=list;
+q.onkeydown=function(e){
+ if(e.key!=="Enter")return;
+ e.preventDefault();
+ if(Object.keys(sel).length){document.getElementById("ok").click();return}
+ if(!q.value.trim())return;
+ var first=document.querySelector("#list .fi");
+ if(!first)return;
+ sel[first.dataset.id]=1;list();document.getElementById("ok").click();
+};
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;tabs();list()}});
 document.getElementById("list").onclick=function(e){
  var ed=e.target.closest(".ed");
@@ -586,6 +607,11 @@ document.getElementById("list").onclick=function(e){
  list();var qi=document.querySelector('[data-q="'+id+'"]');if(qi){qi.focus();qi.select()}
 };
 document.getElementById("list").oninput=function(e){var q=e.target.dataset.q;if(q)qt[q]=+e.target.value||0};
+document.getElementById("list").onkeydown=function(e){
+ if(e.key==="Enter"&&e.target.matches("input[data-q]")){
+  e.preventDefault();document.getElementById("ok").click();
+ }
+};
 document.getElementById("back").onclick=function(){
  if(pickerMode==="ingredient"&&recipeDraft){
   pickerMode="meal";tabs();drawRecipeEditor();recipeOv.classList.add("on");return;
@@ -747,17 +773,27 @@ document.getElementById("meals").onclick=function(e){
 var sheet=document.getElementById("sheet"),shb=document.getElementById("sh");
 sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("on")};
 function editItem(m,i){
- var it=day()[m][i],f=food(it.f);
+ var it=day()[m][i],f=food(it.f)||it.cloudSnapshot;
  shb.innerHTML='<h3>'+esc(f.n)+'</h3><label>Marca</label><input id="eb" value="'+esc(brand(f))+'"><label>Quantidade comida (g)</label><input id="eg" type="number" inputmode="decimal" value="'+it.g+'"><div class="g2"><div><label>Preço (R$)</label><input id="ep" type="number" inputmode="decimal" step="0.01" value="'+pk(f).p+'"></div><div><label>Por quantos gramas?</label><input id="eq" type="number" inputmode="decimal" value="'+pk(f).q+'"></div></div><div class="live" id="lv"></div><button class="btn" id="sv" style="margin-top:14px">Salvar</button><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button><button class="btn sec" id="rm">Remover</button>';
  function lv(){var g=+document.getElementById("eg").value||0,p=+document.getElementById("ep").value||0,q=+document.getElementById("eq").value||0,x=g/100;document.getElementById("lv").innerHTML=Math.round(f.k*x)+" kcal · C "+f1(f.c*x)+" · P "+f1(f.p*x)+" · G "+f1(f.g*x)+" · <b class='money'>"+brl(q>0?g*p/q:0)+"</b>"+(q>0?" ("+brl(p/q*1000)+"/kg)":"")}
  lv();document.getElementById("eg").oninput=lv;document.getElementById("ep").oninput=lv;document.getElementById("eq").oninput=lv;
- document.getElementById("sv").onclick=function(){it.g=Math.max(0,+document.getElementById("eg").value||0);S.prices[f.id]={p:Math.max(0,+document.getElementById("ep").value||0),q:Math.max(0,+document.getElementById("eq").value||0)||1000};S.brands[f.id]=document.getElementById("eb").value.trim();save();sheet.classList.remove("on");render()};
- document.getElementById("ef").onclick=function(){sheet.classList.remove("on");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");render()};
+ document.getElementById("sv").onclick=function(){it.g=Math.max(0,+document.getElementById("eg").value||0);S.prices[f.id]={p:Math.max(0,+document.getElementById("ep").value||0),q:Math.max(0,+document.getElementById("eq").value||0)||1000};S.brands[f.id]=it.quickEntry?QUICK_ADD_BRAND:document.getElementById("eb").value.trim();save();sheet.classList.remove("on");render()};
+ shb.onkeydown=function(e){
+  if(e.key==="Enter"&&e.target.matches("#eb,#eg,#ep,#eq")){
+   e.preventDefault();document.getElementById("sv").click();
+  }
+ };
+ if(it.quickEntry)document.getElementById("ef").style.display="none";document.getElementById("ef").onclick=function(){sheet.classList.remove("on");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
 document.getElementById("new").onclick=function(){
  shb.innerHTML='<h3>Novo alimento</h3><label>Nome</label><input id="nn"><label>Marca</label><input id="nb"><div class="g2"><div><label>Calorias (100 g)</label><input id="nk" type="number" inputmode="decimal"></div><div><label>Carboidratos (g)</label><input id="nc" type="number" inputmode="decimal"></div><div><label>Proteína (g)</label><input id="np" type="number" inputmode="decimal"></div><div><label>Gordura (g)</label><input id="ng" type="number" inputmode="decimal"></div><div><label>Preço (R$)</label><input id="nv" type="number" inputmode="decimal" step="0.01"></div><div><label>Por quantos gramas?</label><input id="nq" type="number" inputmode="decimal" value="1000"></div></div><button class="btn" id="cr" style="margin-top:14px">Criar</button>';
  document.getElementById("cr").onclick=function(){var n=document.getElementById("nn").value.trim();if(!n)return;var v=function(i){return +document.getElementById(i).value||0};
   var id="c"+Date.now();S.custom.push({id:id,n:n,b:document.getElementById("nb").value.trim(),k:v("nk"),c:v("nc"),p:v("np"),g:v("ng"),kg:0});S.prices[id]={p:v("nv"),q:v("nq")||1000};save();sheet.classList.remove("on");tab="mine";tabs();list()};
+ shb.onkeydown=function(e){
+  if(e.key==="Enter"&&e.target.matches("#nn,#nb,#nk,#nc,#np,#ng,#nv,#nq")){
+   e.preventDefault();document.getElementById("cr").click();
+  }
+ };
  sheet.classList.add("on")};
 // selection and reordering in the diary
 var selectionMode=false,msel={},lpT=null,lp=false,dr=null,sx=0,sy=0;
@@ -844,6 +880,11 @@ function openFood(id){var f=id?food(id):null,r=id?pk(f):{p:"",q:1000},mm=f?(f.m|
   if(id)S.over[id]=d;else S.custom.push({id:nid,n:n,k:d.k,c:d.c,p:d.p,g:d.g,m:d.m,kg:0});
   S.brands[nid]=document.getElementById("fb").value.trim();S.prices[nid]={p:v("fv"),q:v("fq")||1000};save();sheet.classList.remove("on");
   if(!id){tab="mine";tabs()}render();if(ov.classList.contains("on"))list()};
+ shb.onkeydown=function(e){
+  if(e.key==="Enter"&&e.target.matches("#fn,#fb,#fm,#fk,#fc,#fp,#fg,#fv,#fq")){
+   e.preventDefault();document.getElementById("fs").click();
+  }
+ };
  if(isC)document.getElementById("fd").onclick=function(){S.custom=S.custom.filter(function(c){return c.id!==id});delete S.over[id];Object.keys(S.days).forEach(function(k){for(var m in S.days[k])S.days[k][m]=S.days[k][m].filter(function(it){return it.f!==id})});save();sheet.classList.remove("on");render();if(ov.classList.contains("on"))list()};
  sheet.classList.add("on")}
 document.getElementById("new").onclick=function(){if(tab==="recipes"&&pickerMode==="meal")openRecipeEditor(null);else openFood(null)};
@@ -965,11 +1006,45 @@ document.getElementById("cfg").onclick=function(){shb.innerHTML='<h3>Ajustes</h3
  sheet.classList.add("on")};
 // copiar e colar alimentos entre refeições
 var clip=[];
+function copyMealEntry(it){
+ var copy={f:it.f,g:it.g};
+ if(it.quickEntry)copy.quickEntry=true;
+ if(it.cloudSnapshot)copy.cloudSnapshot=Object.assign({},it.cloudSnapshot);
+ return copy;
+}
 function openMealMenu(mid){var m=MEALS.filter(function(x){return x[0]===mid})[0],l=day()[mid]||[];
- shb.innerHTML='<h3>'+esc(m[1])+'</h3><button class="btn sec" id="cp"'+(l.length?'':' disabled')+'>Copiar alimentos ('+l.length+')</button><button class="btn sec" id="ps"'+(clip.length?'':' disabled')+'>Colar alimentos ('+clip.length+')</button>';
- document.getElementById("cp").onclick=function(){clip=l.map(function(it){return{f:it.f,g:it.g}});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
- document.getElementById("ps").onclick=function(){var d=day();d[mid]=(d[mid]||[]).concat(clip.map(function(it){return{f:it.f,g:it.g}}));save();sheet.classList.remove("on");render()};
+ shb.innerHTML='<h3>'+esc(m[1])+'</h3><button class="btn sec" id="qa">Adição rápida</button><button class="btn sec" id="cp"'+(l.length?'':' disabled')+'>Copiar alimentos ('+l.length+')</button><button class="btn sec" id="ps"'+(clip.length?'':' disabled')+'>Colar alimentos ('+clip.length+')</button>';
+ document.getElementById("qa").onclick=function(){openQuickAdd(mid)};
+ document.getElementById("cp").onclick=function(){clip=l.map(function(it){return copyMealEntry(it)});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
+ document.getElementById("ps").onclick=function(){var d=day();d[mid]=(d[mid]||[]).concat(clip.map(function(it){return copyMealEntry(it)}));save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
+function openQuickAdd(mid){
+ shb.innerHTML='<h3>Adição rápida</h3><label>Descrição</label><input id="qaName" placeholder="Obrigatório"><label>Calorias (kcal)</label><input id="qaKcal" type="number" min="0" step="any" placeholder="Opcional, calculadas pelos macros"><label>Carboidratos (g)</label><input id="qaCarbs" type="number" min="0" step="any" placeholder="Opcional"><label>Proteína (g)</label><input id="qaProtein" type="number" min="0" step="any" placeholder="Opcional"><label>Gordura (g)</label><input id="qaFat" type="number" min="0" step="any" placeholder="Opcional"><label>Preço da porção (R$)</label><input id="qaPrice" type="number" min="0" step="0.01" placeholder="Opcional"><div class="live" id="qaError">Deixe as calorias em branco para calculá-las pelos macros.</div><button class="btn" id="qaSave" style="margin-top:14px">Salvar</button>';
+ function saveQuickAdd(){
+  var name=document.getElementById("qaName").value.trim(),kcalInput=document.getElementById("qaKcal").value;
+  var carbsInput=document.getElementById("qaCarbs").value,proteinInput=document.getElementById("qaProtein").value,fatInput=document.getElementById("qaFat").value;
+  var priceInput=document.getElementById("qaPrice").value,portionPrice=priceInput===""?0:Math.max(0,Number(priceInput)||0);
+  var error=document.getElementById("qaError");
+  if(!name){error.textContent="Informe uma descrição.";document.getElementById("qaName").focus();return}
+  if(kcalInput===""&&carbsInput===""&&proteinInput===""&&fatInput===""){
+   error.textContent="Informe as calorias ou pelo menos um macronutriente.";return;
+  }
+  var carbs=Math.max(0,Number(carbsInput)||0),protein=Math.max(0,Number(proteinInput)||0),fat=Math.max(0,Number(fatInput)||0);
+  var kcal=kcalInput===""?carbs*4+protein*4+fat*9:Math.max(0,Number(kcalInput)||0);
+  var id="quick_"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"_"+Math.random().toString(36).slice(2));
+  var snapshot={id:id,n:name,b:QUICK_ADD_BRAND,k:kcal,c:carbs,p:protein,g:fat,kg:portionPrice*10};
+  S.prices[id]={p:portionPrice,q:100};S.brands[id]=QUICK_ADD_BRAND;
+  var d=day();d[mid]=d[mid]||[];d[mid].push({f:id,g:100,quickEntry:true,cloudSnapshot:snapshot});
+  save();sheet.classList.remove("on");render();
+ }
+ document.getElementById("qaSave").onclick=saveQuickAdd;
+ shb.onkeydown=function(e){
+  if(e.key==="Enter"&&e.target.matches("#qaName,#qaKcal,#qaCarbs,#qaProtein,#qaFat,#qaPrice")){
+   e.preventDefault();saveQuickAdd();
+  }
+ };
+ sheet.classList.add("on");document.getElementById("qaName").focus();
+}
 // arrastar para a esquerda para apagar
 var swEl=null,swX=0,swY=0,swBase=0,swCur=0,swOn=false,swiped=false,SW=90;
 mm.addEventListener("pointerdown",function(e){swiped=false;if(selectionMode)return;var s=e.target.closest(".sw");if(!s)return;
@@ -1004,8 +1079,8 @@ function openDayMenu(){var d=day(),n=0,pc=0;MEALS.forEach(function(m){n+=(d[m[0]
  document.getElementById("xx").onclick=function(){sheet.classList.remove("on")};
  document.getElementById("sel1").onclick=function(){sheet.classList.remove("on");beginSelection()};
  document.getElementById("summaryBtn").onclick=function(){sheet.classList.remove("on");openSummary()};
- document.getElementById("cd1").onclick=function(){clipDay={};MEALS.forEach(function(m){clipDay[m[0]]=(d[m[0]]||[]).map(function(it){return{f:it.f,g:it.g}})});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
- document.getElementById("pd1").onclick=function(){var dd=day();MEALS.forEach(function(m){if(clipDay[m[0]]&&clipDay[m[0]].length)dd[m[0]]=(dd[m[0]]||[]).concat(clipDay[m[0]].map(function(it){return{f:it.f,g:it.g}}))});save();sheet.classList.remove("on");render()};
+ document.getElementById("cd1").onclick=function(){clipDay={};MEALS.forEach(function(m){clipDay[m[0]]=(d[m[0]]||[]).map(function(it){return copyMealEntry(it)})});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
+ document.getElementById("pd1").onclick=function(){var dd=day();MEALS.forEach(function(m){if(clipDay[m[0]]&&clipDay[m[0]].length)dd[m[0]]=(dd[m[0]]||[]).concat(clipDay[m[0]].map(function(it){return copyMealEntry(it)}))});save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
 var summaryOv=document.getElementById("summaryOv");
 function updateSummary(){
@@ -1036,12 +1111,25 @@ function updateSummary(){
 }
 function openSummary(){
  var parts=S.day.split("-"),start=parts[0]+"-"+parts[1]+"-01";
+ document.getElementById("summaryMonth").value="";
  document.getElementById("summaryStart").value=start;
  document.getElementById("summaryEnd").value=S.day;
  updateSummary();summaryOv.classList.add("on");
 }
-document.getElementById("summaryStart").onchange=updateSummary;
-document.getElementById("summaryEnd").onchange=updateSummary;
+document.getElementById("summaryMonth").onchange=function(){
+ var month=this.value;
+ if(!month)return;
+ var parts=month.split("-"),lastDay=new Date(Number(parts[0]),Number(parts[1]),0).getDate();
+ document.getElementById("summaryStart").value=month+"-01";
+ document.getElementById("summaryEnd").value=month+"-"+String(lastDay).padStart(2,"0");
+ updateSummary();
+};
+function updateManualSummaryDates(){
+ document.getElementById("summaryMonth").value="";
+ updateSummary();
+}
+document.getElementById("summaryStart").onchange=updateManualSummaryDates;
+document.getElementById("summaryEnd").onchange=updateManualSummaryDates;
 document.getElementById("summaryBack").onclick=function(){summaryOv.classList.remove("on")};
 render();
 </script>
