@@ -48,6 +48,11 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .tabs{display:flex;margin-top:10px}
 .tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.8);padding:10px 0;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:#fff;border-color:#fff;font-weight:600}
+.list-title{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px;background:var(--bg)}.list-title .lt{padding:0;margin-right:auto;white-space:nowrap}.sort-inline{display:flex;align-items:center;gap:4px}.sort-inline select{width:108px;min-width:0;padding:4px 5px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.sort-inline button{padding:4px 5px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}.portion-inline{display:flex;align-items:center;gap:3px;color:var(--mu);font-size:11px;white-space:nowrap}.portion-inline select{width:74px;padding:4px 2px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:11px}.portion-inline input{width:44px;padding:4px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.sort-trigger{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--tx);cursor:pointer}.sort-trigger:hover{background:var(--ln)}.sort-trigger[aria-expanded="true"]{background:transparent}.sort-trigger svg{width:14px;height:14px;display:block}
+@media(max-width:420px){.sort-inline select{width:76px}.sort-inline{gap:3px}.sort-inline button{padding:4px}.portion-inline select{width:68px}.portion-inline input{width:38px}.list-title{gap:3px;padding:0 10px}.list-title .lt{font-size:13px}}
+.sort-inline select,.portion-inline select{width:72px;height:29px;padding:0 6px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.portion-inline input,.sort-inline button{height:29px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.portion-inline input{width:44px;padding:0 5px}.sort-inline button{width:29px;padding:0;display:grid;place-items:center}.sort-inline,.portion-inline{gap:4px}.sort-inline select:focus,.portion-inline select:focus,.portion-inline input:focus,.sort-inline button:focus-visible{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+@media(max-width:420px){.sort-inline select,.portion-inline select{width:64px}.portion-inline input{width:38px}.sort-inline{gap:3px}}
+@media(max-width:360px){.list-title .lt{font-size:12px}.sort-inline select,.portion-inline select{width:56px}.portion-inline input{width:34px}}
 .list{flex:1;overflow:auto;background:var(--card)}
 .list .lt{padding:12px 14px;color:var(--mu);font-size:14px;background:var(--bg)}
 .fi{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--ln);cursor:pointer}
@@ -563,9 +568,19 @@ document.getElementById("monthPrev").onclick=function(){calendarCursor=new Date(
 document.getElementById("monthNext").onclick=function(){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()};
 calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(button)goToDate(button.dataset.date)};
 // busca
-var target=null,sel={},qt={},tab="mine",pickerMode="meal";
+var target=null,sel={},qt={},tab="mine",pickerMode="meal",foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g";
 var ov=document.getElementById("ov"),q=document.getElementById("q");
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function matchesSearch(value,query){var words=normalizeSearchText(query).trim().split(/\s+/).filter(Boolean),text=normalizeSearchText(value);if(!words.length)return true;var pattern=words.map(function(word){return word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join(".*");return new RegExp(pattern).test(text)}
+function foodPortionGrams(food){
+ var rate=0;
+ if(foodAmountMode==="kcal")rate=Number(food.k)||0;
+ else if(foodAmountMode==="c")rate=Number(food.c)||0;
+ else if(foodAmountMode==="p")rate=Number(food.p)||0;
+ else if(foodAmountMode==="fat")rate=Number(food.g)||0;
+ else if(foodAmountMode==="price"){var kgPrice=Number(price(food))||0;return kgPrice>0?foodAmount*1000/kgPrice:0}
+ return foodAmountMode==="g"?foodAmount:(rate>0?foodAmount*100/rate:0);
+}
 function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""})}
 function list(){
@@ -573,16 +588,43 @@ function list(){
  var src=isRecipe?S.recipes:S.custom;
  var r=src.filter(function(item){
   var f=isRecipe?recipeFood(item):item;
-  return !t||normalizeSearchText(f.n+" "+brand(f)).indexOf(t)>-1;
+  return !t||matchesSearch(f.n+" "+brand(f),t);
  });
- var h='<div class="lt">'+(isRecipe?"Minhas receitas":"Meus alimentos")+'</div>';
+ var h=isRecipe?'<div class="lt">Minhas receitas</div>':'<div class="list-title"><div class="lt">Meus alimentos</div>'+(window.foodSortOpen?'<div class="sort-inline"><select id="foodSort" aria-label="Ordenar por"><option value="n"'+(foodSortBy==="n"?" selected":"")+'>Nome</option><option value="w"'+(foodSortBy==="w"?" selected":"")+'>Peso</option><option value="k"'+(foodSortBy==="k"?" selected":"")+'>Calorias</option><option value="$"'+(foodSortBy==="$"?" selected":"")+'>Preço</option><option value="c"'+(foodSortBy==="c"?" selected":"")+'>Carboidratos</option><option value="p"'+(foodSortBy==="p"?" selected":"")+'>Proteína</option><option value="g"'+(foodSortBy==="g"?" selected":"")+'>Gordura</option></select><button type="button" id="foodSortDir" aria-label="Alternar direção">'+(foodSortBy==="n"?(foodSortDir===1?"A-Z":"Z-A"):(foodSortDir===1?"↑":"↓"))+'</button><label class="portion-inline"><select id="foodAmountMode" aria-label="Calcular por"><option value="g"'+(foodAmountMode==="g"?" selected":"")+'>Peso</option><option value="kcal"'+(foodAmountMode==="kcal"?" selected":"")+'>kcal</option><option value="price"'+(foodAmountMode==="price"?" selected":"")+'>Preço</option><option value="c"'+(foodAmountMode==="c"?" selected":"")+'>Carbs</option><option value="p"'+(foodAmountMode==="p"?" selected":"")+'>Proteína</option><option value="fat"'+(foodAmountMode==="fat"?" selected":"")+'>Gordura</option></select><input id="foodAmount" type="number" min="0" step="any" inputmode="decimal" value="'+foodAmount+'" aria-label="Valor do filtro"></label></div>':'')+'<button type="button" class="sort-trigger" id="foodSortToggle" aria-label="Ordenar alimentos" aria-expanded="'+(window.foodSortOpen?"true":"false")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></button>';
+ if(!isRecipe){
+  h+='</div>';
+  var values={n:function(f){return normalizeSearchText(f.n)},w:function(f){return foodPortionGrams(f)},k:function(f){return Number(f.k)||0},"$":function(f){return Number(price(f))||0},c:function(f){return Number(f.c)||0},p:function(f){return Number(f.p)||0},g:function(f){return Number(f.g)||0}};
+  r.sort(function(a,b){var fa=a,fb=b,va=values[foodSortBy](fa),vb=values[foodSortBy](fb);return (typeof va==="string"?va.localeCompare(vb,"pt-BR"):va-vb)*foodSortDir||String(fa.n).localeCompare(String(fb.n),"pt-BR")});
+ }
  if(!r.length)h+='<div class="lt">Nada encontrado. Toque em + para criar.</div>';
  r.forEach(function(item){
   var f=isRecipe?recipeFood(item):item;
   var extra=isRecipe?'<div class="sub">'+item.ingredients.length+' ingrediente(s) · '+f1(item.weight||recipeIngredientWeight(item))+' g</div>':"";
-  h+='<div class="fi'+(sel[f.id]?" sel":"")+'" data-id="'+f.id+'"><span class="cb">'+(sel[f.id]?"✓":"")+'</span><div class="in"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(f.k)+'</span></div><div class="row"><span class="sub">'+(isRecipe?"kcal por 100 g":(brand(f)?esc(brand(f))+", ":"")+'100 g · <span class="money">'+brl(price(f)/10)+'</span>')+'</span><span class="mac"><span class="cC">C: '+f1(f.c)+'</span><span class="cP">P: '+f1(f.p)+'</span><span class="cG">G: '+f1(f.g)+'</span></span></div>'+extra+(sel[f.id]?'<div class="qty">Quantidade: <input type="number" inputmode="decimal" data-q="'+f.id+'" value="'+(qt[f.id]||100)+'"> g</div>':'')+'</div><span class="ed" data-ed="'+f.id+'">✎</span></div>';
+  var amount=isRecipe?100:foodPortionGrams(f);
+  h+='<div class="fi'+(sel[f.id]?" sel":"")+'" data-id="'+f.id+'"><span class="cb">'+(sel[f.id]?"&#10003;":"")+'</span><div class="in"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal" data-portion-kcal>'+Math.round(f.k*amount/100)+'</span></div><div class="row"><span class="sub">'+(isRecipe?"kcal por 100 g":(brand(f)?esc(brand(f))+", ":"")+'<span data-portion-label>'+f1(amount)+' g</span> &middot; <span class="money" data-portion-price>'+brl(price(f)*amount/1000)+'</span>')+'</span><span class="mac"><span class="cC">C: <span data-portion-c>'+f1(f.c*amount/100)+'</span></span><span class="cP">P: <span data-portion-p>'+f1(f.p*amount/100)+'</span></span><span class="cG">G: <span data-portion-g>'+f1(f.g*amount/100)+'</span></span></span></div>'+extra+(sel[f.id]?'<div class="qty">Quantidade: <input type="number" inputmode="decimal" data-q="'+f.id+'" value="'+(qt[f.id]||100)+'"> g</div>':'')+'</div><span class="ed" data-ed="'+f.id+'">&#9998;</span></div>';
  });
  document.getElementById("list").innerHTML=h;
+ var sortToggle=document.getElementById("foodSortToggle");
+ if(sortToggle)sortToggle.onclick=function(){window.foodSortOpen=!window.foodSortOpen;list()};
+ var sortSelect=document.getElementById("foodSort"),sortDir=document.getElementById("foodSortDir");
+ if(sortSelect)sortSelect.onchange=function(){foodSortBy=this.value;list()};
+ if(sortDir)sortDir.onclick=function(){foodSortDir*=-1;list()};
+ var amountInput=document.getElementById("foodAmount");
+ var amountMode=document.getElementById("foodAmountMode");
+ if(amountMode)amountMode.onchange=function(){foodAmountMode=this.value;list()};
+ if(amountInput)amountInput.oninput=function(){
+  foodAmount=Math.max(0,Number(this.value)||0);
+  document.querySelectorAll('#list .fi[data-id]').forEach(function(row){
+   var food=S.custom.find(function(item){return item.id===row.dataset.id});if(!food)return;
+   var grams=foodPortionGrams(food);
+   row.querySelector('[data-portion-kcal]').textContent=Math.round(food.k*grams/100);
+   row.querySelector('[data-portion-label]').textContent=f1(grams)+" g";
+   row.querySelector('[data-portion-price]').textContent=brl(price(food)*grams/1000);
+   row.querySelector('[data-portion-c]').textContent=f1(food.c*grams/100);
+   row.querySelector('[data-portion-p]').textContent=f1(food.p*grams/100);
+   row.querySelector('[data-portion-g]').textContent=f1(food.g*grams/100);
+  });
+ };
  var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=n?(pickerMode==="ingredient"?"Adicionar ingrediente ("+n+")":"Adicionar ("+n+")"):(pickerMode==="ingredient"?"Adicionar ingrediente":"Adicionar");
 }
 q.oninput=list;
