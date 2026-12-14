@@ -288,6 +288,7 @@ async function loadCloudData(){
         var date = daysById[meal.dia_id];
         if(!S.days[date][meal.nome]) S.days[date][meal.nome] = [];
         consumption.filter(function(item){return item.refeicao_id===meal.id;})
+          .sort(function(a,b){return(Number(a.ordem_na_refeicao)||0)-(Number(b.ordem_na_refeicao)||0)})
           .forEach(function(item){
             var foodId = item.receita_id || item.alimento_id || "snapshot_" + item.id;
             if(!food(item.receita_id || item.alimento_id || "")){
@@ -389,11 +390,12 @@ async function saveCloudData(){
       mealRows.push({
         nome:meal[0],
         ordem:index,
-        consumo:entries.map(function(entry){
+        consumo:entries.map(function(entry,entryIndex){
           var foodItem=food(entry.f);
           var snapshot=entry.cloudSnapshot||foodItem||{n:"Alimento removido",b:"",k:0,c:0,p:0,g:0};
           var customFood=S.custom.some(function(item){return item.id===entry.f});
           return {
+            ordem_na_refeicao:entryIndex,
             alimento_id:customFood&&!S.recipes.some(function(recipe){return recipe.id===entry.f})?entry.f:null,
             receita_id:S.recipes.some(function(recipe){return recipe.id===entry.f})?entry.f:null,
             nome:snapshot.n,

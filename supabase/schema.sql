@@ -37,7 +37,8 @@ create table if not exists public.consumo (
   carboidratos_100g numeric not null default 0,
   proteina_100g numeric not null default 0,
   gordura_100g numeric not null default 0,
-  preco_kg numeric not null default 0
+  preco_kg numeric not null default 0,
+  ordem_na_refeicao integer not null default 0
 );
 
 create table if not exists public.receitas (
@@ -70,6 +71,9 @@ create table if not exists public.app_config (
 
 alter table public.consumo
   add column if not exists receita_id uuid;
+
+alter table public.consumo
+  add column if not exists ordem_na_refeicao integer not null default 0;
 
 do $$
 begin
@@ -263,7 +267,7 @@ begin
         insert into public.consumo (
           refeicao_id, alimento_id, nome, marca, quantidade,
           calorias_100g, carboidratos_100g, proteina_100g, gordura_100g, preco_kg,
-          receita_id
+          receita_id, ordem_na_refeicao
         ) values (
           v_meal_id,
           nullif(v_entry->>'alimento_id', '')::uuid,
@@ -275,7 +279,8 @@ begin
           coalesce((v_entry->>'proteina_100g')::numeric, 0),
           coalesce((v_entry->>'gordura_100g')::numeric, 0),
           coalesce((v_entry->>'preco_kg')::numeric, 0),
-          nullif(v_entry->>'receita_id', '')::uuid
+          nullif(v_entry->>'receita_id', '')::uuid,
+          coalesce((v_entry->>'ordem_na_refeicao')::integer, 0)
         );
       end loop;
     end loop;

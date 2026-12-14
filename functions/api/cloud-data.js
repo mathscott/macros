@@ -33,24 +33,6 @@ async function supabaseRequest(apiUrl, apiKey, path, options) {
   return result;
 }
 
-async function supabaseRequestAll(apiUrl, apiKey, path) {
-  var rows = [], offset = 0, pageSize = 1000, page;
-  do {
-    page = await supabaseRequest(
-      apiUrl,
-      apiKey,
-      path + (path.indexOf("?") >= 0 ? "&" : "?") +
-        "limit=" + pageSize + "&offset=" + offset
-    );
-    if (!Array.isArray(page)) {
-      throw new Error("Supabase retornou uma lista inválida.");
-    }
-    rows = rows.concat(page);
-    offset += page.length;
-  } while (page.length > 0);
-  return rows;
-}
-
 export async function onRequest(context) {
   var request = context.request, env = context.env;
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -71,12 +53,12 @@ export async function onRequest(context) {
   if (request.method === "GET") {
     try {
       var results = await Promise.all([
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "alimentos?select=*&order=nome.asc"),
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "dias?select=*&order=data.asc"),
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "refeicoes?select=*&order=ordem.asc"),
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "consumo?select=*"),
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "receitas?select=*&order=nome.asc"),
-        supabaseRequestAll(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "receita_ingredientes?select=*"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "alimentos?select=*&order=nome.asc"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "dias?select=*&order=data.asc"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "refeicoes?select=*&order=ordem.asc"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "consumo?select=*&order=ordem_na_refeicao.asc"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "receitas?select=*&order=nome.asc"),
+        supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "receita_ingredientes?select=*"),
         supabaseRequest(apiUrl, env.SUPABASE_SERVICE_ROLE_KEY, "app_config?select=refeicoes&id=eq.global")
       ]);
       return jsonResponse(200, {
