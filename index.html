@@ -43,7 +43,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .ov.on{display:flex}
 .oh{background:var(--pri);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0}
 .oh .nav{margin-bottom:10px}
-.sb{background:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:8px}
+.sb{background:#fff;border-radius:12px;padding:11px 14px;display:flex;gap:8px;cursor:text}
 .sb input{border:0;outline:0;flex:1;font-size:16px;background:none;color:#222}
 .tabs{display:flex;margin-top:10px}
 .tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.8);padding:10px 0;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
@@ -92,7 +92,9 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
  .calendar-month button{width:38px;height:38px;border:0;border-radius:50%;background:var(--bg);color:var(--tx);font-size:22px;cursor:pointer}
  .calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
  .calendar-weekdays{color:var(--mu);font-size:12px;padding-bottom:8px}
- .calendar-grid button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--tx);font:inherit;cursor:pointer}
+ .calendar-grid button{aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--tx);font:inherit;cursor:pointer;position:relative}
+ .calendar-grid button.filled:after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:var(--pri);bottom:4px;left:calc(50% - 2px)}
+ .calendar-grid button.filled.selected:after{background:#fff}
  .calendar-grid button.selected{background:var(--pri);color:#fff;font-weight:700}
  .calendar-grid button.today:not(.selected){box-shadow:inset 0 0 0 1px var(--pri);color:var(--pri)}
  .summary-filter h2{margin:0 0 12px;font-size:16px}
@@ -116,6 +118,51 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
  .summary-averages>span{font-size:14px;color:var(--tx);font-weight:600}
  .summary-day-count{text-align:center;color:var(--mu);font-size:12px;margin:12px 20px 2px}
  .summary-period{text-align:center;color:var(--mu);font-size:12px;margin:0 20px 14px}
+ .monthly-filter{background:var(--card);border-radius:14px;margin:14px 12px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .monthly-filter label{display:block;color:var(--mu);font-size:12px}
+ .monthly-filter select{width:100%;margin-top:6px;padding:11px;border:1px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit}
+ .monthly-row{background:var(--card);border-radius:12px;margin:5px 12px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:space-between;gap:12px}
+ .monthly-month-info{min-width:0}
+ .monthly-row h3{margin:0 0 3px;font-size:15px;text-transform:capitalize}
+ .monthly-days{font-size:11px;color:var(--mu)}
+ .monthly-row-values{min-width:45%;flex:1;text-align:right}
+ .monthly-value{margin:9px 0 0}
+ .monthly-value-head{display:flex;justify-content:flex-end;align-items:baseline;gap:10px;margin-bottom:5px;font-size:12px;text-align:right}
+ .monthly-value-head span{color:var(--mu);flex:none;text-align:right}
+ .monthly-value-head b{font-size:14px;white-space:nowrap}
+ .monthly-track{height:8px;background:var(--bar);border-radius:99px;overflow:hidden}
+ .monthly-bar{height:100%;width:var(--value);background:var(--pri);border-radius:inherit}
+ .monthly-bar.cC{background:var(--c)}.monthly-bar.cP{background:var(--p)}.monthly-bar.cG{background:var(--g)}.monthly-bar.money{background:var(--money)}
+ .monthly-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--mu);font-size:11px;margin:0 12px 12px}
+ .monthly-legend span{display:flex;align-items:center;gap:5px}.monthly-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+ .monthly-chart-wrap{background:var(--card);border-radius:14px;margin:14px 12px;padding:14px 12px 10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+ .monthly-chart-wrap h2{font-size:14px;margin:0 2px 14px}
+ .monthly-chart-scroll{overflow-x:auto;overscroll-behavior-x:contain;display:flex;align-items:flex-end;gap:6px}
+ .monthly-chart-axis{height:160px;margin-bottom:20px;display:flex;flex-direction:column;justify-content:space-between;flex:none;color:var(--mu);font-size:9px;line-height:1;white-space:nowrap}
+ .monthly-chart{height:190px;min-width:max-content;display:flex;align-items:stretch;gap:10px;border-bottom:1px solid var(--ln);padding:0 4px}
+ .monthly-chart-col{width:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px}
+ .monthly-chart-bars{height:160px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;background:repeating-linear-gradient(to top,transparent 0,transparent calc(var(--grid-step) - 1px),var(--ln) calc(var(--grid-step) - 1px),var(--ln) var(--grid-step))}
+ .monthly-chart-bar{width:12px;min-height:2px;border-radius:5px 5px 0 0;background:var(--pri)}
+ .monthly-chart-bar.cC{background:var(--c)}.monthly-chart-bar.cP{background:var(--p)}.monthly-chart-bar.cG{background:var(--g)}.monthly-chart-bar.money{background:var(--money)}
+ .monthly-chart-label{font-size:10px;color:var(--mu);white-space:nowrap;text-transform:capitalize}
+ .monthly-list-title{font-size:14px;font-weight:650;margin:20px 16px 8px}
+ .monthly-empty{text-align:center;color:var(--mu);padding:24px 16px}
+ .history-table-wrap{overflow:auto;margin:12px;background:var(--card);border-radius:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);scrollbar-width:none}
+ .history-table-wrap::-webkit-scrollbar{display:none}
+ .history-scrollbar-dock{height:30px;flex:none;background:var(--bg);padding:0 8px env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:8px}
+ .history-scrollbar-dock button{width:18px;height:20px;flex:none;padding:0;border:0;background:none;color:var(--mu);font-size:16px;line-height:1;cursor:pointer}
+ .history-scrollbar-track{position:relative;width:100%;height:7px;border-radius:8px;background:var(--ln);touch-action:none}
+ .history-scrollbar-thumb{position:absolute;top:0;left:0;height:7px;min-width:28px;border-radius:8px;background:var(--mu);touch-action:none}
+ .history-table{width:100%;min-width:560px;table-layout:fixed;border-collapse:collapse;font-size:12px}
+ .history-table th,.history-table td{padding:10px 5px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+ .history-table th{position:sticky;top:0;background:var(--bg);color:var(--mu);font-weight:600}
+ .history-table th:first-child,.history-table td:first-child,.history-table th:nth-child(2),.history-table td:nth-child(2){text-align:left}
+ .history-table th:nth-child(5),.history-table td:nth-child(5){color:var(--c)}
+ .history-table th:nth-child(6),.history-table td:nth-child(6){color:var(--p)}
+ .history-table th:nth-child(7),.history-table td:nth-child(7){color:var(--g)}
+ .history-table td.recipe-source{white-space:normal;line-height:1.2}
+ .history-table td.recipe-source small{display:block;color:var(--mu);font-size:10px;margin-top:3px;overflow-wrap:anywhere}
+ .history-empty{padding:28px 16px;text-align:center;color:var(--mu)}
 .btn{width:100%;background:var(--pri);color:#fff;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:600;cursor:pointer}
 .btn.sec{background:var(--bg);color:var(--tx);margin-top:8px}
 .btn[disabled]{opacity:.4}
@@ -186,6 +233,10 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 <div class="ov" id="dateOv"><div class="oh"><div class="nav"><button id="dateBack" aria-label="Voltar">‹</button><span>Escolher data</span><button id="dateToday" class="date-today">Hoje</button></div></div><div class="list"><div class="date-calendar"><div class="calendar-month"><button id="monthPrev" aria-label="Mês anterior">‹</button><span id="monthLabel"></span><button id="monthNext" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div class="calendar-grid" id="calendarGrid"></div></div></div></div>
 
 <div class="ov" id="summaryOv"><div class="oh"><div class="nav"><button id="summaryBack" aria-label="Voltar">‹</button><span>Resumo do período</span><span style="width:40px"></span></div></div><div class="list"><div class="summary-filter"><h2>Filtrar período</h2><div class="summary-month"><label>Mês inteiro<input id="summaryMonth" type="month" aria-label="Selecionar mês inteiro"></label></div><div class="summary-dates"><label>De<input id="summaryStart" type="date"></label><label>Até<input id="summaryEnd" type="date"></label></div><div id="summaryError" class="summary-error" role="status"></div></div><div id="summaryResults" class="summary-results"></div></div></div>
+
+<div class="ov" id="monthlyOv"><div class="oh"><div class="nav"><button id="monthlyBack" aria-label="Voltar">‹</button><span>Relatório mensal</span><span style="width:40px"></span></div></div><div class="list"><div class="monthly-filter"><label for="monthlyMode">Mostrar por mês</label><select id="monthlyMode"><option value="cost">Gastos</option><option value="calories">Calorias</option><option value="macros">Macros</option></select></div><div id="monthlyResults"></div></div></div>
+
+<div class="ov" id="foodHistoryOv"><div class="oh"><div class="nav"><button id="foodHistoryBack" aria-label="Voltar">‹</button><span id="foodHistoryTitle">Histórico de consumo</span><span style="width:40px"></span></div></div><div class="list" id="foodHistoryContent"></div><div class="history-scrollbar-dock" id="historyScrollbar"><button id="historyScrollPrev" type="button" aria-label="Rolar para a esquerda">‹</button><div class="history-scrollbar-track" id="historyScrollbarTrack"><div class="history-scrollbar-thumb" id="historyScrollbarThumb"></div></div><button id="historyScrollNext" type="button" aria-label="Rolar para a direita">›</button></div></div>
 
 <div class="sheet" id="sheet"><div class="sh" id="sh"></div></div>
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
@@ -499,6 +550,7 @@ var S={day:key(new Date()),days:{},custom:[],recipes:[],prices:{},brands:{},over
 try{var r=localStorage.getItem("mp-state");if(r){var o=JSON.parse(r);S.days=o.days||{};S.custom=o.custom||[];S.recipes=o.recipes||[];S.prices=o.prices||{};S.brands=o.brands||{};S.over=o.over||{};if(o.meals&&o.meals.length){var legacyDefaults=o.meals.length===LEGACY_DEFAULT_MEALS.length&&o.meals.every(function(meal,index){return meal[0]===LEGACY_DEFAULT_MEALS[index][0]&&meal[1]===LEGACY_DEFAULT_MEALS[index][1]});MEALS=legacyDefaults?DEFAULT_MEALS.map(function(meal){return meal.slice()}):o.meals}if(o.goal)GOAL=o.goal}}catch(e){}
 function save(){try{localStorage.setItem("mp-state",JSON.stringify({days:S.days,custom:S.custom,recipes:S.recipes,prices:S.prices,brands:S.brands,over:S.over,meals:MEALS,goal:GOAL}))}catch(e){}scheduleCloudSave()}
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dateDisplay(value){var p=value.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),today=new Date();today.setHours(0,0,0,0);var diff=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000;if(diff===0)return"Hoje";if(diff===-1)return"Ontem";if(diff===1)return"Amanhã";var parts=new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"numeric",month:"short"}).formatToParts(d),get=function(type){return parts.filter(function(part){return part.type===type})[0].value};return get("weekday")+", "+get("day")+" "+get("month")}
 function baseFood(id){var f=LIB.concat(S.custom).filter(function(item){return item.id===id})[0];return f&&S.over[id]?Object.assign({},f,S.over[id]):f}
 function recipeIngredientFood(item){return baseFood(item.f)||item.snapshot||null}
 function recipeIngredientWeight(recipe){return recipe.ingredients.reduce(function(total,item){return total+(Number(item.g)||0)},0)}
@@ -543,7 +595,7 @@ function render(){
  document.getElementById("tk").textContent=Math.round(tot.k)+" / "+GOAL.k+" kcal";document.querySelector(".kc").classList.toggle("over",Math.round(tot.k)>GOAL.k);
  document.getElementById("cost").textContent="Custo do dia: "+brl(tot.$);
  var today=key(new Date());
- document.getElementById("dt").textContent=S.day===today?"Hoje":S.day.split("-").reverse().join("/");
+ document.getElementById("dt").textContent=dateDisplay(S.day);
  updateSelectionSummary();
 }
 document.getElementById("prev").onclick=function(){sh(-1)};
@@ -558,9 +610,11 @@ function renderCalendar(){
  for(var i=0;i<first;i++)html+='<span aria-hidden="true"></span>';
  for(var dayNum=1;dayNum<=days;dayNum++){
   var date=key(new Date(year,month,dayNum)),classes=[];
+  var dayData=S.days[date]||{},filled=MEALS.some(function(meal){return (dayData[meal[0]]||[]).length>0});
+  if(filled)classes.push("filled");
   if(date===S.day)classes.push("selected");
   if(date===today)classes.push("today");
-  html+='<button type="button" class="'+classes.join(" ")+'" data-date="'+date+'" aria-label="'+date.split("-").reverse().join("/")+'">'+dayNum+'</button>';
+  html+='<button type="button" class="'+classes.join(" ")+'" data-date="'+date+'" aria-label="'+date.split("-").reverse().join("/")+(filled?', com alimentos registrados':'')+'">'+dayNum+'</button>';
  }
  calendarGrid.innerHTML=html;
 }
@@ -591,6 +645,8 @@ function foodPortionGrams(food){
  else if(foodAmountMode==="price"){var kgPrice=Number(price(food))||0;return kgPrice>0?foodAmount*1000/kgPrice:0}
  return foodAmountMode==="g"?foodAmount:(rate>0?foodAmount*100/rate:0);
 }
+var searchBox=document.querySelector(".sb"),searchInput=document.getElementById("q");
+searchBox.onclick=function(){searchInput.focus();searchInput.select()};
 function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list();q.focus();q.select()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""})}
 function list(){
@@ -648,7 +704,18 @@ q.onkeydown=function(e){
  sel[first.dataset.id]=1;list();document.getElementById("ok").click();
 };
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){tab=b.dataset.t;tabs();list()}});
+var foodPressTimer=null,foodLongPressed=false,foodPressX=0,foodPressY=0;
+document.getElementById("list").addEventListener("pointerdown",function(e){
+ var row=e.target.closest(".fi[data-id]");if(!row||tab==="recipes"||e.target.closest(".ed,input,button"))return;
+ foodPressX=e.clientX;foodPressY=e.clientY;clearTimeout(foodPressTimer);
+ foodPressTimer=setTimeout(function(){foodLongPressed=true;openFoodOptions(row.dataset.id);setTimeout(function(){foodLongPressed=false},1200)},550);
+});
+document.getElementById("list").addEventListener("pointermove",function(e){if(foodPressTimer&&Math.abs(e.clientX-foodPressX)+Math.abs(e.clientY-foodPressY)>12){clearTimeout(foodPressTimer);foodPressTimer=null}});
+document.getElementById("list").addEventListener("pointerup",function(){clearTimeout(foodPressTimer);foodPressTimer=null});
+document.getElementById("list").addEventListener("pointercancel",function(){clearTimeout(foodPressTimer);foodPressTimer=null});
+document.getElementById("list").addEventListener("contextmenu",function(e){if(tab!=="recipes"&&e.target.closest(".fi[data-id]"))e.preventDefault()});
 document.getElementById("list").onclick=function(e){
+ if(foodLongPressed){foodLongPressed=false;e.preventDefault();return}
  var ed=e.target.closest(".ed");
  if(ed){
   if(tab==="recipes")openRecipeEditor(ed.dataset.ed)
@@ -666,6 +733,46 @@ document.getElementById("list").onkeydown=function(e){
   e.preventDefault();document.getElementById("ok").click();
  }
 };
+function openFoodOptions(id){
+ var f=food(id);if(!f)return;
+ shb.innerHTML='<h3>'+esc(f.n)+'</h3><button class="opt" id="foodHistoryOpen">Histórico de consumo</button><button class="opt" id="foodEditOpen">Editar alimento</button>';
+ document.getElementById("foodHistoryOpen").onclick=function(){sheet.classList.remove("on");openFoodHistory(id)};
+ document.getElementById("foodEditOpen").onclick=function(){sheet.classList.remove("on");openFood(id)};
+ sheet.classList.add("on");
+}
+function openFoodHistory(id){
+ var f=food(id);if(!f)return;
+ document.getElementById("foodHistoryTitle").textContent="Histórico de consumo";
+ var rows=[];
+ Object.keys(S.days).forEach(function(date){
+  var data=S.days[date]||{};
+  MEALS.forEach(function(meal){(data[meal[0]]||[]).forEach(function(item){
+   if(item.f===id){var values=calc(item);rows.push({date:date,meal:meal[1],item:item,values:values,recipe:""});return}
+   var recipe=S.recipes.find(function(candidate){return candidate.id===item.f});if(!recipe)return;
+   var weight=Number(recipe.weight)||recipeIngredientWeight(recipe);if(weight<=0)return;
+   recipe.ingredients.forEach(function(ingredient){if(ingredient.f!==id)return;var consumedGrams=(Number(ingredient.g)||0)*(Number(item.g)||0)/weight;if(consumedGrams<=0)return;var ingredientEntry={f:id,g:consumedGrams},ingredientValues=calc(ingredientEntry);rows.push({date:date,meal:meal[1],item:ingredientEntry,values:ingredientValues,recipe:recipe.n})});
+  })});
+ });
+ rows.sort(function(a,b){return b.date.localeCompare(a.date)});
+ var content=document.getElementById("foodHistoryContent");
+ if(!rows.length){content.innerHTML='<div class="history-empty">Este alimento ainda não aparece no diário.</div>'}
+ else content.innerHTML='<div class="history-table-wrap"><table class="history-table"><colgroup><col style="width:16%"><col style="width:11%"><col style="width:14%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:13%"></colgroup><thead><tr><th>Data</th><th>Refeição</th><th>Quantidade</th><th>Calorias</th><th>Carbs</th><th>Proteína</th><th>Gordura</th><th>Preço</th></tr></thead><tbody>'+rows.map(function(row){var x=row.values;return '<tr><td>'+row.date.split("-").reverse().join("/")+'</td><td'+(row.recipe?' class="recipe-source" title="Receita: '+esc(row.recipe)+'"':'')+'>'+esc(row.meal)+(row.recipe?'<small>'+esc(row.recipe)+'</small>':'')+'</td><td>'+esc(amountLabel(row.item))+'</td><td>'+Math.round(x.k)+' kcal</td><td class="cC">'+f1(x.c)+' g</td><td class="cP">'+f1(x.p)+' g</td><td class="cG">'+f1(x.g)+' g</td><td class="money">'+brl(x.$)+'</td></tr>'}).join("")+'</tbody></table></div>';
+ var scrollbar=document.getElementById("historyScrollbar"),track=document.getElementById("historyScrollbarTrack"),thumb=document.getElementById("historyScrollbarThumb"),tableWrap=content.querySelector(".history-table-wrap"),drag=null;
+ document.getElementById("foodHistoryOv").classList.add("on");
+ if(tableWrap){
+  scrollbar.style.display="flex";
+  function syncThumb(){var maxScroll=tableWrap.scrollWidth-tableWrap.clientWidth,trackWidth=track.clientWidth,thumbWidth=maxScroll>0?Math.max(28,trackWidth*tableWrap.clientWidth/tableWrap.scrollWidth):trackWidth,maxThumb=trackWidth-thumbWidth;thumb.style.width=thumbWidth+"px";thumb.style.transform="translateX("+(maxScroll>0?tableWrap.scrollLeft/maxScroll*maxThumb:0)+"px)"}
+  requestAnimationFrame(syncThumb);
+  tableWrap.onscroll=syncThumb;
+  thumb.onpointerdown=function(e){e.preventDefault();thumb.setPointerCapture(e.pointerId);drag={x:e.clientX,scroll:tableWrap.scrollLeft};};
+  thumb.onpointermove=function(e){if(!drag)return;var maxScroll=tableWrap.scrollWidth-tableWrap.clientWidth,maxThumb=track.clientWidth-thumb.offsetWidth;if(maxThumb>0)tableWrap.scrollLeft=drag.scroll+(e.clientX-drag.x)*maxScroll/maxThumb};
+  thumb.onpointerup=thumb.onpointercancel=function(){drag=null};
+  track.onclick=function(e){if(e.target===thumb)return;var rect=track.getBoundingClientRect(),maxScroll=tableWrap.scrollWidth-tableWrap.clientWidth;tableWrap.scrollLeft=Math.max(0,Math.min(maxScroll,(e.clientX-rect.left-thumb.offsetWidth/2)/(track.clientWidth-thumb.offsetWidth)*maxScroll))};
+  document.getElementById("historyScrollPrev").onclick=function(){tableWrap.scrollBy({left:-120,behavior:"smooth"})};
+  document.getElementById("historyScrollNext").onclick=function(){tableWrap.scrollBy({left:120,behavior:"smooth"})};
+ }else scrollbar.style.display="none";
+}
+document.getElementById("foodHistoryBack").onclick=function(){document.getElementById("foodHistoryOv").classList.remove("on")};
 document.getElementById("back").onclick=function(){
  if(pickerMode==="ingredient"&&recipeDraft){
   pickerMode="meal";tabs();drawRecipeEditor();recipeOv.classList.add("on");return;
@@ -1129,10 +1236,11 @@ function shot(){var T='<h3>Print da tela</h3>';shb.innerHTML=T+'<div class="live
 // menu do dia: copiar e colar refeições
 var clipDay=null;
 function openDayMenu(){var d=day(),n=0,pc=0;MEALS.forEach(function(m){n+=(d[m[0]]||[]).length});if(clipDay)for(var k in clipDay)pc+=clipDay[k].length;
- shb.innerHTML='<div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">'+(S.day===key(new Date())?"Hoje":S.day.split("-").reverse().join("/"))+'</h3><button class="opt" id="xx" style="width:auto;padding:8px 12px" aria-label="Fechar">✕</button></div><button class="opt" id="sel1"'+(n?'':' disabled')+'>☑ Selecionar e organizar alimentos</button><button class="opt" id="summaryBtn">📊 Resumo do período</button><button class="opt" id="cd1"'+(n?'':' disabled')+'>📄 Copiar refeições ('+n+')</button><button class="opt" id="pd1"'+(pc?'':' disabled')+'>📋 Colar refeições ('+pc+')</button>';
+ shb.innerHTML='<div class="row" style="align-items:center;margin-bottom:6px"><h3 style="margin:0">'+(S.day===key(new Date())?"Hoje":S.day.split("-").reverse().join("/"))+'</h3><button class="opt" id="xx" style="width:auto;padding:8px 12px" aria-label="Fechar">✕</button></div><button class="opt" id="sel1"'+(n?'':' disabled')+'>☑ Selecionar e organizar alimentos</button><button class="opt" id="summaryBtn">📊 Resumo do período</button><button class="opt" id="monthlyBtn">📅 Relatório mensal</button><button class="opt" id="cd1"'+(n?'':' disabled')+'>📄 Copiar refeições ('+n+')</button><button class="opt" id="pd1"'+(pc?'':' disabled')+'>📋 Colar refeições ('+pc+')</button>';
  document.getElementById("xx").onclick=function(){sheet.classList.remove("on")};
  document.getElementById("sel1").onclick=function(){sheet.classList.remove("on");beginSelection()};
  document.getElementById("summaryBtn").onclick=function(){sheet.classList.remove("on");openSummary()};
+ document.getElementById("monthlyBtn").onclick=function(){sheet.classList.remove("on");openMonthlyReport()};
  document.getElementById("cd1").onclick=function(){clipDay={};MEALS.forEach(function(m){clipDay[m[0]]=(d[m[0]]||[]).map(function(it){return copyMealEntry(it)})});this.textContent="Copiado ✓";setTimeout(function(){sheet.classList.remove("on")},500)};
  document.getElementById("pd1").onclick=function(){var dd=day();MEALS.forEach(function(m){if(clipDay[m[0]]&&clipDay[m[0]].length)dd[m[0]]=(dd[m[0]]||[]).concat(clipDay[m[0]].map(function(it){return copyMealEntry(it)}))});save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
@@ -1188,6 +1296,40 @@ function updateManualSummaryDates(){
 document.getElementById("summaryStart").onchange=updateManualSummaryDates;
 document.getElementById("summaryEnd").onchange=updateManualSummaryDates;
 document.getElementById("summaryBack").onclick=function(){summaryOv.classList.remove("on")};
+var monthlyOv=document.getElementById("monthlyOv"),monthlyMode=document.getElementById("monthlyMode"),monthlyResults=document.getElementById("monthlyResults");
+function renderMonthlyReport(){
+ var months={};
+ Object.keys(S.days).forEach(function(date){
+  var data=S.days[date]||{},total={k:0,c:0,p:0,g:0,$:0},filled=false;
+  MEALS.forEach(function(meal){var entries=data[meal[0]]||[];if(entries.length)filled=true;var values=sum(entries);Object.keys(total).forEach(function(key){total[key]+=values[key]})});
+  if(!filled)return;var month=date.slice(0,7);if(!months[month])months[month]={k:0,c:0,p:0,g:0,$:0,days:0};
+  Object.keys(total).forEach(function(key){months[month][key]+=total[key]});months[month].days++;
+ });
+ var keys=Object.keys(months).sort(),mode=monthlyMode.value;
+ if(!keys.length){monthlyResults.innerHTML='<div class="monthly-empty">Ainda não há dias preenchidos no diário.</div>';return}
+ var max=0;
+ keys.forEach(function(month){var d=months[month];if(mode==="cost")max=Math.max(max,d.$);else if(mode==="calories")max=Math.max(max,d.k/d.days);else max=Math.max(max,d.c/d.days,d.p/d.days,d.g/d.days)});
+ var rawStep=max/3,magnitude=rawStep>0?Math.pow(10,Math.floor(Math.log10(rawStep))):1,scaled=rawStep/magnitude,niceStep=(scaled<=1?1:scaled<=2?2:scaled<=5?5:10)*magnitude,axisMax=niceStep*3;
+ var title=mode==="cost"?"Gastos por mês":mode==="calories"?"Média de calorias por dia":"Média de macros por dia";
+ var legend=mode==="macros"?'<div class="monthly-legend"><span><i style="background:var(--c)"></i>Carboidratos</span><span><i style="background:var(--p)"></i>Proteína</span><span><i style="background:var(--g)"></i>Gordura</span></div>':'';
+ function tickLabel(value){var exact=Number.isInteger(value)?String(value):f1(value);return mode==="cost"?"R$ "+(Number.isInteger(value)?String(value):value.toFixed(2).replace(".",",")):exact}
+ var axis=[3,2,1,0].map(function(n){return '<span>'+tickLabel(niceStep*n)+'</span>'}).join("");
+ var chart=keys.map(function(month){var d=months[month],parts=month.split("-"),label=new Date(+parts[0],+parts[1]-1,1).toLocaleDateString("pt-BR",{month:"short"}).replace(".",""),values=[];
+  if(mode==="cost")values=[[d.$,"money",brl(d.$)]];else if(mode==="calories")values=[[d.k/d.days,"",Math.round(d.k/d.days)+" kcal/dia"]];else values=[[d.c/d.days,"cC","Carboidratos: "+f1(d.c/d.days)+" g/dia"],[d.p/d.days,"cP","Proteína: "+f1(d.p/d.days)+" g/dia"],[d.g/d.days,"cG","Gordura: "+f1(d.g/d.days)+" g/dia"]];
+  var bars=values.map(function(item){var height=axisMax>0?Math.max(item[0]>0?2:0,item[0]/axisMax*100):0;return '<i class="monthly-chart-bar '+item[1]+'" style="height:'+height+'%" title="'+esc(label+" "+parts[0]+": "+item[2])+'" aria-label="'+esc(label+" "+parts[0]+": "+item[2])+'"></i>'}).join("");
+  return '<div class="monthly-chart-col"><div class="monthly-chart-bars" style="--grid-step:calc(100% / 3)">'+bars+'</div><span class="monthly-chart-label">'+label+' '+parts[0].slice(2)+'</span></div>';
+ }).join("");
+ var rows=keys.map(function(month){var data=months[month],parts=month.split("-"),label=new Date(+parts[0],+parts[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),values="";
+  if(mode==="cost")values='<div class="monthly-value-head"><b class="money">'+brl(data.$)+'</b></div>';
+  else if(mode==="calories")values='<div class="monthly-value-head"><b>'+Math.round(data.k/data.days)+' kcal/dia</b></div>';
+  else values='<div class="monthly-value-head cC"><b>'+f1(data.c/data.days)+' g/dia</b><span>Carboidratos</span></div><div class="monthly-value-head cP"><b>'+f1(data.p/data.days)+' g/dia</b><span>Proteína</span></div><div class="monthly-value-head cG"><b>'+f1(data.g/data.days)+' g/dia</b><span>Gordura</span></div>';
+  return '<section class="monthly-row"><div class="monthly-month-info"><h3>'+label+'</h3><div class="monthly-days">'+data.days+(data.days===1?' dia preenchido':' dias preenchidos')+'</div></div><div class="monthly-row-values">'+values+'</div></section>';
+ }).join("");
+ monthlyResults.innerHTML='<section class="monthly-chart-wrap"><h2>'+title+'</h2>'+legend+'<div class="monthly-chart-scroll"><div class="monthly-chart-axis">'+axis+'</div><div class="monthly-chart">'+chart+'</div></div></section><h2 class="monthly-list-title">Valores por mês</h2>'+rows;
+}
+function openMonthlyReport(){renderMonthlyReport();monthlyOv.classList.add("on")}
+monthlyMode.onchange=renderMonthlyReport;
+document.getElementById("monthlyBack").onclick=function(){monthlyOv.classList.remove("on")};
 render();
 </script>
 </div>
