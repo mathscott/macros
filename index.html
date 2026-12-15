@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Macros + Preço</title>
 <meta name="claude:search" content="Contador de calorias e macros no estilo de app de dieta. Escolha alimentos por refeição, veja carboidratos, proteína, gordura, calorias e o custo em reais do dia. Visual coral com barras de progresso, parecido com apps de macros.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 :root{--bg:#f3f4f8;--card:#fff;--tx:#1b1b1f;--mu:#8a8d98;--ln:#e8e9ef;--pri:#ff5a4d;--c:#e8457c;--p:#3b6df0;--g:#f5b21a;--k:#2f6bf0;--money:#1c9c5a;--bar:#dfe3f2;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111218;--card:#1c1d25;--tx:#f1f1f5;--mu:#9a9dab;--ln:#2d2f3a;--bar:#2d3144;--money:#4cd08a;color-scheme:dark}}
@@ -191,6 +191,16 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
 
 <script>
+function calculateNumericExpression(source){
+ var text=String(source).trim().replace(/,/g,"."),tokens=text.match(/\d+(?:\.\d*)?|\.\d+|[()+\-*/]/g);
+ if(!tokens||tokens.join("")!==text.replace(/\s+/g,""))return null;
+ var pos=0;
+ function primary(){var token=tokens[pos++];if(token==="+")return primary();if(token==="-")return-primary();if(token==="("){var value=expression();if(tokens[pos++]!==")")throw 0;return value}if(!token||!/^\d/.test(token))throw 0;return Number(token)}
+ function product(){var value=primary();while(tokens[pos]==="*"||tokens[pos]==="/"){var op=tokens[pos++],right=primary();value=op==="*"?value*right:value/right}return value}
+ function expression(){var value=product();while(tokens[pos]==="+"||tokens[pos]==="-"){var op=tokens[pos++],right=product();value=op==="+"?value+right:value-right}return value}
+ try{var result=expression();return pos===tokens.length&&Number.isFinite(result)?result:null}catch(e){return null}
+}
+document.addEventListener("focusout",function(event){var input=event.target;if(!input.matches('input[type="text"][inputmode="decimal"],input[type="text"][inputmode="numeric"]'))return;var result=calculateNumericExpression(input.value);if(result!==null)input.value=String(result)});
 var cloudSaveTimer = null;
 var cloudLoading = false;
 var recipeDraft = null;
@@ -581,7 +591,7 @@ function foodPortionGrams(food){
  else if(foodAmountMode==="price"){var kgPrice=Number(price(food))||0;return kgPrice>0?foodAmount*1000/kgPrice:0}
  return foodAmountMode==="g"?foodAmount:(rate>0?foodAmount*100/rate:0);
 }
-function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list()}
+function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};q.value="";tab="mine";tabs();ov.classList.add("on");list();q.focus();q.select()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""})}
 function list(){
  var t=normalizeSearchText(q.value.trim()),isRecipe=tab==="recipes";
@@ -590,7 +600,7 @@ function list(){
   var f=isRecipe?recipeFood(item):item;
   return !t||matchesSearch(f.n+" "+brand(f),t);
  });
- var h=isRecipe?'<div class="lt">Minhas receitas</div>':'<div class="list-title"><div class="lt">Meus alimentos</div>'+(window.foodSortOpen?'<div class="sort-inline"><select id="foodSort" aria-label="Ordenar por"><option value="n"'+(foodSortBy==="n"?" selected":"")+'>Nome</option><option value="w"'+(foodSortBy==="w"?" selected":"")+'>Peso</option><option value="k"'+(foodSortBy==="k"?" selected":"")+'>Calorias</option><option value="$"'+(foodSortBy==="$"?" selected":"")+'>Preço</option><option value="c"'+(foodSortBy==="c"?" selected":"")+'>Carboidratos</option><option value="p"'+(foodSortBy==="p"?" selected":"")+'>Proteína</option><option value="g"'+(foodSortBy==="g"?" selected":"")+'>Gordura</option></select><button type="button" id="foodSortDir" aria-label="Alternar direção">'+(foodSortBy==="n"?(foodSortDir===1?"A-Z":"Z-A"):(foodSortDir===1?"↑":"↓"))+'</button><label class="portion-inline"><select id="foodAmountMode" aria-label="Calcular por"><option value="g"'+(foodAmountMode==="g"?" selected":"")+'>Peso</option><option value="kcal"'+(foodAmountMode==="kcal"?" selected":"")+'>kcal</option><option value="price"'+(foodAmountMode==="price"?" selected":"")+'>Preço</option><option value="c"'+(foodAmountMode==="c"?" selected":"")+'>Carbs</option><option value="p"'+(foodAmountMode==="p"?" selected":"")+'>Proteína</option><option value="fat"'+(foodAmountMode==="fat"?" selected":"")+'>Gordura</option></select><input id="foodAmount" type="number" min="0" step="any" inputmode="decimal" value="'+foodAmount+'" aria-label="Valor do filtro"></label></div>':'')+'<button type="button" class="sort-trigger" id="foodSortToggle" aria-label="Ordenar alimentos" aria-expanded="'+(window.foodSortOpen?"true":"false")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></button>';
+ var h=isRecipe?'<div class="lt">Minhas receitas</div>':'<div class="list-title"><div class="lt">Meus alimentos</div>'+(window.foodSortOpen?'<div class="sort-inline"><select id="foodSort" aria-label="Ordenar por"><option value="n"'+(foodSortBy==="n"?" selected":"")+'>Nome</option><option value="w"'+(foodSortBy==="w"?" selected":"")+'>Peso</option><option value="k"'+(foodSortBy==="k"?" selected":"")+'>Calorias</option><option value="$"'+(foodSortBy==="$"?" selected":"")+'>Preço</option><option value="c"'+(foodSortBy==="c"?" selected":"")+'>Carboidratos</option><option value="p"'+(foodSortBy==="p"?" selected":"")+'>Proteína</option><option value="g"'+(foodSortBy==="g"?" selected":"")+'>Gordura</option></select><button type="button" id="foodSortDir" aria-label="Alternar direção">'+(foodSortBy==="n"?(foodSortDir===1?"A-Z":"Z-A"):(foodSortDir===1?"↑":"↓"))+'</button><label class="portion-inline"><select id="foodAmountMode" aria-label="Calcular por"><option value="g"'+(foodAmountMode==="g"?" selected":"")+'>Peso</option><option value="kcal"'+(foodAmountMode==="kcal"?" selected":"")+'>kcal</option><option value="price"'+(foodAmountMode==="price"?" selected":"")+'>Preço</option><option value="c"'+(foodAmountMode==="c"?" selected":"")+'>Carbs</option><option value="p"'+(foodAmountMode==="p"?" selected":"")+'>Proteína</option><option value="fat"'+(foodAmountMode==="fat"?" selected":"")+'>Gordura</option></select><input id="foodAmount" type="text" min="0" step="any" inputmode="decimal" value="'+foodAmount+'" aria-label="Valor do filtro"></label></div>':'')+'<button type="button" class="sort-trigger" id="foodSortToggle" aria-label="Ordenar alimentos" aria-expanded="'+(window.foodSortOpen?"true":"false")+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"/></svg></button>';
  if(!isRecipe){
   h+='</div>';
   var values={n:function(f){return normalizeSearchText(f.n)},w:function(f){return foodPortionGrams(f)},k:function(f){return Number(f.k)||0},"$":function(f){return Number(price(f))||0},c:function(f){return Number(f.c)||0},p:function(f){return Number(f.p)||0},g:function(f){return Number(f.g)||0}};
@@ -601,7 +611,7 @@ function list(){
   var f=isRecipe?recipeFood(item):item;
   var extra=isRecipe?'<div class="sub">'+item.ingredients.length+' ingrediente(s) · '+f1(item.weight||recipeIngredientWeight(item))+' g</div>':"";
   var amount=isRecipe?100:foodPortionGrams(f);
-  h+='<div class="fi'+(sel[f.id]?" sel":"")+'" data-id="'+f.id+'"><span class="cb">'+(sel[f.id]?"&#10003;":"")+'</span><div class="in"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal" data-portion-kcal>'+Math.round(f.k*amount/100)+'</span></div><div class="row"><span class="sub">'+(isRecipe?"kcal por 100 g":(brand(f)?esc(brand(f))+", ":"")+'<span data-portion-label>'+f1(amount)+' g</span> &middot; <span class="money" data-portion-price>'+brl(price(f)*amount/1000)+'</span>')+'</span><span class="mac"><span class="cC">C: <span data-portion-c>'+f1(f.c*amount/100)+'</span></span><span class="cP">P: <span data-portion-p>'+f1(f.p*amount/100)+'</span></span><span class="cG">G: <span data-portion-g>'+f1(f.g*amount/100)+'</span></span></span></div>'+extra+(sel[f.id]?'<div class="qty">Quantidade: <input type="number" inputmode="decimal" data-q="'+f.id+'" value="'+(qt[f.id]||100)+'"> g</div>':'')+'</div><span class="ed" data-ed="'+f.id+'">&#9998;</span></div>';
+  h+='<div class="fi'+(sel[f.id]?" sel":"")+'" data-id="'+f.id+'"><span class="cb">'+(sel[f.id]?"&#10003;":"")+'</span><div class="in"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal" data-portion-kcal>'+Math.round(f.k*amount/100)+'</span></div><div class="row"><span class="sub">'+(isRecipe?"kcal por 100 g":(brand(f)?esc(brand(f))+", ":"")+'<span data-portion-label>'+f1(amount)+' g</span> &middot; <span class="money" data-portion-price>'+brl(price(f)*amount/1000)+'</span>')+'</span><span class="mac"><span class="cC">C: <span data-portion-c>'+f1(f.c*amount/100)+'</span></span><span class="cP">P: <span data-portion-p>'+f1(f.p*amount/100)+'</span></span><span class="cG">G: <span data-portion-g>'+f1(f.g*amount/100)+'</span></span></span></div>'+extra+(sel[f.id]?'<div class="qty">Quantidade: <input type="text" inputmode="decimal" data-q="'+f.id+'" value="'+(qt[f.id]||100)+'"> g</div>':'')+'</div><span class="ed" data-ed="'+f.id+'">&#9998;</span></div>';
  });
  document.getElementById("list").innerHTML=h;
  var sortToggle=document.getElementById("foodSortToggle");
@@ -685,7 +695,7 @@ function drawRecipeEditor(){
  var draft=recipeDraft,total=recipeTotals(draft);
  var h='<div class="recipe-fields" style="background:var(--card);border-radius:14px;margin:14px 12px 0">'+
   '<div class="rf-row"><span>Nome</span><input id="recipeName" placeholder="Obrigatório" value="'+esc(draft.n)+'"></div>'+
-  '<div class="rf-row"><span>Peso final (g)</span><input id="recipeWeight" type="number" inputmode="decimal" min="0" placeholder="Soma" title="Deixe vazio para usar a soma dos ingredientes" value="'+(draft.weight?draft.weight:"")+'"></div></div>'+
+  '<div class="rf-row"><span>Peso final (g)</span><input id="recipeWeight" type="text" inputmode="decimal" min="0" placeholder="Soma" title="Deixe vazio para usar a soma dos ingredientes" value="'+(draft.weight?draft.weight:"")+'"></div></div>'+
   '<div class="recipe-section"><h3>Ingredientes</h3>';
  if(!draft.ingredients.length)h+='<div class="live">Adicione os alimentos que fazem parte desta receita.</div>';
  draft.ingredients.forEach(function(item,index){
@@ -818,7 +828,7 @@ var sheet=document.getElementById("sheet"),shb=document.getElementById("sh");
 sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("on")};
 function editItem(m,i){
  var it=day()[m][i],f=food(it.f)||it.cloudSnapshot;
- shb.innerHTML='<h3>'+esc(f.n)+'</h3><label>Marca</label><input id="eb" value="'+esc(brand(f))+'"><label>Quantidade comida (g)</label><input id="eg" type="number" inputmode="decimal" value="'+it.g+'"><div class="g2"><div><label>Preço (R$)</label><input id="ep" type="number" inputmode="decimal" step="0.01" value="'+pk(f).p+'"></div><div><label>Por quantos gramas?</label><input id="eq" type="number" inputmode="decimal" value="'+pk(f).q+'"></div></div><div class="live" id="lv"></div><button class="btn" id="sv" style="margin-top:14px">Salvar</button><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button><button class="btn sec" id="rm">Remover</button>';
+ shb.innerHTML='<h3>'+esc(f.n)+'</h3><label>Marca</label><input id="eb" value="'+esc(brand(f))+'"><label>Quantidade comida (g)</label><input id="eg" type="text" inputmode="decimal" value="'+it.g+'"><div class="g2"><div><label>Preço (R$)</label><input id="ep" type="text" inputmode="decimal" step="0.01" value="'+pk(f).p+'"></div><div><label>Por quantos gramas?</label><input id="eq" type="text" inputmode="decimal" value="'+pk(f).q+'"></div></div><div class="live" id="lv"></div><button class="btn" id="sv" style="margin-top:14px">Salvar</button><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button><button class="btn sec" id="rm">Remover</button>';
  function lv(){var g=+document.getElementById("eg").value||0,p=+document.getElementById("ep").value||0,q=+document.getElementById("eq").value||0,x=g/100;document.getElementById("lv").innerHTML=Math.round(f.k*x)+" kcal · C "+f1(f.c*x)+" · P "+f1(f.p*x)+" · G "+f1(f.g*x)+" · <b class='money'>"+brl(q>0?g*p/q:0)+"</b>"+(q>0?" ("+brl(p/q*1000)+"/kg)":"")}
  lv();document.getElementById("eg").oninput=lv;document.getElementById("ep").oninput=lv;document.getElementById("eq").oninput=lv;
  document.getElementById("sv").onclick=function(){it.g=Math.max(0,+document.getElementById("eg").value||0);S.prices[f.id]={p:Math.max(0,+document.getElementById("ep").value||0),q:Math.max(0,+document.getElementById("eq").value||0)||1000};S.brands[f.id]=it.quickEntry?QUICK_ADD_BRAND:document.getElementById("eb").value.trim();save();sheet.classList.remove("on");render()};
@@ -828,9 +838,9 @@ function editItem(m,i){
   }
  };
  if(it.quickEntry)document.getElementById("ef").style.display="none";document.getElementById("ef").onclick=function(){sheet.classList.remove("on");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");render()};
- sheet.classList.add("on")}
+ sheet.classList.add("on");var qtyInput=document.getElementById("eg");qtyInput.focus();qtyInput.select()}
 document.getElementById("new").onclick=function(){
- shb.innerHTML='<h3>Novo alimento</h3><label>Nome</label><input id="nn"><label>Marca</label><input id="nb"><div class="g2"><div><label>Calorias (100 g)</label><input id="nk" type="number" inputmode="decimal"></div><div><label>Carboidratos (g)</label><input id="nc" type="number" inputmode="decimal"></div><div><label>Proteína (g)</label><input id="np" type="number" inputmode="decimal"></div><div><label>Gordura (g)</label><input id="ng" type="number" inputmode="decimal"></div><div><label>Preço (R$)</label><input id="nv" type="number" inputmode="decimal" step="0.01"></div><div><label>Por quantos gramas?</label><input id="nq" type="number" inputmode="decimal" value="1000"></div></div><button class="btn" id="cr" style="margin-top:14px">Criar</button>';
+ shb.innerHTML='<h3>Novo alimento</h3><label>Nome</label><input id="nn"><label>Marca</label><input id="nb"><div class="g2"><div><label>Calorias (100 g)</label><input id="nk" type="text" inputmode="decimal"></div><div><label>Carboidratos (g)</label><input id="nc" type="text" inputmode="decimal"></div><div><label>Proteína (g)</label><input id="np" type="text" inputmode="decimal"></div><div><label>Gordura (g)</label><input id="ng" type="text" inputmode="decimal"></div><div><label>Preço (R$)</label><input id="nv" type="text" inputmode="decimal" step="0.01"></div><div><label>Por quantos gramas?</label><input id="nq" type="text" inputmode="decimal" value="1000"></div></div><button class="btn" id="cr" style="margin-top:14px">Criar</button>';
  document.getElementById("cr").onclick=function(){var n=document.getElementById("nn").value.trim();if(!n)return;var v=function(i){return +document.getElementById(i).value||0};
   var id="c"+Date.now();S.custom.push({id:id,n:n,b:document.getElementById("nb").value.trim(),k:v("nk"),c:v("nc"),p:v("np"),g:v("ng"),kg:0});S.prices[id]={p:v("nv"),q:v("nq")||1000};save();sheet.classList.remove("on");tab="mine";tabs();list()};
  shb.onkeydown=function(e){
@@ -916,9 +926,9 @@ mm.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)+Math.abs
 mm.oncontextmenu=function(e){if(e.target.closest(".it"))e.preventDefault()};
 // editar alimento, metas e refeições
 function openFood(id){var f=id?food(id):null,r=id?pk(f):{p:"",q:1000},mm=f?(f.m||{s:100,k:f.k,c:f.c,p:f.p,g:f.g}):{s:100,k:"",c:"",p:"",g:""};
- function fld(i,l,v,st){return '<div><label>'+l+'</label><input id="'+i+'" type="number" inputmode="decimal"'+(st?' step="0.01"':'')+' value="'+v+'"></div>'}
+ function fld(i,l,v,st){return '<div><label>'+l+'</label><input id="'+i+'" type="text" inputmode="decimal"'+(st?' step="0.01"':'')+' value="'+v+'"></div>'}
  var isC=id&&S.custom.filter(function(c){return c.id===id}).length;
- shb.innerHTML='<h3>'+(f?"Editar alimento":"Novo alimento")+'</h3><label>Nome</label><input id="fn" value="'+(f?esc(f.n):"")+'"><label>Marca</label><input id="fb" value="'+(f?esc(brand(f)):"")+'"><label>Macros referentes a quantos gramas?</label><input id="fm" type="number" inputmode="decimal" value="'+mm.s+'"><div class="g2">'+fld("fk","Calorias (kcal)",mm.k)+fld("fc","Carboidratos (g)",mm.c)+fld("fp","Proteína (g)",mm.p)+fld("fg","Gordura (g)",mm.g)+fld("fv","Preço (R$)",r.p,1)+fld("fq","Por quantos gramas?",r.q)+'</div><div class="live">Ex.: 31 g de pão = 93 kcal. O app converte para 100 g sozinho.</div><button class="btn" id="fs" style="margin-top:14px">'+(f?"Salvar":"Criar")+'</button>'+(isC?'<button class="btn sec" id="fd">Excluir alimento</button>':'');
+ shb.innerHTML='<h3>'+(f?"Editar alimento":"Novo alimento")+'</h3><label>Nome</label><input id="fn" value="'+(f?esc(f.n):"")+'"><label>Marca</label><input id="fb" value="'+(f?esc(brand(f)):"")+'"><label>Macros referentes a quantos gramas?</label><input id="fm" type="text" inputmode="decimal" value="'+mm.s+'"><div class="g2">'+fld("fk","Calorias (kcal)",mm.k)+fld("fc","Carboidratos (g)",mm.c)+fld("fp","Proteína (g)",mm.p)+fld("fg","Gordura (g)",mm.g)+fld("fv","Preço (R$)",r.p,1)+fld("fq","Por quantos gramas?",r.q)+'</div><div class="live">Ex.: 31 g de pão = 93 kcal. O app converte para 100 g sozinho.</div><button class="btn" id="fs" style="margin-top:14px">'+(f?"Salvar":"Criar")+'</button>'+(isC?'<button class="btn sec" id="fd">Excluir alimento</button>':'');
  document.getElementById("fs").onclick=function(){var v=function(i){return +document.getElementById(i).value||0},n=document.getElementById("fn").value.trim();if(!n)return;
   var nid=id||"c"+Date.now(),s=v("fm")||100,d={n:n,k:v("fk")*100/s,c:v("fc")*100/s,p:v("fp")*100/s,g:v("fg")*100/s,m:{s:s,k:v("fk"),c:v("fc"),p:v("fp"),g:v("fg")}};
   if(id)S.over[id]=d;else S.custom.push({id:nid,n:n,k:d.k,c:d.c,p:d.p,g:d.g,m:d.m,kg:0});
@@ -932,7 +942,7 @@ function openFood(id){var f=id?food(id):null,r=id?pk(f):{p:"",q:1000},mm=f?(f.m|
  if(isC)document.getElementById("fd").onclick=function(){S.custom=S.custom.filter(function(c){return c.id!==id});delete S.over[id];Object.keys(S.days).forEach(function(k){for(var m in S.days[k])S.days[k][m]=S.days[k][m].filter(function(it){return it.f!==id})});save();sheet.classList.remove("on");render();if(ov.classList.contains("on"))list()};
  sheet.classList.add("on")}
 document.getElementById("new").onclick=function(){if(tab==="recipes"&&pickerMode==="meal")openRecipeEditor(null);else openFood(null)};
-function openGoals(){var i=function(id,l,v){return '<label>'+l+'</label><input id="'+id+'" type="number" inputmode="decimal" value="'+v+'">'};
+function openGoals(){var i=function(id,l,v){return '<label>'+l+'</label><input id="'+id+'" type="text" inputmode="decimal" value="'+v+'">'};
  shb.innerHTML='<h3>Metas diárias</h3>'+i("gk","Calorias (kcal)",GOAL.k)+i("gc","Carboidratos (g)",GOAL.c)+i("gp","Proteína (g)",GOAL.p)+i("gg","Gordura (g)",GOAL.g)+'<button class="btn" id="sg" style="margin-top:14px">Salvar</button>';
  document.getElementById("sg").onclick=function(){var v=function(x){return Math.max(1,+document.getElementById(x).value||1)};GOAL={k:v("gk"),c:v("gc"),p:v("gp"),g:v("gg")};save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
@@ -1063,7 +1073,7 @@ function openMealMenu(mid){var m=MEALS.filter(function(x){return x[0]===mid})[0]
  document.getElementById("ps").onclick=function(){var d=day();d[mid]=(d[mid]||[]).concat(clip.map(function(it){return copyMealEntry(it)}));save();sheet.classList.remove("on");render()};
  sheet.classList.add("on")}
 function openQuickAdd(mid){
- shb.innerHTML='<h3>Adição rápida</h3><label>Descrição</label><input id="qaName" placeholder="Obrigatório"><label>Calorias (kcal)</label><input id="qaKcal" type="number" min="0" step="any" placeholder="Opcional, calculadas pelos macros"><label>Carboidratos (g)</label><input id="qaCarbs" type="number" min="0" step="any" placeholder="Opcional"><label>Proteína (g)</label><input id="qaProtein" type="number" min="0" step="any" placeholder="Opcional"><label>Gordura (g)</label><input id="qaFat" type="number" min="0" step="any" placeholder="Opcional"><label>Preço da porção (R$)</label><input id="qaPrice" type="number" min="0" step="0.01" placeholder="Opcional"><div class="live" id="qaError">Deixe as calorias em branco para calculá-las pelos macros.</div><button class="btn" id="qaSave" style="margin-top:14px">Salvar</button>';
+ shb.innerHTML='<h3>Adição rápida</h3><label>Descrição</label><input id="qaName" placeholder="Obrigatório"><label>Calorias (kcal)</label><input id="qaKcal" type="text" min="0" step="any" placeholder="Opcional, calculadas pelos macros"><label>Carboidratos (g)</label><input id="qaCarbs" type="text" min="0" step="any" placeholder="Opcional"><label>Proteína (g)</label><input id="qaProtein" type="text" min="0" step="any" placeholder="Opcional"><label>Gordura (g)</label><input id="qaFat" type="text" min="0" step="any" placeholder="Opcional"><label>Preço da porção (R$)</label><input id="qaPrice" type="text" min="0" step="0.01" placeholder="Opcional"><div class="live" id="qaError">Deixe as calorias em branco para calculá-las pelos macros.</div><button class="btn" id="qaSave" style="margin-top:14px">Salvar</button>';
  function saveQuickAdd(){
   var name=document.getElementById("qaName").value.trim(),kcalInput=document.getElementById("qaKcal").value;
   var carbsInput=document.getElementById("qaCarbs").value,proteinInput=document.getElementById("qaProtein").value,fatInput=document.getElementById("qaFat").value;
@@ -1104,7 +1114,7 @@ function swEnd(){if(!swEl)return;var s=swEl,on=swOn;swEl=null;swOn=false;if(!on)
 mm.addEventListener("pointerup",swEnd);mm.addEventListener("pointercancel",swEnd);
 // custo do mês
 function openCost(){var c=0;MEALS.forEach(function(m){c+=sum(day()[m[0]]||[]).$});
- shb.innerHTML='<h3>Custo estimado</h3><div style="font-size:15px">Custo do dia: <b class="money">'+brl(c)+'</b></div><label>Quantos dias?</label><input id="cd" type="number" inputmode="numeric" value="30"><div id="cr2" class="money" style="margin-top:14px;font-size:24px;font-weight:700"></div><div class="live">Se você repetir este dia todos os dias.</div>';
+ shb.innerHTML='<h3>Custo estimado</h3><div style="font-size:15px">Custo do dia: <b class="money">'+brl(c)+'</b></div><label>Quantos dias?</label><input id="cd" type="text" inputmode="numeric" value="30"><div id="cr2" class="money" style="margin-top:14px;font-size:24px;font-weight:700"></div><div class="live">Se você repetir este dia todos os dias.</div>';
  function up(){var n=+document.getElementById("cd").value||0;document.getElementById("cr2").textContent=brl(c*n)+" em "+n+" dias"}
  up();document.getElementById("cd").oninput=up;sheet.classList.add("on")}
 document.getElementById("cost").onclick=openCost;
@@ -1135,23 +1145,26 @@ function updateSummary(){
  error.textContent="";
  var from=start.split("-").map(Number),to=end.split("-").map(Number);
  var days=(Date.UTC(to[0],to[1]-1,to[2])-Date.UTC(from[0],from[1]-1,from[2]))/86400000+1;
- var total={k:0,c:0,p:0,g:0,$:0},daysWithCalories=0;
+ var total={k:0,c:0,p:0,g:0,$:0},daysWithCalories=0,daysFilled=0;
  for(var offset=0;offset<days;offset++){
   var date=new Date(Date.UTC(from[0],from[1]-1,from[2]+offset)).toISOString().slice(0,10);
-  var daily={k:0,c:0,p:0,g:0,$:0};
+  var daily={k:0,c:0,p:0,g:0,$:0},filled=false;
   MEALS.forEach(function(meal){
-   var totals=sum((S.days[date]&&S.days[date][meal[0]])||[]);
+   var entries=(S.days[date]&&S.days[date][meal[0]])||[];
+   if(entries.length)filled=true;
+   var totals=sum(entries);
    Object.keys(daily).forEach(function(key){daily[key]+=totals[key]});
   });
   Object.keys(total).forEach(function(key){total[key]+=daily[key]});
+  if(filled)daysFilled++;
   if(daily.k>0)daysWithCalories++;
  }
- var daysWithoutCalories=days-daysWithCalories;
- results.innerHTML='<div class="summary-card summary-averages"><span>Médias diárias</span><div class="summary-macros"><div class="cK">Calorias<b>'+Math.round(total.k/days)+' kcal</b></div><div class="cC">Carboidratos<b>'+f1(total.c/days)+' g</b></div><div class="cP">Proteína<b>'+f1(total.p/days)+' g</b></div><div class="cG">Gordura<b>'+f1(total.g/days)+' g</b></div></div></div>'+
+ var daysWithoutCalories=days-daysWithCalories,divisor=daysFilled||1;
+ results.innerHTML='<div class="summary-card summary-averages"><span>Médias diárias</span><div class="summary-macros"><div class="cK">Calorias<b>'+Math.round(total.k/divisor)+' kcal</b></div><div class="cC">Carboidratos<b>'+f1(total.c/divisor)+' g</b></div><div class="cP">Proteína<b>'+f1(total.p/divisor)+' g</b></div><div class="cG">Gordura<b>'+f1(total.g/divisor)+' g</b></div></div></div>'+
   '<p class="summary-day-count">Com calorias: '+daysWithCalories+' '+(daysWithCalories===1?'dia':'dias')+' · Sem calorias: '+daysWithoutCalories+' '+(daysWithoutCalories===1?'dia':'dias')+'</p>'+
-  '<div class="summary-pair"><div class="summary-card"><span>Custo médio por dia</span><b class="money">'+brl(total.$/days)+'</b></div>'+
+  '<div class="summary-pair"><div class="summary-card"><span>Custo médio por dia</span><b class="money">'+brl(total.$/divisor)+'</b></div>'+
   '<div class="summary-card"><span>Custo total no período</span><b class="money">'+brl(total.$)+'</b></div></div>'+
-  '<p class="summary-period">Médias calculadas sobre '+days+(days===1?' dia corrido':' dias corridos')+'; dias sem registro contam como zero.</p>';
+  '<p class="summary-period">Médias calculadas sobre '+daysFilled+(daysFilled===1?' dia preenchido':' dias preenchidos')+' no período.</p>';
 }
 function openSummary(){
  var parts=S.day.split("-"),start=parts[0]+"-"+parts[1]+"-01";

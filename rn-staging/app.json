@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Macros + Preço",
+    "slug": "macros-expo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.macros.diario" },
+    "android": { "package": "com.macros.diario" }
+  }
+}
