@@ -1305,7 +1305,7 @@ function renderMonthlyReport(){
   if(!filled)return;var month=date.slice(0,7);if(!months[month])months[month]={k:0,c:0,p:0,g:0,$:0,days:0};
   Object.keys(total).forEach(function(key){months[month][key]+=total[key]});months[month].days++;
  });
- var keys=Object.keys(months).sort(),mode=monthlyMode.value;
+ var keys=Object.keys(months).sort(),listKeys=keys.slice().reverse(),mode=monthlyMode.value;
  if(!keys.length){monthlyResults.innerHTML='<div class="monthly-empty">Ainda não há dias preenchidos no diário.</div>';return}
  var max=0;
  keys.forEach(function(month){var d=months[month];if(mode==="cost")max=Math.max(max,d.$);else if(mode==="calories")max=Math.max(max,d.k/d.days);else max=Math.max(max,d.c/d.days,d.p/d.days,d.g/d.days)});
@@ -1319,7 +1319,7 @@ function renderMonthlyReport(){
   var bars=values.map(function(item){var height=axisMax>0?Math.max(item[0]>0?2:0,item[0]/axisMax*100):0;return '<i class="monthly-chart-bar '+item[1]+'" style="height:'+height+'%" title="'+esc(label+" "+parts[0]+": "+item[2])+'" aria-label="'+esc(label+" "+parts[0]+": "+item[2])+'"></i>'}).join("");
   return '<div class="monthly-chart-col"><div class="monthly-chart-bars" style="--grid-step:calc(100% / 3)">'+bars+'</div><span class="monthly-chart-label">'+label+' '+parts[0].slice(2)+'</span></div>';
  }).join("");
- var rows=keys.map(function(month){var data=months[month],parts=month.split("-"),label=new Date(+parts[0],+parts[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),values="";
+ var rows=listKeys.map(function(month){var data=months[month],parts=month.split("-"),label=new Date(+parts[0],+parts[1]-1,1).toLocaleDateString("pt-BR",{month:"long",year:"numeric"}),values="";
   if(mode==="cost")values='<div class="monthly-value-head"><b class="money">'+brl(data.$)+'</b></div>';
   else if(mode==="calories")values='<div class="monthly-value-head"><b>'+Math.round(data.k/data.days)+' kcal/dia</b></div>';
   else values='<div class="monthly-value-head cC"><b>'+f1(data.c/data.days)+' g/dia</b><span>Carboidratos</span></div><div class="monthly-value-head cP"><b>'+f1(data.p/data.days)+' g/dia</b><span>Proteína</span></div><div class="monthly-value-head cG"><b>'+f1(data.g/data.days)+' g/dia</b><span>Gordura</span></div>';
