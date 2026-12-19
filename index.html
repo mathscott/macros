@@ -530,13 +530,56 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-grid{grid-auto-rows:minmax(280px,auto);grid-template-rows:none}
     }
   </style>
+  <style>
+    .nav #chat{display:inline-grid;place-items:center;width:32px;height:32px;vertical-align:middle}
+    .pc-chat svg{display:block}
+    .chat-ov{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+    .chat-ov.on{display:flex}
+    .chat-panel{background:var(--card);color:var(--tx);width:100%;max-width:480px;height:min(84vh,680px);border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.3)}
+    .chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--pri);color:#fff;flex:none}
+    .chat-head strong{font-size:16px}
+    .chat-head button{background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:0 4px}
+    .chat-msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+    .chat-empty{color:var(--mu);font-size:13px;text-align:center;margin:auto 0}
+    .chat-msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+    .chat-msg.user{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+    .chat-msg.assistant{align-self:flex-start;background:var(--card);color:var(--tx);border:1px solid var(--ln);border-bottom-left-radius:4px}
+    .chat-msg.error{align-self:flex-start;background:#fde8e6;color:#a3261c;border:1px solid #f3c3be}
+    .chat-msg p{margin:0 0 8px}
+    .chat-msg p:last-child{margin-bottom:0}
+    .chat-msg ul,.chat-msg ol{margin:4px 0 8px;padding-left:20px}
+    .chat-msg li{margin:2px 0}
+    .chat-msg .chat-h{font-weight:700;margin:6px 0 3px}
+    .chat-msg code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12.5px;background:rgba(127,127,127,.15);padding:1px 4px;border-radius:4px}
+    .chat-msg pre{margin:6px 0;padding:9px 10px;border-radius:8px;background:rgba(127,127,127,.15);overflow:auto;white-space:pre}
+    .chat-msg pre code{background:none;padding:0}
+    .chat-msg a{color:inherit;text-decoration:underline}
+    .chat-msg hr{border:0;border-top:1px solid var(--ln);margin:8px 0}
+    .chat-table-wrap{overflow-x:auto;margin:6px 0;max-width:100%}
+    .chat-msg table{border-collapse:collapse;width:max-content;min-width:100%;font-size:12.5px;white-space:normal}
+    .chat-msg th,.chat-msg td{border:1px solid var(--ln);padding:5px 8px;text-align:left;vertical-align:top}
+    .chat-msg th{background:rgba(127,127,127,.12);font-weight:700}
+    .chat-form{display:flex;gap:8px;padding:12px 14px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--ln);background:var(--card);flex:none}
+    .chat-form input{flex:1;min-width:0;border:1px solid var(--ln);border-radius:10px;padding:11px 12px;font:inherit;background:var(--bg);color:var(--tx);outline:0}
+    .chat-form input:focus{border-color:var(--pri)}
+    .chat-form button{border:0;border-radius:10px;background:var(--pri);color:#fff;font:inherit;font-weight:700;padding:0 16px;cursor:pointer}
+    .chat-form button:disabled{opacity:.5;cursor:default}
+    .chat-form #chatMic{width:44px;padding:0;display:grid;place-items:center;flex:none;background:var(--bg);color:var(--tx);border:1px solid var(--ln)}
+    .chat-form #chatMic svg{display:block}
+    .chat-form #chatMic.rec{background:#d92d20;border-color:#d92d20;color:#fff;animation:chatMicPulse 1.2s infinite}
+    @keyframes chatMicPulse{50%{box-shadow:0 0 0 6px rgba(217,45,32,.18)}}
+    @media (min-width:1024px){
+      .chat-ov{align-items:center;padding:24px}
+      .chat-panel{height:min(78vh,660px);border-radius:16px;border:1px solid var(--ln);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+    }
+  </style>
 </head>
 <body>
 <div id="cloudStatus" role="status" aria-live="polite"></div>
 <div id="appContent">
 <div class="wrap">
 <header>
- <div class="top"><div class="nav nv"><span></span><span class="ctr"><button id="prev" aria-label="Dia anterior">‹</button><button id="dt" class="date-display" aria-label="Escolher data do diário">Hoje</button><button id="next" aria-label="Próximo dia">›</button></span><span class="rt"><button id="cfg" aria-label="Ajustes">⚙</button><button id="mng" aria-label="Organizar">⋮</button></span></div></div>
+ <div class="top"><div class="nav nv"><span></span><span class="ctr"><button id="prev" aria-label="Dia anterior">‹</button><button id="dt" class="date-display" aria-label="Escolher data do diário">Hoje</button><button id="next" aria-label="Próximo dia">›</button></span><span class="rt"><button id="chat" aria-label="Chat com IA" title="Chat com IA"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button><button id="cfg" aria-label="Ajustes">⚙</button><button id="mng" aria-label="Organizar">⋮</button></span></div></div>
  <div class="sum">
  <div class="macros">
   <div class="m c"><b>Carboidratos</b><div class="bar"><i id="bc" style="background:var(--c)"></i></div><small id="tc"></small></div>
@@ -1355,7 +1398,7 @@ document.getElementById("new").onclick=function(){
  };
  sheet.classList.add("on")};
 // selection and reordering in the diary
-var selectionMode=false,msel={},lpT=null,lp=false,dr=null,sx=0,sy=0;
+var selectionMode=false,msel={},lpT=null,lp=false,dr=null,sx=0,sy=0,lpArmedRow=null;
 var mm=document.getElementById("meals"),selectionBar=document.getElementById("selectionBar");
 function resetBarPosition(bar){bar.style.left="";bar.style.top="";bar.style.bottom="";bar.style.transform="";bar.style.width=""}
 function makeDraggableBar(bar){
@@ -1481,20 +1524,36 @@ function startMobileItemDrag(row, startX, startY){
 }
 document.getElementById("mng").onclick=openDayMenu;
 mm.addEventListener("pointerdown",function(e){
- lp=false;if(selectionMode||e.target.closest(".meal-hd"))return;
+ lp=false;lpArmedRow=null;if(selectionMode||e.target.closest(".meal-hd"))return;
  var row=e.target.closest(".it");if(!row)return;
  if(e.target.closest("input, button, .trash"))return;
  sx=e.clientX;sy=e.clientY;clearTimeout(lpT);
- var startX=e.clientX,startY=e.clientY;
  lpT=setTimeout(function(){
   lpT=null;if(swOn)return;
   var item=(day()[row.dataset.m]||[])[+row.dataset.i];
   if(!item)return;
-  lp=true;startMobileItemDrag(row,startX,startY);
+  lp=true;lpArmedRow=row;
  },320);
 });
-mm.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){clearTimeout(lpT);lpT=null}});
-["pointerup","pointercancel"].forEach(function(t){mm.addEventListener(t,function(){clearTimeout(lpT);lpT=null})});
+mm.addEventListener("pointermove",function(e){
+ if(lpArmedRow){
+  if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){
+   var r=lpArmedRow;lpArmedRow=null;clearTimeout(lpT);lpT=null;
+   swEl=null;swOn=false;
+   if(r.isConnected)startMobileItemDrag(r,e.clientX,e.clientY);
+  }
+  return;
+ }
+ if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){clearTimeout(lpT);lpT=null}
+});
+["pointerup","pointercancel"].forEach(function(t){mm.addEventListener(t,function(){
+ var armed=lpArmedRow,r=lpArmedRow;
+ lpArmedRow=null;clearTimeout(lpT);lpT=null;
+ if(t==="pointerup"&&armed&&r&&r.isConnected){
+  var item=(day()[r.dataset.m]||[])[+r.dataset.i];
+  if(item){beginSelection(item);setTimeout(function(){lp=false},50)}
+ }
+})});
 mm.oncontextmenu=function(e){if(e.target.closest(".it"))e.preventDefault()};
 // editar alimento, metas e refeições
 function openFood(id){var f=id?food(id):null,r=id?pk(f):{p:"",q:1000},mm=f?(f.m||{s:100,k:f.k,c:f.c,p:f.p,g:f.g}):{s:100,k:"",c:"",p:"",g:""};
@@ -2057,6 +2116,7 @@ render();
     </div>
     <div class="pc-dd">
       <span id="pcDd" title="Escolher data"></span>
+      <button type="button" class="pc-arrow pc-chat" id="pcChat" aria-label="Chat com IA" title="Chat com IA"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
       <button type="button" class="pc-arrow" id="pcCfg" aria-label="Ajustes">⚙</button>
       <button type="button" class="pc-arrow" id="pcDayMenu" aria-label="Mais opções do dia">⋮</button>
     </div>
@@ -2099,6 +2159,24 @@ render();
   <dialog id="pcFd" class="pc-dlg pc-fd-wide"></dialog>
   <dialog id="pcRd" class="pc-dlg pc-wide"></dialog>
   <dialog id="pcSh2" class="pc-dlg"><div class="pc-dh"><h3 id="pcSht"></h3><button type="button" class="pc-x" data-pc-close aria-label="Fechar">×</button></div><div id="pcShb"></div></dialog>
+</div>
+<div class="chat-ov" id="chatOv" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
+  <div class="chat-panel">
+    <div class="chat-head">
+      <strong id="chatTitle">Chat com IA</strong>
+      <button type="button" id="chatClose" aria-label="Fechar chat">×</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs" aria-live="polite">
+      <div class="chat-empty" id="chatEmpty">Envie uma mensagem para conversar com a IA.</div>
+    </div>
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" type="text" placeholder="Digite sua mensagem" autocomplete="off" aria-label="Mensagem">
+      <button type="button" id="chatMic" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button type="submit" id="chatSend">Enviar</button>
+    </form>
+  </div>
 </div>
 <script>
 (function(){
@@ -2179,7 +2257,7 @@ render();
   var pcRecipeAfterSave = null;
   var pcSelectionMode = false;
   var pcMsel = {};
-  var pcLpT = null, pcLp = false, pcSx = 0, pcSy = 0, pcDr = null, pcPendRow = null, pcPendX = 0, pcPendY = 0;
+  var pcLpT = null, pcLp = false, pcSx = 0, pcSy = 0, pcDr = null, pcPendRow = null, pcPendX = 0, pcPendY = 0, pcHoldArmed = false;
   var pcSelBar = document.getElementById("pcSelBar");
   makeDraggableBar(pcSelBar);
   var pcSelCount = document.getElementById("pcSelCount");
@@ -3889,7 +3967,7 @@ render();
       return;
     }
 
-    pcLp = false; pcPendRow = null;
+    pcLp = false; pcPendRow = null; pcHoldArmed = false;
     if(pcSelectionMode || e.target.closest("input, button, label")) return;
     var row = e.target.closest(".pc-row");
     if(!row) return;
@@ -3899,9 +3977,7 @@ render();
     pcLpT = setTimeout(function(){
       pcLpT = null;
       if(!pcPendRow) return;
-      var r = pcPendRow; pcPendRow = null;
-      var item = (day()[r.dataset.pcM] || [])[+r.dataset.pcI];
-      if(item && r.isConnected){ pcLp = true; pcStartRowDrag(r, [r], pcPendX, pcPendY); }
+      pcHoldArmed = true; pcLp = true;
     }, 320);
   });
   pcWrap.addEventListener("pointermove", function(e){
@@ -3909,12 +3985,22 @@ render();
     pcPendX = e.clientX; pcPendY = e.clientY;
     if(Math.abs(e.clientX - pcSx) + Math.abs(e.clientY - pcSy) > 6){
       clearTimeout(pcLpT); pcLpT = null;
-      var r = pcPendRow; pcPendRow = null;
+      var r = pcPendRow; pcPendRow = null; pcHoldArmed = false;
       if(r.isConnected){ pcLp = true; pcStartRowDrag(r, [r], e.clientX, e.clientY); }
     }
   });
   ["pointerup","pointercancel"].forEach(function(evName){
-    pcWrap.addEventListener(evName, function(){ pcPendRow = null; clearTimeout(pcLpT); pcLpT = null; });
+    pcWrap.addEventListener(evName, function(){
+      var armed = pcHoldArmed, r = pcPendRow;
+      pcPendRow = null; pcHoldArmed = false; clearTimeout(pcLpT); pcLpT = null;
+      if(evName === "pointerup" && armed && r && r.isConnected){
+        var item = (day()[r.dataset.pcM] || [])[+r.dataset.pcI];
+        if(item){
+          pcBeginSelection(item);
+          setTimeout(function(){ pcLp = false; }, 50);
+        }
+      }
+    });
   });
   pcWrap.addEventListener("contextmenu", function(e){
     if(pcTab === "diario" && e.target.closest(".pc-row") && !e.target.closest("input")) e.preventDefault();
@@ -4052,6 +4138,800 @@ render();
   if(pcMq.addEventListener) pcMq.addEventListener("change", function(){ render(); });
   else if(pcMq.addListener) pcMq.addListener(function(){ render(); });
   renderPc();
+})();
+</script>
+<script>
+(function(){
+  var chatOv = document.getElementById("chatOv");
+  var chatMsgs = document.getElementById("chatMsgs");
+  var chatEmpty = document.getElementById("chatEmpty");
+  var chatForm = document.getElementById("chatForm");
+  var chatInput = document.getElementById("chatInput");
+  var chatSend = document.getElementById("chatSend");
+  var chatClose = document.getElementById("chatClose");
+  var chatMic = document.getElementById("chatMic");
+  var busy = false;
+  var recording = false, transcribing = false, mediaRecorder = null, mediaStream = null, audioChunks = [], recordTimer = null;
+  var micHtml = chatMic ? chatMic.innerHTML : "";
+  var stopHtml = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+
+  function updateMicUi(){
+    if(!chatMic) return;
+    var label = recording ? "Parar gravação" : (transcribing ? "Transcrevendo áudio" : "Gravar mensagem de voz");
+    chatMic.classList.toggle("rec", recording);
+    chatMic.disabled = transcribing || busy;
+    chatMic.setAttribute("aria-label", label);
+    chatMic.title = label;
+    chatMic.innerHTML = recording ? stopHtml : micHtml;
+  }
+  function pickAudioMime(){
+    if(!window.MediaRecorder) return "";
+    var types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for(var i = 0; i < types.length; i++){
+      if(!MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(types[i])) return types[i];
+    }
+    return "";
+  }
+  function cancelRecording(){
+    recording = false;
+    if(recordTimer){ clearTimeout(recordTimer); recordTimer = null; }
+    if(mediaRecorder){ mediaRecorder.onstop = null; try{ mediaRecorder.stop(); }catch(error){} mediaRecorder = null; }
+    if(mediaStream){ mediaStream.getTracks().forEach(function(track){ track.stop(); }); mediaStream = null; }
+    audioChunks = [];
+    updateMicUi();
+  }
+  function stopRecording(){
+    if(!recording) return;
+    recording = false;
+    if(recordTimer){ clearTimeout(recordTimer); recordTimer = null; }
+    updateMicUi();
+    if(mediaRecorder){ try{ mediaRecorder.stop(); }catch(error){ cancelRecording(); } }
+  }
+  async function startRecording(){
+    if(recording || transcribing || busy) return;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){
+      addMessage("error", "Seu navegador não suporta gravação de áudio.");
+      return;
+    }
+    try{
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    }catch(error){
+      addMessage("error", "Não foi possível acessar o microfone. Verifique a permissão do navegador.");
+      return;
+    }
+    var mime = pickAudioMime();
+    try{
+      mediaRecorder = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
+    }catch(error){
+      mediaRecorder = new MediaRecorder(mediaStream);
+    }
+    audioChunks = [];
+    mediaRecorder.ondataavailable = function(e){ if(e.data && e.data.size) audioChunks.push(e.data); };
+    mediaRecorder.onstop = function(){ finishRecording(); };
+    mediaRecorder.start();
+    recording = true;
+    updateMicUi();
+    recordTimer = setTimeout(function(){ stopRecording(); }, 60000);
+  }
+  function finishRecording(){
+    var mime = (mediaRecorder && mediaRecorder.mimeType) || "audio/webm";
+    mediaRecorder = null;
+    if(mediaStream){ mediaStream.getTracks().forEach(function(track){ track.stop(); }); mediaStream = null; }
+    var blob = new Blob(audioChunks, { type: mime.split(";")[0] || "audio/webm" });
+    audioChunks = [];
+    if(!blob.size){
+      addMessage("error", "Nenhum áudio foi gravado.");
+      updateMicUi();
+      return;
+    }
+    transcribeAudio(blob);
+  }
+  async function transcribeAudio(blob){
+    transcribing = true;
+    updateMicUi();
+    try{
+      var ext = blob.type.indexOf("mp4") >= 0 ? "m4a" : (blob.type.indexOf("ogg") >= 0 ? "ogg" : "webm");
+      var form = new FormData();
+      form.append("audio", blob, "audio." + ext);
+      var response = await fetch("/api/transcribe", { method: "POST", body: form });
+      var data = await response.json().catch(function(){ return {}; });
+      if(!response.ok) throw new Error(data && data.error ? data.error : "Erro ao transcrever o áudio.");
+      var text = String(data && data.text || "").trim();
+      if(!text) throw new Error("Não entendi o áudio. Tente novamente.");
+      var current = chatInput.value.trim();
+      chatInput.value = current ? current + " " + text : text;
+      chatInput.focus();
+    }catch(error){
+      addMessage("error", error && error.message ? error.message : "Erro ao transcrever o áudio.");
+    }finally{
+      transcribing = false;
+      updateMicUi();
+    }
+  }
+
+  function openChat(){
+    chatOv.classList.add("on");
+    setTimeout(function(){ chatInput.focus(); }, 30);
+  }
+  function closeChat(){
+    chatOv.classList.remove("on");
+    if(recording) cancelRecording();
+  }
+  function escHtml(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];
+    });
+  }
+  function formatInline(text){
+    var codes = [];
+    var s = escHtml(text).replace(/`([^`]+)`/g, function(_, code){
+      codes.push(code);
+      return "\u0000IC" + (codes.length - 1) + "\u0000";
+    });
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/\*\*\*([^*]+)\*\*\*/g, "<strong><em>$1</em></strong>");
+    s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__([^_]+)__/g, "<strong>$1</strong>");
+    s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    s = s.replace(/(^|[^\w_])_([^_\n]+)_/g, "$1<em>$2</em>");
+    s = s.replace(/\u0000IC(\d+)\u0000/g, function(_, i){ return "<code>" + codes[+i] + "</code>"; });
+    return s;
+  }
+  function formatMarkdown(text){
+    var raw = String(text || "");
+    var blocks = [];
+    raw = raw.replace(/```([^\n`]*)\n?([\s\S]*?)```/g, function(_, lang, code){
+      blocks.push(code.replace(/\n$/, ""));
+      return "\n\u0000CB" + (blocks.length - 1) + "\u0000\n";
+    });
+    var lines = raw.split("\n");
+    var html = [], listType = null, paragraph = [];
+    function flushParagraph(){
+      if(!paragraph.length) return;
+      html.push("<p>" + paragraph.map(function(line){
+        var cb = line.match(/^\u0000CB(\d+)\u0000$/);
+        if(cb) return "<pre><code>" + escHtml(blocks[+cb[1]]) + "</code></pre>";
+        return formatInline(line);
+      }).join("<br>") + "</p>");
+      paragraph = [];
+    }
+    function closeList(){
+      if(!listType) return;
+      html.push(listType === "ol" ? "</ol>" : "</ul>");
+      listType = null;
+    }
+    function isTableSeparator(line){
+      var s = line.trim();
+      if(s.indexOf("|") < 0) return false;
+      return /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/.test(s);
+    }
+    function splitTableRow(line){
+      var s = line.trim();
+      if(s.charAt(0) === "|") s = s.slice(1);
+      if(s.charAt(s.length - 1) === "|") s = s.slice(0, -1);
+      return s.split("|").map(function(cell){ return cell.trim(); });
+    }
+    for(var li = 0; li < lines.length; li++){
+      var line = lines[li];
+      var trimmed = line.trim();
+      if(!trimmed){ flushParagraph(); closeList(); continue; }
+      if(/^\u0000CB\d+\u0000$/.test(trimmed)){
+        flushParagraph(); closeList();
+        paragraph.push(trimmed); flushParagraph();
+        continue;
+      }
+      if(line.indexOf("|") >= 0 && li + 1 < lines.length && isTableSeparator(lines[li + 1])){
+        flushParagraph(); closeList();
+        var header = splitTableRow(line);
+        var rows = [];
+        var ti = li + 2;
+        while(ti < lines.length){
+          var rowLine = lines[ti].trim();
+          if(!rowLine || rowLine.indexOf("|") < 0) break;
+          if(/^\u0000CB\d+\u0000$/.test(rowLine)) break;
+          if(isTableSeparator(rowLine)){ ti++; continue; }
+          rows.push(splitTableRow(lines[ti]));
+          ti++;
+        }
+        var tableHtml = '<div class="chat-table-wrap"><table><thead><tr>' +
+          header.map(function(cell){ return "<th>" + formatInline(cell) + "</th>"; }).join("") +
+          "</tr></thead>";
+        if(rows.length){
+          tableHtml += "<tbody>" + rows.map(function(cells){
+            var tds = [];
+            for(var ci = 0; ci < header.length; ci++) tds.push("<td>" + formatInline(cells[ci] || "") + "</td>");
+            return "<tr>" + tds.join("") + "</tr>";
+          }).join("") + "</tbody>";
+        }
+        tableHtml += "</table></div>";
+        html.push(tableHtml);
+        li = ti - 1;
+        continue;
+      }
+      var bullet = line.match(/^\s*[-*+]\s+(.*)$/);
+      if(bullet){
+        flushParagraph();
+        if(listType !== "ul"){ closeList(); html.push("<ul>"); listType = "ul"; }
+        html.push("<li>" + formatInline(bullet[1]) + "</li>");
+        continue;
+      }
+      var num = line.match(/^\s*\d+[.)]\s+(.*)$/);
+      if(num){
+        flushParagraph();
+        if(listType !== "ol"){ closeList(); html.push("<ol>"); listType = "ol"; }
+        html.push("<li>" + formatInline(num[1]) + "</li>");
+        continue;
+      }
+      closeList();
+      var head = line.match(/^\s*#{1,6}\s+(.*)$/);
+      if(head){
+        flushParagraph();
+        html.push('<div class="chat-h">' + formatInline(head[1]) + "</div>");
+        continue;
+      }
+      if(/^\s*([-*_])\s*\1\s*\1[\s\-*_]*$/.test(line)){
+        flushParagraph(); closeList(); html.push("<hr>"); continue;
+      }
+      paragraph.push(line);
+    }
+    flushParagraph();
+    closeList();
+    return html.join("");
+  }
+  function addMessage(role, text){
+    if(chatEmpty) chatEmpty.style.display = "none";
+    var el = document.createElement("div");
+    el.className = "chat-msg " + role;
+    if(role === "assistant") el.innerHTML = formatMarkdown(text);
+    else el.textContent = text;
+    chatMsgs.appendChild(el);
+    chatMsgs.scrollTop = chatMsgs.scrollHeight;
+    return el;
+  }
+
+  var tbcaCache = {};
+
+  function round1(value){ return Math.round((Number(value) || 0) * 10) / 10; }
+  function round2(value){ return Math.round((Number(value) || 0) * 100) / 100; }
+  function macroSummary(totals){
+    return {
+      calorias: round1(totals.k),
+      carboidratos: round1(totals.c),
+      proteina: round1(totals.p),
+      gordura: round1(totals.g),
+      custo: round2(totals.$)
+    };
+  }
+  function foodSummary(foodItem, id){
+    return {
+      alimento_id: id || foodItem.id,
+      nome: foodItem.n,
+      marca: brand(foodItem) || "",
+      por_100g: {
+        calorias: round1(foodItem.k),
+        carboidratos: round1(foodItem.c),
+        proteina: round1(foodItem.p),
+        gordura: round1(foodItem.g)
+      },
+      preco_kg: round2(price(foodItem))
+    };
+  }
+  function normalizeKey(value){
+    return normalizeSearchText(value).replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function resolveDate(value){
+    var raw = value == null ? "" : String(value).trim();
+    if(!raw) return key(new Date());
+    var lower = normalizeKey(raw);
+    if(lower === "hoje" || lower === "today") return key(new Date());
+    if(lower === "ontem" || lower === "yesterday"){
+      var yesterday = new Date();
+      yesterday.setDate(yesterday.getDate() - 1);
+      return key(yesterday);
+    }
+    if(lower === "amanha" || lower === "tomorrow"){
+      var tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      return key(tomorrow);
+    }
+    if(/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+    var slash = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if(slash) return slash[3] + "-" + String(slash[2]).padStart(2, "0") + "-" + String(slash[1]).padStart(2, "0");
+    return null;
+  }
+  function resolveMeal(ref){
+    if(ref == null || !MEALS.length) return null;
+    var raw = normalizeKey(ref);
+    if(!raw) return null;
+    var found = MEALS.filter(function(meal){ return normalizeKey(meal[0]) === raw; })[0];
+    if(found) return found;
+    found = MEALS.filter(function(meal){ return normalizeKey(meal[1]) === raw; })[0];
+    if(found) return found;
+    var aliases = [
+      [/(^|\s)(cafe|manha|breakfast)(\s|$)/, "cafe"],
+      [/(^|\s)(almoco|lunch)(\s|$)/, "almoco"],
+      [/(^|\s)(jantar|janta|dinner)(\s|$)/, "jantar"],
+      [/(^|\s)(lanche|lanches|snack)(\s|$)/, "lanche"]
+    ];
+    for(var i = 0; i < aliases.length; i++){
+      if(!aliases[i][0].test(raw)) continue;
+      var aliasId = aliases[i][1], aliasPattern = aliases[i][0];
+      found = MEALS.filter(function(meal){ return normalizeKey(meal[0]) === aliasId; })[0];
+      if(found) return found;
+      found = MEALS.filter(function(meal){ return aliasPattern.test(normalizeKey(meal[1])); })[0];
+      if(found) return found;
+    }
+    found = MEALS.filter(function(meal){
+      var idKey = normalizeKey(meal[0]), nameKey = normalizeKey(meal[1]);
+      return (nameKey && (nameKey.indexOf(raw) >= 0 || raw.indexOf(nameKey) >= 0)) || (idKey && idKey.indexOf(raw) >= 0);
+    })[0];
+    return found || null;
+  }
+  function buildToolContext(){
+    var currentDay = S.days[S.day] || {};
+    var meals = MEALS.map(function(meal){ return { id: meal[0], nome: meal[1] }; });
+    var diary = {};
+    var allItems = [];
+    MEALS.forEach(function(meal){
+      var entries = currentDay[meal[0]] || [];
+      allItems = allItems.concat(entries);
+      diary[meal[0]] = { id: meal[0], nome: meal[1], itens: entries.length, totais: macroSummary(sum(entries)) };
+    });
+    return {
+      data_atual: key(new Date()),
+      data_exibida: S.day,
+      refeicoes: meals,
+      metas: { calorias: GOAL.k, carboidratos: GOAL.c, proteina: GOAL.p, gordura: GOAL.g },
+      diario_do_dia_exibido: diary,
+      totais_dia_exibido: macroSummary(sum(allItems))
+    };
+  }
+  function searchableFoods(){
+    var out = [];
+    LIB.forEach(function(item){
+      out.push({ f: S.over[item.id] ? Object.assign({}, item, S.over[item.id]) : item, origem: "biblioteca" });
+    });
+    S.custom.forEach(function(item){
+      var current = food(item.id);
+      if(current) out.push({ f: current, origem: "meus alimentos" });
+    });
+    S.recipes.forEach(function(recipe){
+      out.push({ f: recipeFood(recipe), origem: "receita" });
+    });
+    return out;
+  }
+  function tbcaRowToFood(row){
+    return {
+      id: "tbca_" + row.codigo,
+      code: String(row.codigo),
+      n: row.alimento,
+      b: "TBCA",
+      k: Number(row.calorias_kcal) || 0,
+      c: Number(row.carboidrato_total_g) || 0,
+      p: Number(row.proteina_g) || 0,
+      g: Number(row.gordura_g) || 0,
+      kg: 0
+    };
+  }
+  function toolBuscarAlimentos(args){
+    var query = String(args.consulta || args.query || "").trim();
+    var limit = Math.max(1, Math.min(20, Number(args.limite) || 10));
+    if(!query) return { ok: false, error: "Informe o nome ou marca para pesquisar." };
+    var normalizedQuery = normalizeKey(query);
+    var matches = searchableFoods().filter(function(entry){
+      return matchesSearch(entry.f.n + " " + (brand(entry.f) || ""), query);
+    });
+    matches.sort(function(a, b){
+      var aName = normalizeKey(a.f.n), bName = normalizeKey(b.f.n);
+      var aRank = aName === normalizedQuery ? 0 : (aName.indexOf(normalizedQuery) === 0 ? 1 : 2);
+      var bRank = bName === normalizedQuery ? 0 : (bName.indexOf(normalizedQuery) === 0 ? 1 : 2);
+      return aRank - bRank || String(a.f.n).localeCompare(String(b.f.n), "pt-BR");
+    });
+    return {
+      ok: true,
+      resultados: matches.slice(0, limit).map(function(entry){
+        var summary = foodSummary(entry.f);
+        summary.origem = entry.origem;
+        summary.receita = !!entry.f.recipe;
+        return summary;
+      })
+    };
+  }
+  async function toolBuscarTbca(args){
+    var query = String(args.consulta || args.query || "").trim();
+    var limit = Math.max(1, Math.min(5, Number(args.limite) || 5));
+    if(!query) return { ok: false, error: "Informe o nome do alimento para pesquisar na TBCA." };
+    try{
+      var params = new URLSearchParams({ q: query, offset: "0", limit: String(limit) });
+      var response = await fetch("/api/tbca?" + params.toString());
+      var data = await response.json().catch(function(){ return {}; });
+      if(!response.ok) return { ok: false, error: data.error || "Erro ao consultar a TBCA." };
+      var results = (data.foods || []).map(function(row){
+        var source = tbcaRowToFood(row);
+        tbcaCache[String(row.codigo)] = source;
+        return {
+          codigo_tbca: String(row.codigo),
+          nome: row.alimento,
+          marca: "TBCA",
+          por_100g: {
+            calorias: round1(source.k),
+            carboidratos: round1(source.c),
+            proteina: round1(source.p),
+            gordura: round1(source.g)
+          }
+        };
+      });
+      return {
+        ok: true,
+        resultados: results,
+        observacao: "Use codigo_tbca em criar_alimento ou registrar_no_diario."
+      };
+    }catch(error){
+      return { ok: false, error: "Não foi possível consultar a TBCA: " + (error && error.message ? error.message : "erro desconhecido") };
+    }
+  }
+  function toolCriarAlimento(args){
+    try{
+      var name = String(args.nome || "").trim();
+      var brandName = String(args.marca || "").trim();
+      var source = null;
+      var tbcaCode = args.codigo_tbca == null ? "" : String(args.codigo_tbca).trim();
+      if(tbcaCode){
+        source = tbcaCache[tbcaCode];
+        if(!source) return { ok: false, error: "Código TBCA não encontrado. Chame buscar_tbca novamente antes de criar o alimento." };
+        if(!name) name = source.n;
+        if(!brandName) brandName = "TBCA";
+      }
+      if(!name) return { ok: false, error: "Informe o nome do alimento." };
+      function num(value){ var n = Number(value); return isFinite(n) && n > 0 ? n : 0; }
+      var kcal = source ? source.k : num(args.calorias_100g);
+      var carbs = source ? source.c : num(args.carboidratos_100g);
+      var protein = source ? source.p : num(args.proteina_100g);
+      var fat = source ? source.g : num(args.gordura_100g);
+      var pricePerKg = num(args.preco_por_kg);
+      if(!source && kcal === 0 && carbs === 0 && protein === 0 && fat === 0){
+        return { ok: false, error: "Informe calorias e/ou macronutrientes por 100 g." };
+      }
+      if(!source && kcal === 0) kcal = round1(carbs * 4 + protein * 4 + fat * 9);
+      var existing = S.custom.filter(function(item){
+        return normalizeKey(item.n) === normalizeKey(name) &&
+          normalizeKey(brand(item) || item.b || "") === normalizeKey(brandName);
+      })[0];
+      var id = existing ? existing.id : (crypto.randomUUID ? crypto.randomUUID() : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8));
+      var patch = { n: name, b: brandName, k: kcal, c: carbs, p: protein, g: fat, kg: 0 };
+      if(source && source.code) patch.tbcaCode = source.code;
+      if(existing){
+        Object.assign(existing, patch);
+        delete existing.m;
+        delete S.over[id];
+      }else{
+        S.custom.push(Object.assign({ id: id }, patch));
+      }
+      S.brands[id] = brandName;
+      S.prices[id] = { p: pricePerKg, q: 1000 };
+      save();
+      render();
+      var saved = food(id) || Object.assign({ id: id }, patch);
+      return {
+        ok: true,
+        criado: !existing,
+        atualizado: !!existing,
+        alimento: foodSummary(saved, id),
+        observacao: source ? "Macros copiados da TBCA." : (args.calorias_100g == null || args.calorias_100g === "" ? "Calorias calculadas a partir dos macronutrientes." : "")
+      };
+    }catch(error){
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+  function toolRegistrarNoDiario(args){
+    try{
+      var date = resolveDate(args.data);
+      if(!date) return { ok: false, error: "Data inválida. Use AAAA-MM-DD, hoje, ontem ou amanhã." };
+      var meal = resolveMeal(args.refeicao);
+      if(!meal){
+        return {
+          ok: false,
+          error: "Refeição não encontrada. Informe uma das refeições disponíveis.",
+          refeicoes: MEALS.map(function(item){ return { id: item[0], nome: item[1] }; })
+        };
+      }
+      var grams = args.quantidade_g == null || args.quantidade_g === "" ? 100 : Number(args.quantidade_g);
+      if(!isFinite(grams) || grams <= 0) return { ok: false, error: "Informe uma quantidade em gramas maior que zero." };
+      var foodItem = null;
+      var tbcaCode = args.codigo_tbca == null ? "" : String(args.codigo_tbca).trim();
+      if(tbcaCode){
+        var source = tbcaCache[tbcaCode];
+        if(!source) return { ok: false, error: "Código TBCA não encontrado. Chame buscar_tbca antes de registrar." };
+        foodItem = ensureTbcaFood(source);
+      }else if(args.alimento_id){
+        foodItem = food(String(args.alimento_id));
+        if(!foodItem) return { ok: false, error: "Alimento não encontrado pelo ID informado. Use buscar_alimentos." };
+      }else if(args.nome_alimento){
+        var query = String(args.nome_alimento).trim();
+        var candidates = searchableFoods().filter(function(entry){
+          return matchesSearch(entry.f.n + " " + (brand(entry.f) || ""), query);
+        });
+        var exact = candidates.filter(function(entry){ return normalizeKey(entry.f.n) === normalizeKey(query); });
+        if(exact.length) foodItem = exact[0].f;
+        else if(candidates.length === 1) foodItem = candidates[0].f;
+        else if(candidates.length > 1){
+          return {
+            ok: false,
+            error: "Há mais de um alimento parecido. Escolha um alimento_id.",
+            correspondencias: candidates.slice(0, 8).map(function(entry){ return foodSummary(entry.f); })
+          };
+        }else{
+          return { ok: false, error: "Alimento não encontrado. Use buscar_alimentos ou crie o alimento antes." };
+        }
+      }else{
+        return { ok: false, error: "Informe alimento_id, codigo_tbca ou nome_alimento." };
+      }
+      if(!S.days[date]) S.days[date] = {};
+      var dayData = S.days[date];
+      dayData[meal[0]] = dayData[meal[0]] || [];
+      dayData[meal[0]].push({ f: foodItem.id, g: grams });
+      save();
+      render();
+      var entry = { f: foodItem.id, g: grams };
+      return {
+        ok: true,
+        data: date,
+        refeicao: { id: meal[0], nome: meal[1] },
+        alimento: { alimento_id: foodItem.id, nome: foodItem.n, marca: brand(foodItem) || "" },
+        quantidade_g: grams,
+        macros_adicionados: macroSummary(calc(entry)),
+        totais_refeicao: macroSummary(sum(dayData[meal[0]]))
+      };
+    }catch(error){
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+  function toolCopiarDiario(args){
+    try{
+      var origem = resolveDate(args.data_origem == null || args.data_origem === "" ? "hoje" : args.data_origem);
+      if(!origem) return { ok: false, error: "Data de origem inválida. Use AAAA-MM-DD, hoje, ontem ou amanhã." };
+      var destino = resolveDate(args.data_destino);
+      if(!destino) return { ok: false, error: "Data de destino inválida. Use AAAA-MM-DD, hoje, ontem ou amanhã." };
+      if(origem === destino) return { ok: false, error: "A data de origem e a data de destino são iguais." };
+      var sourceDay = S.days[origem] || {};
+      var targetMeals = MEALS.slice();
+      if(Array.isArray(args.refeicoes) && args.refeicoes.length){
+        targetMeals = [];
+        for(var r = 0; r < args.refeicoes.length; r++){
+          var resolved = resolveMeal(args.refeicoes[r]);
+          if(!resolved){
+            return {
+              ok: false,
+              error: "Refeição não encontrada: " + String(args.refeicoes[r]),
+              refeicoes: MEALS.map(function(item){ return { id: item[0], nome: item[1] }; })
+            };
+          }
+          if(!targetMeals.some(function(item){ return item[0] === resolved[0]; })) targetMeals.push(resolved);
+        }
+      }
+      var excludeRules = [];
+      var rawExclude = Array.isArray(args.excluir) ? args.excluir : (args.excluir ? [args.excluir] : []);
+      for(var e = 0; e < rawExclude.length; e++){
+        var rawRule = rawExclude[e];
+        var ruleName = "";
+        var ruleMeal = null;
+        if(rawRule && typeof rawRule === "object"){
+          ruleName = String(rawRule.nome || "").trim();
+          if(rawRule.refeicao){
+            ruleMeal = resolveMeal(rawRule.refeicao);
+            if(!ruleMeal){
+              return {
+                ok: false,
+                error: "Refeição da exclusão não encontrada: " + String(rawRule.refeicao),
+                refeicoes: MEALS.map(function(item){ return { id: item[0], nome: item[1] }; })
+              };
+            }
+          }
+        }else{
+          ruleName = String(rawRule == null ? "" : rawRule).trim();
+        }
+        if(ruleName) excludeRules.push({ nome: ruleName, refeicao: ruleMeal ? ruleMeal[0] : null });
+      }
+      function matchesExclude(foodItem, mealId){
+        var label = foodItem ? (foodItem.n + " " + (brand(foodItem) || "")) : "";
+        var labelKey = normalizeKey(label);
+        return excludeRules.some(function(rule){
+          if(rule.refeicao && rule.refeicao !== mealId) return false;
+          var ruleKey = normalizeKey(rule.nome);
+          return matchesSearch(label, rule.nome) || (ruleKey && labelKey.indexOf(ruleKey) >= 0);
+        });
+      }
+      var substituir = args.substituir === true;
+      if(!S.days[destino]) S.days[destino] = {};
+      var targetDay = S.days[destino];
+      var summary = [];
+      var removed = [];
+      var copiedTotal = 0;
+      var destAll = [];
+      targetMeals.forEach(function(meal){
+        var sourceEntries = sourceDay[meal[0]] || [];
+        var copiedEntries = [];
+        sourceEntries.forEach(function(entry){
+          var entryFood = food(entry.f) || entry.cloudSnapshot;
+          if(matchesExclude(entryFood, meal[0])){
+            removed.push({ nome: entryFood ? entryFood.n : "Alimento removido", refeicao: meal[1] });
+            return;
+          }
+          var copy = { f: entry.f, g: Number(entry.g) || 0 };
+          if(entry.cloudSnapshot) copy.cloudSnapshot = Object.assign({}, entry.cloudSnapshot);
+          if(entry.quickEntry) copy.quickEntry = true;
+          copiedEntries.push(copy);
+        });
+        if(substituir){
+          targetDay[meal[0]] = copiedEntries;
+        }else{
+          targetDay[meal[0]] = (targetDay[meal[0]] || []).concat(copiedEntries);
+        }
+        copiedTotal += copiedEntries.length;
+        var mealDest = targetDay[meal[0]] || [];
+        destAll = destAll.concat(mealDest);
+        summary.push({
+          id: meal[0],
+          nome: meal[1],
+          copiados: copiedEntries.length,
+          total_na_refeicao: mealDest.length,
+          totais: macroSummary(sum(mealDest))
+        });
+      });
+      save();
+      render();
+      return {
+        ok: true,
+        data_origem: origem,
+        data_destino: destino,
+        substituido: substituir,
+        itens_copiados: copiedTotal,
+        itens_removidos: removed,
+        refeicoes: summary,
+        totais_destino: macroSummary(sum(destAll)),
+        aviso: copiedTotal === 0 ? "Nenhum alimento foi copiado." : ""
+      };
+    }catch(error){
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+  function toolListarDiario(args){
+    try{
+      var date = resolveDate(args.data);
+      if(!date) return { ok: false, error: "Data inválida. Use AAAA-MM-DD, hoje, ontem ou amanhã." };
+      var dayData = S.days[date] || {};
+      var allItems = [];
+      var meals = MEALS.map(function(meal){
+        var entries = dayData[meal[0]] || [];
+        allItems = allItems.concat(entries);
+        return {
+          id: meal[0],
+          nome: meal[1],
+          itens: entries.map(function(entry){
+            var foodItem = food(entry.f) || entry.cloudSnapshot;
+            if(!foodItem) return null;
+            var values = calc(entry);
+            return {
+              alimento_id: entry.f,
+              nome: foodItem.n,
+              marca: brand(foodItem) || "",
+              quantidade_g: Number(entry.g) || 0,
+              calorias: round1(values.k),
+              carboidratos: round1(values.c),
+              proteina: round1(values.p),
+              gordura: round1(values.g)
+            };
+          }).filter(Boolean),
+          totais: macroSummary(sum(entries))
+        };
+      });
+      return {
+        ok: true,
+        data: date,
+        refeicoes: meals,
+        totais: macroSummary(sum(allItems)),
+        metas: { calorias: GOAL.k, carboidratos: GOAL.c, proteina: GOAL.p, gordura: GOAL.g }
+      };
+    }catch(error){
+      return { ok: false, error: String(error && error.message || error) };
+    }
+  }
+  async function executeToolCall(name, args){
+    args = args && typeof args === "object" ? args : {};
+    if(name === "buscar_alimentos") return toolBuscarAlimentos(args);
+    if(name === "buscar_tbca") return await toolBuscarTbca(args);
+    if(name === "criar_alimento") return toolCriarAlimento(args);
+    if(name === "registrar_no_diario") return toolRegistrarNoDiario(args);
+    if(name === "copiar_diario") return toolCopiarDiario(args);
+    if(name === "listar_diario") return toolListarDiario(args);
+    return { ok: false, error: "Ferramenta desconhecida: " + name };
+  }
+
+  document.getElementById("chat").onclick = openChat;
+  document.getElementById("pcChat").onclick = openChat;
+  chatClose.onclick = closeChat;
+  if(chatMic){
+    chatMic.addEventListener("click", function(){
+      if(transcribing) return;
+      if(recording) stopRecording(); else startRecording();
+    });
+  }
+  chatOv.addEventListener("click", function(e){ if(e.target === chatOv) closeChat(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && chatOv.classList.contains("on")) closeChat(); });
+
+  chatForm.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var message = chatInput.value.trim();
+    if(!message || busy) return;
+    addMessage("user", message);
+    chatInput.value = "";
+    busy = true;
+    chatSend.disabled = true;
+    updateMicUi();
+    var pending = addMessage("assistant", "Pensando...");
+    try{
+      var context = buildToolContext();
+      var conversation = [{ role: "user", content: message }];
+      var finalData = null;
+      for(var round = 0; round < 6; round++){
+        var payload = { context: context };
+        if(round === 0){
+          payload.message = message;
+        }else{
+          payload.messages = conversation;
+        }
+        var response, data;
+        for(var attempt = 0; attempt < 5; attempt++){
+          response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          data = await response.json().catch(function(){ return {}; });
+          if(response.ok) break;
+          if(response.status === 429 && attempt < 4){
+            var wait = Math.max(1, Math.min(60, Number(data && data.retry_after) || 8));
+            if(pending && pending.parentNode) pending.textContent = "Limite da IA atingido. Aguardando " + wait + "s...";
+            await new Promise(function(resolve){ setTimeout(resolve, wait * 1000); });
+            continue;
+          }
+          throw new Error(data && data.error ? data.error : "Erro ao enviar mensagem");
+        }
+        if(!response || !response.ok){
+          throw new Error(data && data.error ? data.error : "Erro ao enviar mensagem");
+        }
+        if(Array.isArray(data.tool_calls) && data.tool_calls.length){
+          if(!data.assistant_message) throw new Error("Resposta de ferramenta inválida.");
+          conversation.push(data.assistant_message);
+          if(pending) pending.textContent = "Aplicando ações...";
+          for(var i = 0; i < data.tool_calls.length; i++){
+            var call = data.tool_calls[i];
+            var result = await executeToolCall(call.name, call.arguments || {});
+            conversation.push({
+              role: "tool",
+              tool_call_id: call.id,
+              content: JSON.stringify(result)
+            });
+          }
+          continue;
+        }
+        finalData = data;
+        break;
+      }
+      if(pending && pending.parentNode) pending.parentNode.removeChild(pending);
+      if(!finalData) throw new Error("A IA não finalizou a resposta. Tente novamente.");
+      addMessage("assistant", (finalData && finalData.answer) || "Sem resposta.");
+    }catch(err){
+      if(pending && pending.parentNode) pending.parentNode.removeChild(pending);
+      addMessage("error", err && err.message ? err.message : "Erro ao enviar mensagem");
+    }finally{
+      busy = false;
+      chatSend.disabled = false;
+      updateMicUi();
+      chatInput.focus();
+    }
+  });
 })();
 </script>
 </body>
