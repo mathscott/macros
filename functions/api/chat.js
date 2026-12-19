@@ -248,7 +248,7 @@ function limitConversation(messages, maxChars) {
             return {
                 role: "tool",
                 tool_call_id: message.tool_call_id,
-                content: truncateText(message.content, 4000)
+                content: truncateText(message.content, 3500)
             };
         }
         var copy = {
@@ -325,7 +325,7 @@ async function groqChat(apiKey, messages) {
             tool_choice: "auto",
             temperature: 0.4,
             reasoning_effort: "low",
-            max_completion_tokens: 1200
+            max_completion_tokens: 900
         })
     });
     const data = await response.json().catch(function () { return {}; });
@@ -336,8 +336,17 @@ async function groqChat(apiKey, messages) {
         const retryHeader = parseFloat(response.headers.get("retry-after") || "");
         if (Number.isFinite(retryHeader) && retryHeader > 0) {
             error.retryAfter = retryHeader;
-        } else if (response.status === 429 || /tokens per minute|rate limit/i.test(error.message)) {
-            error.retryAfter = 10;
+        }
+        const msg = String(error.message || "");
+        const waitMatch = msg.match(/try again in\s+(?:(\d+)m\s*)?([\d.]+)s/i);
+        if (waitMatch) {
+            const waitSeconds = (parseInt(waitMatch[1] || "0", 10) * 60) + parseFloat(waitMatch[2]);
+            if (Number.isFinite(waitSeconds) && waitSeconds > 0) {
+                error.retryAfter = Math.max(error.retryAfter || 0, waitSeconds);
+            }
+        }
+        if (!error.retryAfter && (response.status === 429 || /tokens per minute|rate limit/i.test(msg))) {
+            error.retryAfter = /per day|daily/i.test(msg) ? 3600 : 60;
         }
         throw error;
     }
@@ -361,7 +370,7 @@ export async function onRequestPost(context) {
 
         if (Array.isArray(body.messages) && body.messages.length) {
             messages = [{ role: "system", content: buildSystemPrompt(body.context) }]
-                .concat(limitConversation(sanitizeMessages(body.messages), 5000));
+                .concat(limitConversation(sanitizeMessages(body.messages), 4500));
         } else {
             const message = typeof body.message === "string" ? body.message.trim() : "";
             if (!message) {

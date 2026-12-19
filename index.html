@@ -4860,6 +4860,38 @@ render();
   chatOv.addEventListener("click", function(e){ if(e.target === chatOv) closeChat(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && chatOv.classList.contains("on")) closeChat(); });
 
+  function sleep(ms){
+    return new Promise(function(resolve){ setTimeout(resolve, ms); });
+  }
+  async function waitForRateLimit(seconds, pending){
+    var deadline = Date.now() + Math.max(1, seconds) * 1000;
+    while(true){
+      var remaining = Math.ceil((deadline - Date.now()) / 1000);
+      if(remaining <= 0) break;
+      if(pending && pending.parentNode) pending.textContent = "Limite da IA atingido. Tentando novamente em " + remaining + "s...";
+      await sleep(Math.min(1000, Math.max(50, deadline - Date.now())));
+    }
+    if(pending && pending.parentNode) pending.textContent = "Tentando novamente...";
+  }
+  async function postChat(payload){
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function(){ controller.abort(); }, 90000) : null;
+    try{
+      return await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined,
+        cache: "no-store"
+      });
+    }catch(error){
+      if(error && error.name === "AbortError") throw new Error("A IA demorou demais para responder. Tente novamente.");
+      throw error;
+    }finally{
+      if(timer) clearTimeout(timer);
+    }
+  }
+
   chatForm.addEventListener("submit", async function(e){
     e.preventDefault();
     var message = chatInput.value.trim();
@@ -4882,19 +4914,20 @@ render();
           payload.messages = conversation;
         }
         var response, data;
-        for(var attempt = 0; attempt < 5; attempt++){
-          response = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
+        for(var attempt = 0; attempt < 4; attempt++){
+          response = await postChat(payload);
           data = await response.json().catch(function(){ return {}; });
           if(response.ok) break;
-          if(response.status === 429 && attempt < 4){
-            var wait = Math.max(1, Math.min(60, Number(data && data.retry_after) || 8));
-            if(pending && pending.parentNode) pending.textContent = "Limite da IA atingido. Aguardando " + wait + "s...";
-            await new Promise(function(resolve){ setTimeout(resolve, wait * 1000); });
-            continue;
+          if(response.status === 429){
+            var retryAfter = Math.max(1, Math.ceil(Number(data && data.retry_after) || 60));
+            if(retryAfter > 120){
+              throw new Error("Limite da IA atingido. Tente novamente em " + Math.ceil(retryAfter / 60) + " min.");
+            }
+            if(attempt < 3){
+              await waitForRateLimit(retryAfter, pending);
+              continue;
+            }
+            throw new Error("Limite de requisições da IA atingido. Tente novamente em " + retryAfter + "s.");
           }
           throw new Error(data && data.error ? data.error : "Erro ao enviar mensagem");
         }
