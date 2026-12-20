@@ -2463,13 +2463,12 @@ render();
         '<div class="pc-track"><i style="width:'+Math.min(100, goal>0?val/goal*100:0)+'%;background:'+col+'"></i></div>' +
       '</div>';
     }
-    var protCost = tot.p > 0 ? tot.$ / tot.p * 100 : 0;
     var headHtml = '<div class="pc-head">' +
       statCard("Calorias", tot.k, GOAL.k, "var(--pc-k)", "kcal") +
       statCard("Carboidratos", tot.c, GOAL.c, "var(--pc-c)", "g") +
       statCard("Proteína", tot.p, GOAL.p, "var(--pc-p)", "g") +
       statCard("Gordura", tot.g, GOAL.g, "var(--pc-gt)", "g") +
-      '<div class="pc-stat" id="pcCostBox" title="Projetar custo"><div class="pc-sl"><span class="pc-m">Custo do dia</span><span class="pc-n pc-m">'+brl(tot.$)+'</span></div><div class="pc-sub">'+(protCost ? brl(protCost)+' por 100 g de proteína' : 'Sem proteína registrada')+'</div></div>' +
+      '<div class="pc-stat" id="pcCostBox" title="Projetar custo"><div class="pc-sl"><span class="pc-m">Custo do dia</span><span class="pc-n pc-m">'+brl(tot.$)+'</span></div><div class="pc-sub">Projeção 30 dias: <b class="pc-m">'+brl(tot.$ * 30)+'</b></div></div>' +
     '</div>';
 
     var curDate = pcParseDate(S.day);
@@ -4892,6 +4891,33 @@ render();
     }
   }
 
+  var READ_ONLY_TOOLS = { buscar_alimentos: true, buscar_tbca: true, listar_diario: true };
+  async function runToolCalls(calls){
+    var cache = Object.create(null);
+    var results = new Array(calls.length);
+    async function runOne(index){
+      var call = calls[index];
+      var args = call.arguments && typeof call.arguments === "object" ? call.arguments : {};
+      var key = String(call.name || "") + ":" + JSON.stringify(args);
+      var promise = cache[key];
+      if(!promise){
+        promise = Promise.resolve().then(function(){ return executeToolCall(call.name, args); });
+        cache[key] = promise;
+      }
+      var result = await promise;
+      results[index] = { role: "tool", tool_call_id: call.id, content: JSON.stringify(result) };
+    }
+    var canParallel = calls.length > 1 && calls.every(function(call){ return !!READ_ONLY_TOOLS[call.name]; });
+    if(canParallel){
+      var pending = [];
+      for(var i = 0; i < calls.length; i++) pending.push(runOne(i));
+      await Promise.all(pending);
+    }else{
+      for(var j = 0; j < calls.length; j++) await runOne(j);
+    }
+    return results;
+  }
+
   chatForm.addEventListener("submit", async function(e){
     e.preventDefault();
     var message = chatInput.value.trim();
@@ -4902,11 +4928,15 @@ render();
     chatSend.disabled = true;
     updateMicUi();
     var pending = addMessage("assistant", "Pensando...");
+    var startedAt = Date.now();
+    var rounds = 0;
+    var toolCallCount = 0;
     try{
       var context = buildToolContext();
       var conversation = [{ role: "user", content: message }];
       var finalData = null;
       for(var round = 0; round < 6; round++){
+        rounds++;
         var payload = { context: context };
         if(round === 0){
           payload.message = message;
@@ -4938,15 +4968,9 @@ render();
           if(!data.assistant_message) throw new Error("Resposta de ferramenta inválida.");
           conversation.push(data.assistant_message);
           if(pending) pending.textContent = "Aplicando ações...";
-          for(var i = 0; i < data.tool_calls.length; i++){
-            var call = data.tool_calls[i];
-            var result = await executeToolCall(call.name, call.arguments || {});
-            conversation.push({
-              role: "tool",
-              tool_call_id: call.id,
-              content: JSON.stringify(result)
-            });
-          }
+          toolCallCount += data.tool_calls.length;
+          var toolMessages = await runToolCalls(data.tool_calls);
+          for(var t = 0; t < toolMessages.length; t++) conversation.push(toolMessages[t]);
           continue;
         }
         finalData = data;
@@ -4955,6 +4979,7 @@ render();
       if(pending && pending.parentNode) pending.parentNode.removeChild(pending);
       if(!finalData) throw new Error("A IA não finalizou a resposta. Tente novamente.");
       addMessage("assistant", (finalData && finalData.answer) || "Sem resposta.");
+      console.info("[chat] concluído " + JSON.stringify({ rounds: rounds, tool_calls: toolCallCount, duration_ms: Date.now() - startedAt }));
     }catch(err){
       if(pending && pending.parentNode) pending.parentNode.removeChild(pending);
       addMessage("error", err && err.message ? err.message : "Erro ao enviar mensagem");

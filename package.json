@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "wrangler pages dev . --port 8888 --compatibility-date=2026-12-13"
+    "dev": "wrangler pages dev . --port 8888 --compatibility-date=2026-12-13",
+    "test": "node --test tests/assistant.test.mjs"
   },
   "keywords": [],
   "author": "",
