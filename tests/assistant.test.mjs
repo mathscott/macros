@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import vm from "node:vm";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const chatSource = await readFile(path.join(root, "functions", "api", "chat.js"), "utf8");
@@ -343,4 +344,86 @@ test("frontend executa lotes independentes em paralelo, deduplica chamadas e reg
     assert.ok(html.includes("Promise.all(pending)"));
     assert.ok(html.includes('Object.create(null)'));
     assert.ok(html.includes("[chat] concluído"));
+});
+
+test("scripts inline do frontend são sintaticamente válidos", async () => {
+    const html = await readFile(path.join(root, "index.html"), "utf8");
+    const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+    assert.ok(scripts.length > 0);
+    scripts.forEach((match, index) => {
+        assert.doesNotThrow(() => new vm.Script(match[1], { filename: `index-inline-${index + 1}.js` }));
+    });
+});
+
+test("esquema e prompt do assistente suportam rótulos de quantidade", async () => {
+    const { calls } = await directAnswerRequest("crie e registre um alimento no almoço");
+    const tools = calls[0].body.tools;
+    const criar = tools.find((tool) => tool.function.name === "criar_alimento");
+    const registrar = tools.find((tool) => tool.function.name === "registrar_no_diario");
+    assert.deepEqual(criar.function.parameters.properties.unidades.items.required, ["nome", "gramas"]);
+    assert.ok(registrar.function.parameters.properties.unidade);
+    assert.ok(registrar.function.parameters.properties.quantidade_unidades);
+    const system = calls[0].body.messages[0].content;
+    assert.match(system, /Rótulos de quantidade/);
+    assert.match(system, /quantidade_unidades/);
+});
+
+test("rótulos de quantidade calculam plural, gramas e conversão de modo", async () => {
+    const html = await readFile(path.join(root, "index.html"), "utf8");
+    const start = html.indexOf("function f1(n)");
+    const end = html.indexOf("function sum(list)", start);
+    assert.ok(start > 0 && end > start);
+    const sandbox = {
+        normalizeSearchText: (value) => String(value == null ? "" : value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+        calculateNumericExpression: () => null,
+        esc: (value) => String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[char]),
+        food: () => null,
+        price: () => 0
+    };
+    vm.createContext(sandbox);
+    new vm.Script(html.slice(start, end) + "\nthis.unitsApi = {f1, foodUnits, pluralUnitLabel, unitCountLabel, entryUnitInfo, amountLabel, entryUnitCountLabel, defaultQuantityGrams, selectedUnitFrom, selectedUnitFor, normalizeQtyModeForUnits, quantityInputValueForUnits, quantityHintForUnits, entryUnitsFor, entryQtyMode, entryWithUnit, priceUnitLabel, findPriceUnit, initialPriceUnitName, priceUnitSelectHtml, selectedPriceUnitName};").runInContext(sandbox);
+    const api = sandbox.unitsApi;
+
+    const units = JSON.parse(JSON.stringify(api.foodUnits({ unidades: [{ nome: "Pacote", gramas: "80" }, { n: "biscoito", g: "10" }, { n: "pacote", g: 20 }, { n: "", g: 5 }] })));
+    assert.deepEqual(units, [{ n: "Pacote", g: 80 }, { n: "biscoito", g: 10 }]);
+    assert.equal(api.pluralUnitLabel("biscoito", 1), "biscoito");
+    assert.equal(api.pluralUnitLabel("biscoito", 2), "biscoitos");
+    assert.equal(api.pluralUnitLabel("porção", 3), "porções");
+    assert.equal(api.unitCountLabel(80, "pacote", 80), "1 pacote");
+    assert.equal(api.unitCountLabel(120, "porção", 40), "3 porções");
+    assert.equal(api.amountLabel({ g: 80, un: "pacote", ug: 80 }), "1 pacote (80 g)");
+    assert.equal(api.amountLabel({ g: 30, un: "biscoito", ug: 10 }), "3 biscoitos (30 g)");
+    assert.equal(api.amountLabel({ g: 50 }), "50 g");
+    assert.equal(api.amountLabel({ g: 1, quickEntry: true }), "porção");
+    assert.equal(api.entryUnitCountLabel({ g: 160, un: "pacote", ug: 80 }), "2 pacotes");
+    assert.equal(api.entryUnitCountLabel({ g: 160 }), "");
+
+    assert.equal(api.normalizeQtyModeForUnits(units, "u:1"), "u:1");
+    assert.equal(api.normalizeQtyModeForUnits(units, "u:9"), "u:0");
+    assert.equal(api.normalizeQtyModeForUnits(units, "g"), "g");
+    assert.equal(api.quantityInputValueForUnits(units, 120, "u:0"), "1.5");
+    assert.equal(api.quantityInputValueForUnits(units, 120, "u:1"), "12");
+    assert.equal(api.quantityInputValueForUnits(units, 120, "g"), "120");
+    assert.equal(api.quantityHintForUnits(units, 120, "u:0"), "= 120 g");
+    assert.equal(api.quantityHintForUnits(units, 120, "g"), "");
+    assert.deepEqual(JSON.parse(JSON.stringify(api.entryWithUnit({ g: 80 }, units, "u:0"))), { g: 80, un: "Pacote", ug: 80 });
+    assert.deepEqual(JSON.parse(JSON.stringify(api.entryWithUnit({ g: 80, un: "Pacote", ug: 80 }, units, "g"))), { g: 80 });
+
+    const extended = api.entryUnitsFor({ unidades: units }, { un: "caixa", ug: 160 });
+    assert.equal(extended.length, 3);
+    assert.equal(api.entryQtyMode(extended, { un: "caixa", ug: 160 }), "u:2");
+    assert.equal(api.entryQtyMode(extended, { g: 100 }), "g");
+
+    const priceUnits = [{ n: "pacote", g: 80 }, { n: "porção", g: 40 }];
+    assert.equal(api.priceUnitLabel(priceUnits[0]), "1 pacote (80 g)");
+    assert.equal(api.initialPriceUnitName(priceUnits, 80), "pacote");
+    assert.equal(api.initialPriceUnitName(priceUnits, 100), "");
+    assert.equal(api.findPriceUnit(priceUnits, "PORÇÃO").g, 40);
+    assert.equal(api.findPriceUnit(priceUnits, "caixa"), null);
+    assert.equal(api.selectedPriceUnitName({ value: "u:pacote" }), "pacote");
+    assert.equal(api.selectedPriceUnitName({ value: "g" }), "");
+    const selectHtml = api.priceUnitSelectHtml(priceUnits, "pacote", 'id="price"');
+    assert.ok(selectHtml.includes('<option value="u:pacote" selected>1 pacote (80 g)</option>'));
+    assert.ok(selectHtml.includes('<option value="g">gramas (digitar)</option>'));
+    assert.ok(!selectHtml.includes('value="g" selected'));
 });

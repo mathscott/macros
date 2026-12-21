@@ -6,7 +6,8 @@ create table if not exists public.alimentos (
   carboidratos numeric not null default 0,
   proteina numeric not null default 0,
   gordura numeric not null default 0,
-  preco_kg numeric not null default 0
+  preco_kg numeric not null default 0,
+  unidades jsonb not null default '[]'::jsonb
 );
 
 create table if not exists public.dias (
@@ -38,7 +39,9 @@ create table if not exists public.consumo (
   proteina_100g numeric not null default 0,
   gordura_100g numeric not null default 0,
   preco_kg numeric not null default 0,
-  ordem_na_refeicao integer not null default 0
+  ordem_na_refeicao integer not null default 0,
+  unidade text not null default '',
+  unidade_g numeric not null default 0
 );
 
 create table if not exists public.receitas (
@@ -74,6 +77,15 @@ alter table public.consumo
 
 alter table public.consumo
   add column if not exists ordem_na_refeicao integer not null default 0;
+
+alter table public.alimentos
+  add column if not exists unidades jsonb not null default '[]'::jsonb;
+
+alter table public.consumo
+  add column if not exists unidade text not null default '';
+
+alter table public.consumo
+  add column if not exists unidade_g numeric not null default 0;
 
 do $$
 begin
@@ -185,7 +197,7 @@ begin
   for v_food in select value from jsonb_array_elements(p_payload->'alimentos')
   loop
     insert into public.alimentos (
-      id, nome, marca, calorias, carboidratos, proteina, gordura, preco_kg
+      id, nome, marca, calorias, carboidratos, proteina, gordura, preco_kg, unidades
     ) values (
       (v_food->>'id')::uuid,
       coalesce(v_food->>'nome', ''),
@@ -194,7 +206,8 @@ begin
       coalesce((v_food->>'carboidratos')::numeric, 0),
       coalesce((v_food->>'proteina')::numeric, 0),
       coalesce((v_food->>'gordura')::numeric, 0),
-      coalesce((v_food->>'preco_kg')::numeric, 0)
+      coalesce((v_food->>'preco_kg')::numeric, 0),
+      coalesce(v_food->'unidades', '[]'::jsonb)
     );
   end loop;
 
@@ -267,7 +280,7 @@ begin
         insert into public.consumo (
           refeicao_id, alimento_id, nome, marca, quantidade,
           calorias_100g, carboidratos_100g, proteina_100g, gordura_100g, preco_kg,
-          receita_id, ordem_na_refeicao
+          receita_id, ordem_na_refeicao, unidade, unidade_g
         ) values (
           v_meal_id,
           nullif(v_entry->>'alimento_id', '')::uuid,
@@ -280,7 +293,9 @@ begin
           coalesce((v_entry->>'gordura_100g')::numeric, 0),
           coalesce((v_entry->>'preco_kg')::numeric, 0),
           nullif(v_entry->>'receita_id', '')::uuid,
-          coalesce((v_entry->>'ordem_na_refeicao')::integer, 0)
+          coalesce((v_entry->>'ordem_na_refeicao')::integer, 0),
+          coalesce(v_entry->>'unidade', ''),
+          coalesce((v_entry->>'unidade_g')::numeric, 0)
         );
       end loop;
     end loop;

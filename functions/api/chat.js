@@ -33,7 +33,7 @@ const TOOLS = [
         type: "function",
         function: {
             name: "criar_alimento",
-            description: "Cria ou atualiza alimento em 'Meus alimentos' com valores por 100 g. Com codigo_tbca, copia os macros da TBCA.",
+            description: "Cria ou atualiza alimento em 'Meus alimentos' com valores por 100 g. Com codigo_tbca, copia os macros da TBCA. Pode cadastrar rótulos de quantidade (ex.: pacote=80 g, biscoito=10 g).",
             parameters: {
                 type: "object",
                 properties: {
@@ -44,7 +44,19 @@ const TOOLS = [
                     carboidratos_100g: { type: "number", description: "Carboidratos (g) por 100 g." },
                     proteina_100g: { type: "number", description: "Proteína (g) por 100 g." },
                     gordura_100g: { type: "number", description: "Gordura (g) por 100 g." },
-                    preco_por_kg: { type: "number", description: "Preço (R$/kg, opcional)." }
+                    preco_por_kg: { type: "number", description: "Preço (R$/kg, opcional)." },
+                    unidades: {
+                        type: "array",
+                        description: "Rótulos/unidades de quantidade do alimento (opcional). Ex.: [{nome:'pacote',gramas:80},{nome:'biscoito',gramas:10}].",
+                        items: {
+                            type: "object",
+                            properties: {
+                                nome: { type: "string", description: "Rótulo no singular (ex.: pacote, biscoito, porção)." },
+                                gramas: { type: "number", description: "Gramas por unidade/rótulo." }
+                            },
+                            required: ["nome", "gramas"]
+                        }
+                    }
                 }
             }
         }
@@ -53,7 +65,7 @@ const TOOLS = [
         type: "function",
         function: {
             name: "registrar_no_diario",
-            description: "Adiciona alimento ao diário em uma data e refeição. Use alimento_id, codigo_tbca ou nome_alimento.",
+            description: "Adiciona alimento ao diário em uma data e refeição. Use alimento_id, codigo_tbca ou nome_alimento. Para registrar por rótulo/unidade (ex.: 2 pacotes), informe unidade e quantidade_unidades; para gramas, use quantidade_g.",
             parameters: {
                 type: "object",
                 properties: {
@@ -62,7 +74,9 @@ const TOOLS = [
                     nome_alimento: { type: "string", description: "Nome do alimento se não tiver alimento_id." },
                     data: { type: "string", description: "AAAA-MM-DD, 'hoje', 'ontem' ou 'amanha'. Padrão: hoje." },
                     refeicao: { type: "string", description: "ID ou nome da refeição (contexto.refeicoes)." },
-                    quantidade_g: { type: "number", description: "Quantidade em gramas (padrão 100)." }
+                    quantidade_g: { type: "number", description: "Quantidade em gramas (padrão 100) quando informada em gramas ou sem rótulo." },
+                    unidade: { type: "string", description: "Rótulo de unidade cadastrado no alimento ou informado pelo usuário (ex.: pacote, biscoito). Use com quantidade_unidades." },
+                    quantidade_unidades: { type: "number", description: "Quantidade de unidades/rótulos (ex.: 2 para 2 pacotes). Use junto com unidade." }
                 },
                 required: ["refeicao"]
             }
@@ -101,7 +115,7 @@ const TOOLS = [
         type: "function",
         function: {
             name: "listar_diario",
-            description: "Lista alimentos, macros e totais do diário de uma data.",
+            description: "Lista alimentos, rótulos/unidades, macros e totais do diário de uma data.",
             parameters: {
                 type: "object",
                 properties: {
@@ -238,7 +252,8 @@ Fontes: apenas dados do app (diário, biblioteca, meus alimentos, receitas) e TB
 Regras:
 - Só crie alimentos ou registre no diário quando o usuário pedir.
 - Valores nutricionais são por 100 g. Se o usuário informar valores do rótulo, use-os exatamente e não chame buscar_tbca. Sem valores, pesquise no app e na TBCA ao mesmo tempo (chame buscar_alimentos e buscar_tbca juntos); se encontrar, use codigo_tbca em criar_alimento/registrar_no_diario. Se não encontrar, estime com base confiável e avise que é estimativa.
-- Converta unidades e porções para gramas (ex.: 1 ovo ≈ 50 g) e informe a conversão.
+- Converta unidades e porções para gramas (ex.: 1 ovo ≈ 50 g) e informe a conversão quando não estiver usando um rótulo de quantidade cadastrado.
+- Rótulos de quantidade: alimentos podem ter unidades cadastradas (ex.: biscoito=10 g, pacote=80 g). Ao criar com rótulos conhecidos, preencha unidades [{nome,gramas}]. Ao registrar por rótulo, informe unidade e quantidade_unidades (ex.: 2 pacotes) em vez de quantidade_g; se o usuário informar em gramas, use quantidade_g. Só use rótulo existente no alimento ou informado pelo usuário; a conversão em gramas é feita pelo app. Ao listar o diário, informe o rótulo/quantidade quando houver.
 - Datas em AAAA-MM-DD; aceite hoje/ontem/amanha. Sem data, use hoje (contexto.data_atual), não contexto.data_exibida.
 - Refeições: use id ou nome de contexto.refeicoes. Se não informada e não for possível inferir, pergunte antes de registrar.
 - Copiar dia ("amanhã igual a hoje" etc.): use copiar_diario em uma única chamada, preenchendo excluir/refeicoes quando indicado. Use substituir=true só se pedir substituição.
