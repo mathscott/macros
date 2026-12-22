@@ -733,6 +733,7 @@ async function loadCloudData(){
       });
       return {
         id:item.id,n:item.nome,weight:Number(item.peso_final)||0,
+        unidades:foodUnits(item),
         ingredients:ingredients
       };
     });
@@ -850,6 +851,7 @@ async function saveCloudData(){
       id:recipe.id,nome:recipe.n,
       peso_final:recipe.weight||recipeIngredientWeight(recipe),
       porcoes:1,descricao:"",
+      unidades:foodUnits(recipe),
       ingredientes:recipe.ingredients.map(function(ingredient){
         var ingredientFood=baseFood(ingredient.f)||ingredient.snapshot||{n:"Alimento removido",b:"",k:0,c:0,p:0,g:0,kg:0};
         return {
@@ -984,7 +986,7 @@ function recipeTotals(recipe){
 }
 function recipeFood(recipe){
  var totals=recipeTotals(recipe),weight=Number(recipe.weight)||recipeIngredientWeight(recipe),factor=weight>0?100/weight:0;
- return {id:recipe.id,n:recipe.n,b:"Receita",k:totals.k*factor,c:totals.c*factor,p:totals.p*factor,g:totals.g*factor,kg:totals.$*1000/(weight||1),recipe:true};
+ return {id:recipe.id,n:recipe.n,b:"Receita",k:totals.k*factor,c:totals.c*factor,p:totals.p*factor,g:totals.g*factor,kg:totals.$*1000/(weight||1),recipe:true,unidades:foodUnits(recipe)};
 }
 function all(){return LIB.concat(S.custom).concat(S.recipes.map(recipeFood)).map(function(f){return S.over[f.id]?Object.assign({},f,S.over[f.id]):f})}
 function food(id){return all().filter(function(f){return f.id===id})[0]}
@@ -1417,16 +1419,22 @@ function openRecipeEditor(id){
  recipeReturnToPicker=ov.classList.contains("on");
  var existing=S.recipes.filter(function(recipe){return recipe.id===id})[0];
  recipeDraft=existing?{
-  id:existing.id,n:existing.n,weight:existing.weight,
+  id:existing.id,n:existing.n,weight:existing.weight,unidades:foodUnits(existing),
   ingredients:existing.ingredients.map(function(item){return{f:item.f,g:item.g,snapshot:item.snapshot?Object.assign({},item.snapshot):null}})
- }:{id:"r"+Date.now(),n:"",weight:0,ingredients:[]};
+ }:{id:"r"+Date.now(),n:"",weight:0,unidades:[],ingredients:[]};
  drawRecipeEditor();recipeOv.classList.add("on");
 }
 function drawRecipeEditor(){
  var draft=recipeDraft,total=recipeTotals(draft);
+ if(!draft.unidades||!draft.unidades.length)draft.unidades=[{n:"",g:""}];
  var h='<div class="recipe-fields" style="background:var(--card);border-radius:14px;margin:14px 12px 0">'+
   '<div class="rf-row"><span>Nome</span><input id="recipeName" placeholder="Obrigatório" value="'+esc(draft.n)+'"></div>'+
-  '<div class="rf-row"><span>Peso final (g)</span><input id="recipeWeight" type="text" inputmode="decimal" min="0" placeholder="Soma" title="Deixe vazio para usar a soma dos ingredientes" value="'+(draft.weight?draft.weight:"")+'"></div></div>'+
+  '<div class="rf-row"><span>Peso final (g)</span><input id="recipeWeight" type="text" inputmode="decimal" min="0" placeholder="Soma" title="Deixe vazio para usar a soma dos ingredientes" value="'+(draft.weight?draft.weight:"")+'"></div>'+
+  '<div class="unit-editor" style="padding-bottom:14px"><h4>Rótulos de quantidade (opcional)</h4><div class="live">Ex.: 1 fatia = 80 g; 1 porção = 150 g. Sem rótulo, o diário mostra gramas.</div><div id="recipeUnitRows">'+
+  draft.unidades.map(function(u,i){
+   return '<div class="unit-row" data-ui="'+i+'"><input data-u-n type="text" placeholder="Rótulo (ex.: fatia)" aria-label="Rótulo da unidade '+(i+1)+'" value="'+esc(u.n)+'"><input data-u-g type="text" inputmode="decimal" placeholder="Gramas" aria-label="Gramas por rótulo '+(i+1)+'" value="'+esc(u.g)+'"><button type="button" data-u-rm="'+i+'" aria-label="Remover rótulo">×</button></div>';
+  }).join('')+
+  '</div><button type="button" class="btn sec unit-add" id="recipeUnitAdd">+ Adicionar rótulo</button></div></div>'+
   '<div class="recipe-section"><h3>Ingredientes</h3>';
  if(!draft.ingredients.length)h+='<div class="live">Adicione os alimentos que fazem parte desta receita.</div>';
  draft.ingredients.forEach(function(item,index){
@@ -1446,6 +1454,23 @@ function drawRecipeEditor(){
  if(S.recipes.some(function(recipe){return recipe.id===draft.id}))
   h+='<button class="btn sec" id="recipeDelete" style="margin:0 12px 14px;width:calc(100% - 24px)">Excluir receita</button>';
  recipeForm.innerHTML=h;
+ function recipeReadUnits(){return Array.prototype.map.call(recipeForm.querySelectorAll("#recipeUnitRows .unit-row"),function(row){var n=row.querySelector("[data-u-n]"),g=row.querySelector("[data-u-g]");return {n:n?n.value:"",g:g?g.value:""}})}
+ function bindRecipeUnits(){
+  recipeForm.querySelectorAll("#recipeUnitRows .unit-row").forEach(function(row,idx){
+   var n=row.querySelector("[data-u-n]"),g=row.querySelector("[data-u-g]");
+   n.oninput=function(){draft.unidades[idx].n=n.value};
+   g.oninput=function(){draft.unidades[idx].g=g.value};
+   row.querySelector("[data-u-rm]").onclick=function(){
+    var current=recipeReadUnits();current.splice(idx,1);
+    draft.unidades=current.length?current:[{n:"",g:""}];drawRecipeEditor();
+   };
+  });
+ }
+ bindRecipeUnits();
+ document.getElementById("recipeUnitAdd").onclick=function(){
+  var current=recipeReadUnits();current.push({n:"",g:""});draft.unidades=current;drawRecipeEditor();
+  var rows=recipeForm.querySelectorAll("#recipeUnitRows .unit-row");if(rows.length)rows[rows.length-1].querySelector("[data-u-n]").focus();
+ };
  document.getElementById("recipeName").oninput=function(){draft.n=this.value};
  document.getElementById("recipeWeight").oninput=function(){draft.weight=Math.max(0,+this.value||0)};
  document.getElementById("recipeAddIngredient").onclick=function(){
@@ -1458,6 +1483,7 @@ function drawRecipeEditor(){
   if(!draft.ingredients.length){alert("Adicione pelo menos um ingrediente.");return}
   draft.weight=Math.max(0,+document.getElementById("recipeWeight").value||recipeIngredientWeight(draft));
   if(!draft.weight){alert("O peso final precisa ser maior que zero.");return}
+  draft.unidades=foodUnits({unidades:recipeReadUnits()});
   var index=S.recipes.findIndex(function(recipe){return recipe.id===draft.id});
   if(index<0)S.recipes.push(draft);else S.recipes[index]=draft;
   save();recipeOv.classList.remove("on");recipeDraft=null;render();
@@ -1478,7 +1504,7 @@ function drawRecipeEditor(){
    });
   });
   if(inUse){
-   S.custom.push({id:snapshotId,n:removed.n,b:"Receita removida",k:removed.k,c:removed.c,p:removed.p,g:removed.g,kg:removed.kg});
+   S.custom.push({id:snapshotId,n:removed.n,b:"Receita removida",k:removed.k,c:removed.c,p:removed.p,g:removed.g,kg:removed.kg,unidades:foodUnits(removed)});
    S.prices[snapshotId]={p:removed.kg,q:1000};S.brands[snapshotId]="Receita removida";
   }
   S.recipes=S.recipes.filter(function(recipe){return recipe.id!==draft.id});
@@ -3812,6 +3838,7 @@ render();
   function pcDrawRecipeModal(){
     var draft = pcRecipeDraft, tot = recipeTotals(draft), weight = Number(draft.weight) || recipeIngredientWeight(draft);
     var existingRecipe = S.recipes.find(function(r){return r.id === draft.id;});
+    if(!draft.unidades || !draft.unidades.length) draft.unidades = [{n:"", g:""}];
     pcRd.innerHTML = '<div class="pc-dh"><h3>'+(S.recipes.some(function(r){return r.id===draft.id;})?"Editar receita":"Nova receita")+'</h3><button type="button" class="pc-x" data-pc-close aria-label="Fechar">×</button></div>' +
       '<div class="pc-g2">' +
         '<div><label>Nome</label><input id="pcRName" placeholder="Obrigatório" value="'+esc(draft.n)+'"></div>' +
@@ -3831,6 +3858,14 @@ render();
         }).join("") : '<p class="pc-sub" style="padding:12px">Adicione os alimentos que fazem parte desta receita.</p>') +
       '</div>' +
       '<button type="button" class="pc-lnk" id="pcRAddIng">+ Adicionar ingrediente</button>' +
+      '<div class="unit-editor" style="margin:10px 0 0;padding-top:10px">' +
+        '<h4>Rótulos de quantidade (opcional)</h4>' +
+        '<p class="pc-sub" style="margin:0 0 6px">Ex.: 1 fatia = 80 g; 1 porção = 150 g. Sem rótulo, o diário mostra gramas.</p>' +
+        '<div id="pcRUnitRows">' + draft.unidades.map(function(u, i){
+          return '<div class="unit-row" data-ui="'+i+'"><input data-r-u-n type="text" placeholder="Rótulo (ex.: fatia)" aria-label="Rótulo da unidade '+(i+1)+'" value="'+esc(u.n)+'"><input data-r-u-g type="text" inputmode="decimal" placeholder="Gramas" aria-label="Gramas por rótulo '+(i+1)+'" value="'+esc(u.g)+'"><button type="button" data-r-u-rm="'+i+'" aria-label="Remover rótulo">×</button></div>';
+        }).join('') + '</div>' +
+        '<button type="button" class="pc-go sec unit-add" id="pcRUnitAdd">+ Adicionar rótulo</button>' +
+      '</div>' +
       '<div class="pc-tiles" style="margin-top:6px">' +
         '<div><span>Calorias</span><b class="pc-k">'+Math.round(tot.k)+'</b><small>kcal total</small></div>' +
         '<div><span>Carbo</span><b class="pc-c">'+f1(tot.c)+'</b><small>g total</small></div>' +
@@ -3861,6 +3896,33 @@ render();
         pcDrawRecipeModal();
       };
     });
+    function pcRecipeReadUnits(){
+      return Array.prototype.map.call(pcRd.querySelectorAll("#pcRUnitRows .unit-row"), function(row){
+        var name = row.querySelector("[data-r-u-n]"), grams = row.querySelector("[data-r-u-g]");
+        return {n:name ? name.value : "", g:grams ? grams.value : ""};
+      });
+    }
+    pcRd.querySelectorAll("#pcRUnitRows .unit-row").forEach(function(row, idx){
+      var name = row.querySelector("[data-r-u-n]"), grams = row.querySelector("[data-r-u-g]");
+      name.oninput = function(){ draft.unidades[idx].n = name.value; };
+      grams.oninput = function(){ draft.unidades[idx].g = grams.value; };
+      row.querySelector("[data-r-u-rm]").onclick = function(){
+        draft.n = document.getElementById("pcRName").value.trim();
+        draft.weight = Math.max(0, pcNum(document.getElementById("pcRWeight").value));
+        var current = pcRecipeReadUnits(); current.splice(idx, 1);
+        draft.unidades = current.length ? current : [{n:"", g:""}];
+        pcDrawRecipeModal();
+      };
+    });
+    document.getElementById("pcRUnitAdd").onclick = function(){
+      draft.n = document.getElementById("pcRName").value.trim();
+      draft.weight = Math.max(0, pcNum(document.getElementById("pcRWeight").value));
+      var current = pcRecipeReadUnits(); current.push({n:"", g:""});
+      draft.unidades = current;
+      pcDrawRecipeModal();
+      var rows = pcRd.querySelectorAll("#pcRUnitRows .unit-row");
+      if(rows.length) rows[rows.length - 1].querySelector("[data-r-u-n]").focus();
+    };
     document.getElementById("pcRAddIng").onclick = function(){
       draft.n = document.getElementById("pcRName").value.trim();
       draft.weight = Math.max(0, pcNum(document.getElementById("pcRWeight").value));
@@ -3873,6 +3935,7 @@ render();
       if(!draft.ingredients.length){ alert("Adicione pelo menos um ingrediente."); return; }
       draft.weight = Math.max(0, pcNum(document.getElementById("pcRWeight").value) || recipeIngredientWeight(draft));
       if(!draft.weight){ alert("O peso final precisa ser maior que zero."); return; }
+      draft.unidades = foodUnits({unidades:pcRecipeReadUnits()});
       var idx = S.recipes.findIndex(function(r){return r.id===draft.id;});
       if(idx < 0) S.recipes.push(draft); else S.recipes[idx] = draft;
       save(); pcRd.close(); pcRecipeDraft = null; render();
@@ -3888,7 +3951,7 @@ render();
         });
       });
       if(inUse){
-        S.custom.push({id:snapId, n:removed.n, b:"Receita removida", k:removed.k, c:removed.c, p:removed.p, g:removed.g, kg:removed.kg});
+        S.custom.push({id:snapId, n:removed.n, b:"Receita removida", k:removed.k, c:removed.c, p:removed.p, g:removed.g, kg:removed.kg, unidades:foodUnits(removed)});
         S.prices[snapId] = {p:removed.kg, q:1000}; S.brands[snapId] = "Receita removida";
       }
       S.recipes = S.recipes.filter(function(r){return r.id !== draft.id;});
@@ -3901,9 +3964,9 @@ render();
     pcRecipeAfterSave = afterSave || null;
     var existing = S.recipes.find(function(r){return r.id === id;});
     pcRecipeDraft = existing ? {
-      id: existing.id, n: existing.n, weight: existing.weight,
+      id: existing.id, n: existing.n, weight: existing.weight, unidades: foodUnits(existing),
       ingredients: existing.ingredients.map(function(it){return {f:it.f, g:it.g, snapshot:it.snapshot ? Object.assign({}, it.snapshot) : null};})
-    } : {id:"r" + Date.now(), n:"", weight:0, ingredients:[]};
+    } : {id:"r" + Date.now(), n:"", weight:0, unidades:[], ingredients:[]};
     pcDrawRecipeModal();
   }
 

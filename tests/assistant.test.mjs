@@ -368,6 +368,19 @@ test("esquema e prompt do assistente suportam rótulos de quantidade", async () 
     assert.match(system, /quantidade_unidades/);
 });
 
+test("receitas suportam rótulos de quantidade no cadastro, diário e nuvem", async () => {
+    const html = await readFile(path.join(root, "index.html"), "utf8");
+    const schema = await readFile(path.join(root, "supabase", "schema.sql"), "utf8");
+    assert.match(html, /function recipeFood\(recipe\)[\s\S]*?unidades:foodUnits\(recipe\)/);
+    assert.match(html, /id="recipeUnitRows"/);
+    assert.match(html, /id="pcRUnitRows"/);
+    assert.match(html, /unidades:foodUnits\(item\)/);
+    assert.match(html, /unidades:foodUnits\(recipe\)/);
+    assert.match(schema, /create table if not exists public\.receitas[\s\S]*?unidades jsonb not null default '\[\]'::jsonb/);
+    assert.match(schema, /alter table public\.receitas[\s\S]*?add column if not exists unidades jsonb/);
+    assert.match(schema, /insert into public\.receitas \(id, nome, peso_final, porcoes, descricao, unidades\)/);
+});
+
 test("rótulos de quantidade calculam plural, gramas e conversão de modo", async () => {
     const html = await readFile(path.join(root, "index.html"), "utf8");
     const start = html.indexOf("function f1(n)");

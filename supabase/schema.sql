@@ -49,7 +49,8 @@ create table if not exists public.receitas (
   nome text not null,
   peso_final numeric not null default 0,
   porcoes numeric not null default 1,
-  descricao text not null default ''
+  descricao text not null default '',
+  unidades jsonb not null default '[]'::jsonb
 );
 
 create table if not exists public.receita_ingredientes (
@@ -86,6 +87,9 @@ alter table public.consumo
 
 alter table public.consumo
   add column if not exists unidade_g numeric not null default 0;
+
+alter table public.receitas
+  add column if not exists unidades jsonb not null default '[]'::jsonb;
 
 do $$
 begin
@@ -214,13 +218,14 @@ begin
   for v_recipe in select value from jsonb_array_elements(p_payload->'receitas')
   loop
     v_recipe_id := (v_recipe->>'id')::uuid;
-    insert into public.receitas (id, nome, peso_final, porcoes, descricao)
+    insert into public.receitas (id, nome, peso_final, porcoes, descricao, unidades)
     values (
       v_recipe_id,
       coalesce(v_recipe->>'nome', ''),
       coalesce((v_recipe->>'peso_final')::numeric, 0),
       coalesce((v_recipe->>'porcoes')::numeric, 1),
-      coalesce(v_recipe->>'descricao', '')
+      coalesce(v_recipe->>'descricao', ''),
+      coalesce(v_recipe->'unidades', '[]'::jsonb)
     );
 
     if jsonb_typeof(v_recipe->'ingredientes') is distinct from 'array' then
