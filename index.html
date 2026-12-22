@@ -53,6 +53,9 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .tabs{display:flex;margin-top:10px}
 .tabs button{flex:1;background:none;border:0;color:rgba(255,255,255,.8);padding:10px 0;font-size:15px;border-bottom:3px solid transparent;cursor:pointer}
 .tabs button.on{color:#fff;border-color:#fff;font-weight:600}
+.search-keep{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--card);border-bottom:1px solid var(--ln);font-size:12.5px;color:var(--tx)}
+.search-keep[hidden]{display:none}
+.search-keep input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--pri)}
 .list-title{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 14px;background:var(--bg)}.list-title .lt{padding:0;margin-right:auto;white-space:nowrap}.sort-inline{display:flex;align-items:center;gap:4px}.sort-inline select{width:108px;min-width:0;padding:4px 5px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.sort-inline button{padding:4px 5px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px;white-space:nowrap;cursor:pointer}.portion-inline{display:flex;align-items:center;gap:3px;color:var(--mu);font-size:11px;white-space:nowrap}.portion-inline select{width:74px;padding:4px 2px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:11px}.portion-inline input{width:44px;padding:4px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.sort-trigger{display:grid;place-items:center;flex:none;width:26px;height:26px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--tx);cursor:pointer}.sort-trigger:hover{background:var(--ln)}.sort-trigger[aria-expanded="true"]{background:transparent}.sort-trigger svg{width:14px;height:14px;display:block}
 @media(max-width:420px){.sort-inline select{width:76px}.sort-inline{gap:3px}.sort-inline button{padding:4px}.portion-inline select{width:68px}.portion-inline input{width:38px}.list-title{gap:3px;padding:0 10px}.list-title .lt{font-size:13px}}
 .sort-inline select,.portion-inline select{width:72px;height:29px;padding:0 6px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.portion-inline input,.sort-inline button{height:29px;border:1px solid var(--ln);border-radius:7px;background:var(--card);color:var(--tx);font:inherit;font-size:12px}.portion-inline input{width:44px;padding:0 5px}.sort-inline button{width:29px;padding:0;display:grid;place-items:center}.sort-inline,.portion-inline{gap:4px}.sort-inline select:focus,.portion-inline select:focus,.portion-inline input:focus,.sort-inline button:focus-visible{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
@@ -631,10 +634,11 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 
 <div class="ov" id="ov">
  <div class="oh">
-  <div class="nav"><button id="back" aria-label="Voltar">‹</button><span>Procurar</span><button id="new" aria-label="Novo alimento">+</button></div>
+  <div class="nav"><button id="back" aria-label="Voltar">‹</button><span id="searchTitle">Procurar</span><button id="new" aria-label="Novo alimento">+</button></div>
   <div class="sb">🔍<input id="q" placeholder="Procurar" autocomplete="off"></div>
   <div class="tabs"><button class="on" data-t="mine">Meus alimentos</button><button data-t="recipes">Minhas receitas</button><button data-t="tbca">TBCA</button></div>
  </div>
+ <label class="search-keep" id="searchKeepWrap" hidden><input type="checkbox" id="searchKeepKcal">Manter as mesmas calorias do alimento substituído</label>
  <div class="list" id="list"></div>
  <div class="go"><button class="btn" id="ok" disabled>Adicionar</button></div>
 </div>
@@ -1199,7 +1203,7 @@ document.getElementById("monthPrev").onclick=function(){calendarCursor=new Date(
 document.getElementById("monthNext").onclick=function(){calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,1);renderCalendar()};
 calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(button)goToDate(button.dataset.date)};
 // busca
-var target=null,sel={},qt={},qtMode={},tab="mine",pickerMode="meal",foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g",tbcaFoods=[],tbcaLoaded=false,tbcaLoading=false,tbcaHasMore=true,tbcaOffset=0,tbcaError="",tbcaSearchTimer=null,tbcaWaiting=false,tbcaRequestId=0,tbcaCurrentQuery=null;
+var target=null,sel={},qt={},qtMode={},tab="mine",pickerMode="meal",searchReplace=null,foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g",tbcaFoods=[],tbcaLoaded=false,tbcaLoading=false,tbcaHasMore=true,tbcaOffset=0,tbcaError="",tbcaSearchTimer=null,tbcaWaiting=false,tbcaRequestId=0,tbcaCurrentQuery=null;
 var ov=document.getElementById("ov"),q=document.getElementById("q");
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function matchesSearch(value,query){var words=normalizeSearchText(query).trim().split(/\s+/).filter(Boolean),text=normalizeSearchText(value);if(!words.length)return true;var pattern=words.map(function(word){return word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join(".*");return new RegExp(pattern).test(text)}
@@ -1215,7 +1219,7 @@ function foodPortionGrams(food){
 var searchBox=document.querySelector(".sb"),searchInput=document.getElementById("q");
 searchBox.onclick=function(){searchInput.focus();searchInput.select()};
 document.addEventListener("click",function(e){var input=e.target.closest('input[data-q],input[data-pc-fq],input[data-pc-gi]');if(input)input.select()});
-function openSearch(m,mode){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;sel={};qt={};qtMode={};q.value="";tab="mine";tabs();ov.classList.add("on");list();q.focus();q.select()}
+function openSearch(m,mode,replaceInfo){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;searchReplace=replaceInfo||null;sel={};qt={};qtMode={};q.value="";tab="mine";var title=document.getElementById("searchTitle"),keepWrap=document.getElementById("searchKeepWrap"),keep=document.getElementById("searchKeepKcal");if(title)title.textContent=searchReplace?"Substituir — "+(searchReplace.name||""):"Procurar";if(keepWrap)keepWrap.hidden=!searchReplace;if(keep)keep.checked=false;tabs();ov.classList.add("on");list();q.focus();q.select()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""});document.getElementById("new").style.visibility=tab==="tbca"?"hidden":""}
 async function loadTbca(reset){
  if(tbcaLoading||(!reset&&!tbcaHasMore))return;
@@ -1235,6 +1239,13 @@ function ensureTbcaFood(source){
  if(!existing){var id="c"+Date.now()+Math.floor(Math.random()*1000);existing={id:id,n:source.n,b:"TBCA",k:source.k,c:source.c,p:source.p,g:source.g,kg:0,tbcaCode:source.code};S.custom.push(existing);S.brands[id]="TBCA";S.prices[id]={p:0,q:1000}}
  Object.keys(S.days).forEach(function(date){Object.keys(S.days[date]).forEach(function(meal){S.days[date][meal].forEach(function(entry){var snapshot=entry.cloudSnapshot;if(!snapshot||snapshot.b!=="TBCA")return;if(entry.f==="tbca_"+source.code||normalizeSearchText(snapshot.n)===nameKey){if(S.prices[entry.f]!=null&&price(existing)===0)S.prices[existing.id]=S.prices[entry.f];entry.f=existing.id;delete entry.cloudSnapshot}})})});
  return existing;
+}
+function searchDefaultGrams(f){
+ if(searchReplace){
+  if(document.getElementById("searchKeepKcal")&&document.getElementById("searchKeepKcal").checked&&Number(f.k)>0)return Math.max(1,Math.round(searchReplace.oldKcal/Number(f.k)*100));
+  return searchReplace.oldG||100;
+ }
+ return foodUnits(f).length?defaultQuantityGrams(f):100;
 }
 function list(){
  var t=normalizeSearchText(q.value.trim()),isRecipe=tab==="recipes",isTbca=tab==="tbca";
@@ -1257,7 +1268,7 @@ function list(){
   var amount=isRecipe?100:foodPortionGrams(f);
   var selected=!!sel[f.id],units=foodUnits(f),useUnits=selected&&pickerMode==="meal"&&units.length,mode="g",qtyHtml="";
   if(selected){
-   if(qt[f.id]==null)qt[f.id]=useUnits?defaultQuantityGrams(f):100;
+   if(qt[f.id]==null)qt[f.id]=searchDefaultGrams(f);
    if(useUnits){mode=normalizeQtyModeForUnits(units,qtMode[f.id]);qtMode[f.id]=mode}
    qtyHtml='<div class="qty">Quantidade: '+(useUnits?unitSelectHtml(units,mode,'data-qm="'+f.id+'"'):'')+'<input type="text" inputmode="decimal" data-q="'+f.id+'" value="'+(useUnits?quantityInputValueForUnits(units,qt[f.id],mode):qt[f.id])+'">'+(useUnits?'<span class="qty-hint" data-qhint="'+f.id+'">'+esc(quantityHintForUnits(units,qt[f.id],mode))+'</span>':' g')+'</div>';
   }
@@ -1288,7 +1299,7 @@ function list(){
    row.querySelector('[data-portion-g]').textContent=f1(food.g*grams/100);
   });
  };
- var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=n?(pickerMode==="ingredient"?"Adicionar ingrediente ("+n+")":"Adicionar ("+n+")"):(pickerMode==="ingredient"?"Adicionar ingrediente":"Adicionar");
+ var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=searchReplace?"Substituir":(n?(pickerMode==="ingredient"?"Adicionar ingrediente ("+n+")":"Adicionar ("+n+")"):(pickerMode==="ingredient"?"Adicionar ingrediente":"Adicionar"));
 }
 q.oninput=function(){if(tab!=="tbca"){list();return}clearTimeout(tbcaSearchTimer);tbcaRequestId++;tbcaLoading=false;tbcaWaiting=true;tbcaLoaded=false;tbcaFoods=[];tbcaOffset=0;tbcaHasMore=true;tbcaError="";document.getElementById("list").scrollTop=0;list();tbcaSearchTimer=setTimeout(function(){tbcaWaiting=false;loadTbca(true)},300)};
 q.onkeydown=function(e){
@@ -1322,7 +1333,7 @@ document.getElementById("list").onclick=function(e){
  }
  if(e.target.closest(".qty"))return;
  var el=e.target.closest(".fi");if(!el)return;var id=el.dataset.id;
- if(sel[id])delete sel[id];else sel[id]=1;
+ if(sel[id])delete sel[id];else{if(searchReplace)sel={};sel[id]=1;}
  list();var qi=document.querySelector('[data-q="'+id+'"]');if(qi){qi.focus();qi.select()}
 };
 function listFoodById(id){
@@ -1352,6 +1363,12 @@ document.getElementById("list").onchange=function(e){
  var select=e.target.closest?e.target.closest("select[data-qm]"):null;if(!select)return;
  var id=select.dataset.qm;qtMode[id]=select.value;list();
  var qi=document.querySelector('[data-q="'+id+'"]');if(qi){qi.focus();qi.select()}
+};
+var searchKeepKcal=document.getElementById("searchKeepKcal");
+if(searchKeepKcal)searchKeepKcal.onchange=function(){
+ if(!searchReplace)return;
+ Object.keys(sel).forEach(function(id){delete qt[id]});
+ list();
 };
 document.getElementById("list").onkeydown=function(e){
  if(e.key==="Enter"&&e.target.matches("input[data-q]")){
@@ -1406,7 +1423,7 @@ document.getElementById("back").onclick=function(){
  if(pickerMode==="analysis"){
   pickerMode="meal";tabs();ov.classList.remove("on");acOpenAnalysisExistingMobile();return;
  }
- ov.classList.remove("on")
+ searchReplace=null;ov.classList.remove("on")
 };
 document.getElementById("ok").onclick=function(){
  if(pickerMode==="ingredient"){
@@ -1423,7 +1440,15 @@ document.getElementById("ok").onclick=function(){
   });
   pickerMode="meal";tabs();ov.classList.remove("on");acOpenAnalysisExistingMobile();return;
  }
- var d=day();d[target]=d[target]||[];Object.keys(sel).forEach(function(id){var source=tbcaFoods.find(function(item){return item.id===id}),picked=source||listFoodById(id),f=source?ensureTbcaFood(source):picked;if(!f)return;var units=foodUnits(picked),mode=normalizeQtyModeForUnits(units,qtMode[id]),grams=qt[id]!=null?qt[id]:(units.length?defaultQuantityGrams(picked):100),entry={f:f.id,g:grams};if(units.length&&mode!=="g")entryWithUnit(entry,units,mode);d[target].push(entry)});save();ov.classList.remove("on");render()
+ var d=day();if(searchReplace)d[searchReplace.mealId]=d[searchReplace.mealId]||[];else d[target]=d[target]||[];
+ Object.keys(sel).forEach(function(id){
+  var source=tbcaFoods.find(function(item){return item.id===id}),picked=source||listFoodById(id),f=source?ensureTbcaFood(source):picked;
+  if(!f)return;
+  var units=foodUnits(picked),mode=normalizeQtyModeForUnits(units,qtMode[id]),grams=qt[id]!=null?qt[id]:(units.length?defaultQuantityGrams(picked):100),entry={f:f.id,g:grams};
+  if(units.length&&mode!=="g")entryWithUnit(entry,units,mode);
+  if(searchReplace)d[searchReplace.mealId][searchReplace.idx]=entry;else d[target].push(entry);
+ });
+ searchReplace=null;save();ov.classList.remove("on");render()
 };
 var recipeOv=document.getElementById("recipeOv"),recipeForm=document.getElementById("recipeForm");
 function openRecipeEditor(id){
@@ -1600,7 +1625,7 @@ function editItem(m,i){
  var bLabel=brand(f);
  var qtyUnitHtml=hasUnits?unitSelectHtml(units,mode,'id="eu"'):'<select id="eu" aria-label="Unidade da quantidade"><option value="g" selected>gramas</option></select>';
  function inputGrams(){var raw=Math.max(0,parseQuantityNumber(document.getElementById("eg").value)),unit=selectedUnitFrom(units,mode);return unit?raw*unit.g:raw}
- shb.innerHTML='<div class="sh-head"><button class="sh-back" id="sbk" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h3>'+esc(f.n)+(bLabel?'<span class="sh-brand">'+esc(bLabel)+'</span>':'')+'</h3></div><div id="lv"></div><label>Quantidade comida</label><div class="qty-edit"><input id="eg" type="text" inputmode="decimal" value="'+esc(hasUnits?quantityInputValueForUnits(units,it.g,mode):it.g)+'">'+qtyUnitHtml+'<span id="egh">'+esc(hasUnits?quantityHintForUnits(units,it.g,mode):"")+'</span></div><div class="sh-actions"><button class="btn" id="sv">Salvar</button><button class="btn sec danger sh-trash" id="rm" aria-label="Remover" title="Remover">🗑</button></div><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button>';
+ shb.innerHTML='<div class="sh-head"><button class="sh-back" id="sbk" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h3>'+esc(f.n)+(bLabel?'<span class="sh-brand">'+esc(bLabel)+'</span>':'')+'</h3></div><div id="lv"></div><label>Quantidade comida</label><div class="qty-edit"><input id="eg" type="text" inputmode="decimal" value="'+esc(hasUnits?quantityInputValueForUnits(units,it.g,mode):it.g)+'">'+qtyUnitHtml+'<span id="egh">'+esc(hasUnits?quantityHintForUnits(units,it.g,mode):"")+'</span></div><div class="sh-actions"><button class="btn" id="sv">Salvar</button><button class="btn sec danger sh-trash" id="rm" aria-label="Remover" title="Remover">🗑</button></div><button class="btn sec" id="sw">Trocar alimento</button><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button>';
  function lv(){var g=inputGrams(),x=g/100,hint=document.getElementById("egh");if(hint)hint.textContent=quantityHintForUnits(units,g,mode);document.getElementById("lv").innerHTML='<div class="tot"><div class="cC"><b>'+f1(f.c*x)+'</b>Carboidratos</div><div class="cP"><b>'+f1(f.p*x)+'</b>Proteína</div><div class="cG"><b>'+f1(f.g*x)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(f.k*x)+'</b>Calorias</div><div class="money"><b>'+brl(g/1000*price(f)).replace("R$ ","")+'</b>Custo R$</div></div>'}
  lv();document.getElementById("eg").oninput=lv;
  if(hasUnits)document.getElementById("eu").onchange=function(){var grams=inputGrams(),eg=document.getElementById("eg");mode=this.value;eg.value=quantityInputValueForUnits(units,grams,mode);lv()};
@@ -1612,6 +1637,7 @@ function editItem(m,i){
   }
  };
  document.getElementById("sbk").onclick=function(){sheet.classList.remove("on");sheet.classList.remove("top-sheet")};
+ document.getElementById("sw").onclick=function(){sheet.classList.remove("on");sheet.classList.remove("top-sheet");openSearch(m,"meal",{mealId:m,idx:i,oldKcal:calc(it).k,oldG:it.g,name:f.n})};
  if(it.quickEntry)document.getElementById("ef").style.display="none";document.getElementById("ef").onclick=function(){sheet.classList.remove("on");sheet.classList.remove("top-sheet");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");sheet.classList.remove("top-sheet");render()};
  sheet.classList.add("top-sheet");sheet.classList.add("on");var qtyInput=document.getElementById("eg");qtyInput.focus();qtyInput.select()}
 document.getElementById("new").onclick=function(){
