@@ -216,10 +216,14 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .btn[disabled]{opacity:.4}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
+.sheet.top-sheet{align-items:flex-start}
+.sheet.top-sheet .sh{width:100%;max-width:none;border-radius:0;margin:0;padding-top:18px}
 .sh{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:90%;overflow:auto}
 .sh h3{margin:0 0 12px}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
-.sh-head h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.sh-head h3{margin:0;min-width:0;overflow-wrap:anywhere;flex:1}
+.sh-back{flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--bg);color:var(--tx);display:grid;place-items:center;cursor:pointer}
+.sh-back svg{width:18px;height:18px;display:block}
 .sh-brand{font-size:12px;color:var(--mu);font-weight:500;margin-left:6px;white-space:nowrap}
 .sh-actions{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:stretch;margin-top:14px}
 .sh-actions .btn{width:100%;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center;margin-top:0;padding:0 14px;box-sizing:border-box;appearance:none;-webkit-appearance:none;font-family:inherit}
@@ -1589,26 +1593,27 @@ document.getElementById("meals").onclick=function(e){
  var it=e.target.closest(".it");if(it)editItem(it.dataset.m,+it.dataset.i)};
 // sheets
 var sheet=document.getElementById("sheet"),shb=document.getElementById("sh");
-sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("on")};
+sheet.onclick=function(e){if(e.target===sheet){sheet.classList.remove("on");sheet.classList.remove("top-sheet")}};
 function editItem(m,i){
  var it=day()[m][i],f=food(it.f)||it.cloudSnapshot;
  var units=entryUnitsFor(f,it),mode=entryQtyMode(units,it),hasUnits=units.length>0;
  var bLabel=brand(f);
  var qtyUnitHtml=hasUnits?unitSelectHtml(units,mode,'id="eu"'):'<select id="eu" aria-label="Unidade da quantidade"><option value="g" selected>gramas</option></select>';
  function inputGrams(){var raw=Math.max(0,parseQuantityNumber(document.getElementById("eg").value)),unit=selectedUnitFrom(units,mode);return unit?raw*unit.g:raw}
- shb.innerHTML='<div class="sh-head"><h3>'+esc(f.n)+(bLabel?'<span class="sh-brand">'+esc(bLabel)+'</span>':'')+'</h3></div><div id="lv"></div><label>Quantidade comida</label><div class="qty-edit"><input id="eg" type="text" inputmode="decimal" value="'+esc(hasUnits?quantityInputValueForUnits(units,it.g,mode):it.g)+'">'+qtyUnitHtml+'<span id="egh">'+esc(hasUnits?quantityHintForUnits(units,it.g,mode):"")+'</span></div><div class="sh-actions"><button class="btn" id="sv">Salvar</button><button class="btn sec danger sh-trash" id="rm" aria-label="Remover" title="Remover">🗑</button></div><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button>';
+ shb.innerHTML='<div class="sh-head"><button class="sh-back" id="sbk" aria-label="Voltar" title="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h3>'+esc(f.n)+(bLabel?'<span class="sh-brand">'+esc(bLabel)+'</span>':'')+'</h3></div><div id="lv"></div><label>Quantidade comida</label><div class="qty-edit"><input id="eg" type="text" inputmode="decimal" value="'+esc(hasUnits?quantityInputValueForUnits(units,it.g,mode):it.g)+'">'+qtyUnitHtml+'<span id="egh">'+esc(hasUnits?quantityHintForUnits(units,it.g,mode):"")+'</span></div><div class="sh-actions"><button class="btn" id="sv">Salvar</button><button class="btn sec danger sh-trash" id="rm" aria-label="Remover" title="Remover">🗑</button></div><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button>';
  function lv(){var g=inputGrams(),x=g/100,hint=document.getElementById("egh");if(hint)hint.textContent=quantityHintForUnits(units,g,mode);document.getElementById("lv").innerHTML='<div class="tot"><div class="cC"><b>'+f1(f.c*x)+'</b>Carboidratos</div><div class="cP"><b>'+f1(f.p*x)+'</b>Proteína</div><div class="cG"><b>'+f1(f.g*x)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(f.k*x)+'</b>Calorias</div><div class="money"><b>'+brl(g/1000*price(f)).replace("R$ ","")+'</b>Custo R$</div></div>'}
  lv();document.getElementById("eg").oninput=lv;
  if(hasUnits)document.getElementById("eu").onchange=function(){var grams=inputGrams(),eg=document.getElementById("eg");mode=this.value;eg.value=quantityInputValueForUnits(units,grams,mode);lv()};
- function saveItem(){it.g=inputGrams();if(hasUnits)entryWithUnit(it,units,mode);save();sheet.classList.remove("on");render()}
+ function saveItem(){it.g=inputGrams();if(hasUnits)entryWithUnit(it,units,mode);save();sheet.classList.remove("on");sheet.classList.remove("top-sheet");render()}
  document.getElementById("sv").onclick=saveItem;
  shb.onkeydown=function(e){
   if(e.key==="Enter"&&e.target.matches("#eg")){
    e.preventDefault();document.getElementById("sv").click();
   }
  };
- if(it.quickEntry)document.getElementById("ef").style.display="none";document.getElementById("ef").onclick=function(){sheet.classList.remove("on");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");render()};
- sheet.classList.add("on");var qtyInput=document.getElementById("eg");qtyInput.focus();qtyInput.select()}
+ document.getElementById("sbk").onclick=function(){sheet.classList.remove("on");sheet.classList.remove("top-sheet")};
+ if(it.quickEntry)document.getElementById("ef").style.display="none";document.getElementById("ef").onclick=function(){sheet.classList.remove("on");sheet.classList.remove("top-sheet");if(f.recipe)openRecipeEditor(f.id);else openFood(f.id)};document.getElementById("rm").onclick=function(){day()[m].splice(i,1);save();sheet.classList.remove("on");sheet.classList.remove("top-sheet");render()};
+ sheet.classList.add("top-sheet");sheet.classList.add("on");var qtyInput=document.getElementById("eg");qtyInput.focus();qtyInput.select()}
 document.getElementById("new").onclick=function(){
  shb.innerHTML='<h3>Novo alimento</h3><label>Nome</label><input id="nn"><label>Marca</label><input id="nb"><div class="g2"><div><label>Calorias (100 g)</label><input id="nk" type="text" inputmode="decimal"></div><div><label>Carboidratos (g)</label><input id="nc" type="text" inputmode="decimal"></div><div><label>Proteína (g)</label><input id="np" type="text" inputmode="decimal"></div><div><label>Gordura (g)</label><input id="ng" type="text" inputmode="decimal"></div><div><label>Preço (R$)</label><input id="nv" type="text" inputmode="decimal" step="0.01"></div><div><label>Por quantos gramas?</label><input id="nq" type="text" inputmode="decimal" value="1000"></div></div><button class="btn" id="cr" style="margin-top:14px">Criar</button>';
  document.getElementById("cr").onclick=function(){var n=document.getElementById("nn").value.trim();if(!n)return;var v=function(i){return +document.getElementById(i).value||0};
