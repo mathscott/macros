@@ -218,6 +218,12 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .sheet.on{display:flex}
 .sh{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);max-height:90%;overflow:auto}
 .sh h3{margin:0 0 12px}
+.sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sh-head h3{margin:0;min-width:0;overflow-wrap:anywhere}
+.sh-brand{font-size:12px;color:var(--mu);font-weight:500;margin-left:6px;white-space:nowrap}
+.sh-actions{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:stretch;margin-top:14px}
+.sh-actions .btn{width:100%;height:52px;min-height:52px;display:flex;align-items:center;justify-content:center;margin-top:0;padding:0 14px;box-sizing:border-box;appearance:none;-webkit-appearance:none;font-family:inherit}
+.sh-trash{width:52px;min-width:52px;height:52px;min-height:52px;padding:0;font-size:22px;line-height:1}
 .sh label{display:block;font-size:12px;color:var(--mu);margin:10px 0 4px}
 .sh input{width:100%;padding:11px;border:1px solid var(--ln);border-radius:10px;font-size:16px;background:var(--bg);color:var(--tx)}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -229,7 +235,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .hd{color:var(--mu);font-size:22px;padding:0 6px;touch-action:none;cursor:grab;user-select:none}
 .opt{display:flex;gap:14px;align-items:center;width:100%;background:none;border:0;padding:16px 4px;font-size:17px;color:var(--tx);text-align:left;cursor:pointer}.opt:disabled{opacity:.4}.opt.danger{color:#e0503f}
 .qty{margin-top:8px;font-size:13px;color:var(--mu);display:flex;align-items:center;flex-wrap:wrap;gap:6px}.qty input{width:90px;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;font-size:16px;background:var(--bg);color:var(--tx)}.qty select{max-width:160px;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;font-size:13px;background:var(--bg);color:var(--tx)}.qty .qty-hint{font-size:12px}
-.qty-edit{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}.qty-edit select{max-width:170px;width:auto;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;font-size:13px;background:var(--bg);color:var(--tx)}.qty-edit input{width:96px;padding:6px 8px;border:1px solid var(--ln);border-radius:8px;font-size:16px;background:var(--bg);color:var(--tx)}.qty-edit span{font-size:12px;color:var(--mu)}
+.qty-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:center;gap:6px;margin-top:6px}.qty-edit select,.qty-edit input{width:100%;min-width:0;height:42px;min-height:42px;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;font-size:15px;background-color:var(--bg);color:var(--tx);box-sizing:border-box;margin:0;appearance:none;-webkit-appearance:none;font-family:inherit}.qty-edit select{text-overflow:ellipsis;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236f7587' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:10px 6px}.qty-edit span{font-size:12px;color:var(--mu);white-space:nowrap}
 .unit-editor{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln)}.unit-editor h4{margin:0 0 4px;font-size:13px}.unit-editor .live{margin:0 0 6px}
 .unit-row{display:grid;grid-template-columns:minmax(0,1fr) 96px 36px;gap:6px;align-items:center;margin-top:6px}.unit-row input{width:100%;min-width:0}.unit-row button{height:40px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--mu);font-size:19px;line-height:1;cursor:pointer}.unit-row button:hover{color:#e0503f}
 .unit-row small{grid-column:1/-1;color:var(--mu);font-size:11px;margin-top:-2px}.unit-add{margin-top:8px}
@@ -325,7 +331,8 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-r1{display:grid;grid-template-columns:minmax(0,1fr) 58px 46px 46px 46px 66px 62px;align-items:center;gap:6px;min-width:0;font-size:12.5px;color:var(--pc-mut);font-variant-numeric:tabular-nums}
       .pc-nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
       .pc-r1 .pc-nm{font-size:13px}
-      .pc-r1 .pc-c{padding-left:6px}
+      .pc-r1 .pc-c{padding-left:0}
+      .pc-r1 .pc-c,.pc-r1 .pc-p,.pc-r1 .pc-g{text-align:right}
       .pc-nm[data-pc-name]{cursor:pointer}
       .pc-nm[data-pc-name]:hover{text-decoration:underline;color:var(--pc-tx)}
       .pc-nmw{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
@@ -1586,28 +1593,17 @@ sheet.onclick=function(e){if(e.target===sheet)sheet.classList.remove("on")};
 function editItem(m,i){
  var it=day()[m][i],f=food(it.f)||it.cloudSnapshot;
  var units=entryUnitsFor(f,it),mode=entryQtyMode(units,it),hasUnits=units.length>0;
- var priceUnits=units,priceUnitName=initialPriceUnitName(priceUnits,pk(f).q);
+ var bLabel=brand(f);
+ var qtyUnitHtml=hasUnits?unitSelectHtml(units,mode,'id="eu"'):'<select id="eu" aria-label="Unidade da quantidade"><option value="g" selected>gramas</option></select>';
  function inputGrams(){var raw=Math.max(0,parseQuantityNumber(document.getElementById("eg").value)),unit=selectedUnitFrom(units,mode);return unit?raw*unit.g:raw}
- function priceGrams(){var unit=findPriceUnit(priceUnits,priceUnitName);return unit?unit.g:(parseQuantityNumber(document.getElementById("eq").value)||0)}
- shb.innerHTML='<h3>'+esc(f.n)+'</h3><label>Marca</label><input id="eb" value="'+esc(brand(f))+'"><label>Quantidade comida'+(hasUnits?'':' (g)')+'</label>'+(hasUnits?'<div class="qty-edit">'+unitSelectHtml(units,mode,'id="eu"')+'<input id="eg" type="text" inputmode="decimal" value="'+esc(quantityInputValueForUnits(units,it.g,mode))+'"><span id="egh">'+esc(quantityHintForUnits(units,it.g,mode))+'</span></div>':'<input id="eg" type="text" inputmode="decimal" value="'+it.g+'">')+'<div class="g2"><div><label>Preço (R$)</label><input id="ep" type="text" inputmode="decimal" step="0.01" value="'+pk(f).p+'"></div><div id="epModeWrap"><label>Preço por</label><select id="epu"></select></div></div><div id="epGramsRow"><label>Por quantos gramas?</label><input id="eq" type="text" inputmode="decimal" value="'+pk(f).q+'"></div><div class="live" id="epPriceHint" style="display:none"></div><div class="live" id="lv"></div><button class="btn" id="sv" style="margin-top:14px">Salvar</button><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button><button class="btn sec danger" id="rm">Remover</button>';
- function lv(){var g=inputGrams(),p=parseQuantityNumber(document.getElementById("ep").value)||0,q=priceGrams(),x=g/100,hint=document.getElementById("egh");if(hint)hint.textContent=quantityHintForUnits(units,g,mode);document.getElementById("lv").innerHTML=Math.round(f.k*x)+" kcal · C "+f1(f.c*x)+" · P "+f1(f.p*x)+" · G "+f1(f.g*x)+" · <b class='money'>"+brl(q>0?g*p/q:0)+"</b>"+(q>0?" ("+brl(p/q*1000)+"/kg)":"")}
- function syncPriceEditMode(){
-  var wrap=document.getElementById("epModeWrap"),row=document.getElementById("epGramsRow"),eq=document.getElementById("eq"),hint=document.getElementById("epPriceHint");
-  if(!priceUnits.length){priceUnitName="";wrap.style.display="none";row.style.display="";hint.style.display="none";return}
-  if(priceUnitName&&!findPriceUnit(priceUnits,priceUnitName))priceUnitName="";
-  wrap.style.display="";
-  wrap.innerHTML='<label>Preço por</label>'+priceUnitSelectHtml(priceUnits,priceUnitName,'id="epu"');
-  var select=document.getElementById("epu"),selected=findPriceUnit(priceUnits,priceUnitName);
-  select.onchange=function(){var chosen=findPriceUnit(priceUnits,selectedPriceUnitName(select));priceUnitName=chosen?chosen.n:"";syncPriceEditMode();lv()};
-  if(selected){eq.value=selected.g;row.style.display="none";hint.textContent="Preço por "+priceUnitLabel(selected)+".";hint.style.display="block"}
-  else{row.style.display="";hint.style.display="none"}
- }
- syncPriceEditMode();
- lv();document.getElementById("eg").oninput=lv;document.getElementById("ep").oninput=lv;document.getElementById("eq").oninput=lv;
+ shb.innerHTML='<div class="sh-head"><h3>'+esc(f.n)+(bLabel?'<span class="sh-brand">'+esc(bLabel)+'</span>':'')+'</h3></div><div id="lv"></div><label>Quantidade comida</label><div class="qty-edit"><input id="eg" type="text" inputmode="decimal" value="'+esc(hasUnits?quantityInputValueForUnits(units,it.g,mode):it.g)+'">'+qtyUnitHtml+'<span id="egh">'+esc(hasUnits?quantityHintForUnits(units,it.g,mode):"")+'</span></div><div class="sh-actions"><button class="btn" id="sv">Salvar</button><button class="btn sec danger sh-trash" id="rm" aria-label="Remover" title="Remover">🗑</button></div><button class="btn sec" id="ef">'+(f.recipe?"Editar receita":"Editar alimento (nome, macros, preço)")+'</button>';
+ function lv(){var g=inputGrams(),x=g/100,hint=document.getElementById("egh");if(hint)hint.textContent=quantityHintForUnits(units,g,mode);document.getElementById("lv").innerHTML='<div class="tot"><div class="cC"><b>'+f1(f.c*x)+'</b>Carboidratos</div><div class="cP"><b>'+f1(f.p*x)+'</b>Proteína</div><div class="cG"><b>'+f1(f.g*x)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(f.k*x)+'</b>Calorias</div><div class="money"><b>'+brl(g/1000*price(f)).replace("R$ ","")+'</b>Custo R$</div></div>'}
+ lv();document.getElementById("eg").oninput=lv;
  if(hasUnits)document.getElementById("eu").onchange=function(){var grams=inputGrams(),eg=document.getElementById("eg");mode=this.value;eg.value=quantityInputValueForUnits(units,grams,mode);lv()};
- document.getElementById("sv").onclick=function(){it.g=inputGrams();if(hasUnits)entryWithUnit(it,units,mode);var q=priceGrams();S.prices[f.id]={p:Math.max(0,parseQuantityNumber(document.getElementById("ep").value)||0),q:q>0?q:1000};S.brands[f.id]=it.quickEntry?QUICK_ADD_BRAND:document.getElementById("eb").value.trim();save();sheet.classList.remove("on");render()};
+ function saveItem(){it.g=inputGrams();if(hasUnits)entryWithUnit(it,units,mode);save();sheet.classList.remove("on");render()}
+ document.getElementById("sv").onclick=saveItem;
  shb.onkeydown=function(e){
-  if(e.key==="Enter"&&e.target.matches("#eb,#eg,#ep,#eq")){
+  if(e.key==="Enter"&&e.target.matches("#eg")){
    e.preventDefault();document.getElementById("sv").click();
   }
  };
