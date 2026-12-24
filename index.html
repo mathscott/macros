@@ -311,6 +311,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-stat.over .pc-track i{background:#e5372b!important}
       .pc-sub{font-size:12.5px;color:var(--pc-mut)}
       .pc-body{display:grid;grid-template-columns:1fr 290px;gap:16px;min-height:0}
+      .pc-body.side-collapsed{grid-template-columns:1fr 44px}
       .pc-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-auto-rows:minmax(220px,1fr);gap:16px;min-height:0}
       .pc-meal{background:var(--pc-card);border:1px solid var(--pc-line);border-radius:14px;padding:14px 18px 12px;display:flex;flex-direction:column;min-height:0}
       .pc-mh{display:flex;align-items:center;gap:10px}
@@ -373,6 +374,18 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-add:hover{text-decoration:underline}
       .pc-empty{color:var(--pc-mut);padding:12px 0;margin:0}
       .pc-side{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+      .pc-side.collapsed{gap:0;overflow:hidden}
+      .pc-side.collapsed .pc-box{display:none}
+      .pc-side-bar{display:none;flex-direction:column;align-items:center;gap:10px;flex:1;min-height:120px;background:var(--pc-card);border:1px solid var(--pc-line);border-radius:14px;padding:12px 0;color:var(--pc-mut);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+      .pc-side-bar:hover{border-color:var(--pc-hd);color:var(--pc-hd);background:color-mix(in srgb,var(--pc-hd) 5%,var(--pc-card))}
+      .pc-side-bar svg{display:block;width:16px;height:16px}
+      .pc-side.collapsed .pc-side-bar{display:flex}
+      .pc-side-bar-lbl{writing-mode:vertical-rl;text-orientation:mixed;font-size:11.5px;font-weight:700;color:inherit;letter-spacing:.04em;white-space:nowrap}
+      .pc-side-toggle{width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--pc-mut);cursor:pointer;display:grid;place-items:center;padding:0;line-height:1;flex:none;transition:background .15s,color .15s}
+      .pc-side-toggle:hover{background:color-mix(in srgb,var(--pc-hd) 12%,transparent);color:var(--pc-hd)}
+      .pc-side-toggle svg{display:block;width:16px;height:16px}
+      .pc-side-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+      .pc-side-hd h3{margin:0}
       .pc-box{padding:14px 16px}
       .pc-box h3{font-size:13.5px;color:var(--pc-mut);font-weight:700;margin:0 0 10px}
       .pc-week{position:relative;margin-bottom:8px}
@@ -2501,6 +2514,8 @@ render();
   var pcShb = document.getElementById("pcShb");
 
   var pcTab = "diario";
+  var pcSideCollapsed = false;
+  try { pcSideCollapsed = localStorage.getItem("mp-pc-side") === "1"; } catch(e){}
   var pcGoalShowRemaining = {};
   var pcCalCursor = new Date();
   var pcProgMonthMode = "all";
@@ -2812,8 +2827,9 @@ render();
     var weekLabels = hist.map(function(h){
       return '<span class="pc-week-lbl'+(h.isCur?' t':'')+'">'+dn[h.wd]+'</span>';
     }).join("");
-    var sideHtml = '<aside class="pc-side">' +
-      '<div class="pc-box"><h3>Últimos 7 dias (kcal)</h3><div class="pc-week"><div class="pc-week-plot"><span class="pc-goal" style="bottom:'+(Math.min(1, chartGoal/mx)*100)+'%"></span>'+weekBars+'</div><div class="pc-week-lbls">'+weekLabels+'</div></div>' +
+    var sideHtml = '<aside class="pc-side'+(pcSideCollapsed?' collapsed':'')+'">' +
+      '<button type="button" class="pc-side-bar" data-pc-side-toggle aria-label="Expandir painel dos últimos 7 dias" title="Expandir painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg><span class="pc-side-bar-lbl">Últimos 7 dias</span></button>' +
+      '<div class="pc-box"><div class="pc-side-hd"><h3>Últimos 7 dias (kcal)</h3><button type="button" class="pc-side-toggle" data-pc-side-toggle aria-label="Minimizar painel dos últimos 7 dias" title="Minimizar painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button></div><div class="pc-week"><div class="pc-week-plot"><span class="pc-goal" style="bottom:'+(Math.min(1, chartGoal/mx)*100)+'%"></span>'+weekBars+'</div><div class="pc-week-lbls">'+weekLabels+'</div></div>' +
       '<h3 style="margin-top:14px">Últimos 7 dias (preço)</h3><div class="pc-week price"><div class="pc-week-plot"><span class="pc-goal" style="bottom:'+(Math.min(1, costGoal/costMx)*100)+'%"></span>'+costBars+'</div><div class="pc-week-lbls">'+weekLabels+'</div></div>' +
       '<div class="pc-sub">Média <b>'+avgHist+' kcal</b>'+(filledHist.length?' ('+filledHist.length+' dia'+(filledHist.length>1?'s':'')+')':'')+'</div>' +
       '<div class="pc-sub" style="margin-top:6px">Gasto nos 7 dias: <b class="pc-m">'+brl(weekCost)+'</b></div>' +
@@ -2822,7 +2838,7 @@ render();
       '</div>' +
     '</aside>';
 
-    pcWrap.innerHTML = headHtml + '<div class="pc-body"><div class="pc-grid">'+mealsHtml+'</div>'+sideHtml+'</div>';
+    pcWrap.innerHTML = headHtml + '<div class="pc-body'+(pcSideCollapsed?' side-collapsed':'')+'"><div class="pc-grid">'+mealsHtml+'</div>'+sideHtml+'</div>';
     pcUpdateSelectionBar();
   }
 
@@ -4472,6 +4488,15 @@ render();
     if(e.target.closest("[data-pc-close]")){
       var d = e.target.closest("dialog");
       if(d) d.close();
+      return;
+    }
+    if(e.target.closest("[data-pc-side-toggle]")){
+      pcSideCollapsed = !pcSideCollapsed;
+      try { localStorage.setItem("mp-pc-side", pcSideCollapsed ? "1" : "0"); } catch(err){}
+      var sideEl = pcWrap.querySelector(".pc-side");
+      var bodyEl = pcWrap.querySelector(".pc-body");
+      if(sideEl) sideEl.classList.toggle("collapsed", pcSideCollapsed);
+      if(bodyEl) bodyEl.classList.toggle("side-collapsed", pcSideCollapsed);
       return;
     }
     if(pcSelectionMode && pcTab === "diario" && !e.target.closest(".pc-selection-bar, dialog")){
