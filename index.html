@@ -1219,7 +1219,7 @@ calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(b
 var target=null,sel={},qt={},qtMode={},tab="mine",pickerMode="meal",searchReplace=null,foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g",tbcaFoods=[],tbcaLoaded=false,tbcaLoading=false,tbcaHasMore=true,tbcaOffset=0,tbcaError="",tbcaSearchTimer=null,tbcaWaiting=false,tbcaRequestId=0,tbcaCurrentQuery=null;
 var ov=document.getElementById("ov"),q=document.getElementById("q");
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function matchesSearch(value,query){var words=normalizeSearchText(query).trim().split(/\s+/).filter(Boolean),text=normalizeSearchText(value);if(!words.length)return true;var pattern=words.map(function(word){return word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join(".*");return new RegExp(pattern).test(text)}
+function matchesSearch(value,query){var words=normalizeSearchText(query).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})}
 function foodPortionGrams(food){
  var rate=0;
  if(foodAmountMode==="kcal")rate=Number(food.k)||0;
