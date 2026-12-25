@@ -71,7 +71,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .go .tot{margin:0 0 12px}
 .selection-bar{display:none;position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--card);border-top:1px solid var(--ln);box-shadow:0 -4px 16px rgba(0,0,0,.1);touch-action:none;cursor:grab}
 .selection-bar.on{display:block}.selection-bar.dragging{cursor:grabbing;user-select:none}.selection-count{text-align:center;color:var(--mu);font-size:12px;margin-bottom:8px}.selection-bar .tot{margin:0 0 10px}.selection-bar .tot span{display:block}
-.selection-actions{display:flex;gap:8px}.selection-actions .btn{flex:1;padding:11px 8px}.selection-actions .btn.sec{margin-top:0}
+.selection-actions{display:flex;gap:8px}.selection-actions .btn{flex:1;padding:11px 8px}.selection-actions .btn.sec{margin-top:0}.btn.sec.selection-recipe{margin:0 0 8px}
 .selecting .add,.selecting .trash{display:none}
 .selecting .dots{visibility:hidden;pointer-events:none}
 .selecting .it{overflow:visible}
@@ -662,7 +662,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
  <div class="go"><button class="btn" id="recipeSave">Salvar</button></div>
 </div>
 
-<div class="selection-bar" id="selectionBar" aria-live="polite"><div class="selection-count" id="selectionCount"></div><div class="tot" id="selectionTotals"></div><div class="selection-actions"><button class="btn sec" id="selectionDone">Concluir</button><button class="btn" id="selectionDelete" disabled>Apagar</button></div></div>
+<div class="selection-bar" id="selectionBar" aria-live="polite"><div class="selection-count" id="selectionCount"></div><div class="tot" id="selectionTotals"></div><button class="btn sec selection-recipe" id="selectionRecipe" hidden>Criar receita com selecionados</button><div class="selection-actions"><button class="btn sec" id="selectionDone">Concluir</button><button class="btn" id="selectionDelete" disabled>Apagar</button></div></div>
 
 <div class="ov" id="dateOv"><div class="oh"><div class="nav"><button id="dateBack" aria-label="Voltar">‹</button><span>Escolher data</span><button id="dateToday" class="date-today">Hoje</button></div></div><div class="list"><div class="date-calendar"><div class="calendar-month"><button id="monthPrev" aria-label="Mês anterior">‹</button><span id="monthLabel"></span><button id="monthNext" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span></div><div class="calendar-grid" id="calendarGrid"></div></div></div></div>
 
@@ -1002,6 +1002,17 @@ function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function dateDisplay(value){var p=value.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),today=new Date();today.setHours(0,0,0,0);var diff=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000;if(diff===0)return"Hoje";if(diff===-1)return"Ontem";if(diff===1)return"Amanhã";var parts=new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"numeric",month:"short"}).formatToParts(d),get=function(type){return parts.filter(function(part){return part.type===type})[0].value};return get("weekday")+", "+get("day")+" "+get("month")}
 function baseFood(id){var f=LIB.concat(S.custom).filter(function(item){return item.id===id})[0];return f&&S.over[id]?Object.assign({},f,S.over[id]):f}
 function recipeIngredientFood(item){return baseFood(item.f)||item.snapshot||null}
+function recipeIngredientsFromEntries(entries){
+ var out=[],byKey={};
+ (entries||[]).forEach(function(it){
+  var f=food(it.f)||it.cloudSnapshot;if(!f)return;
+  var key=String(it.f),g=Math.max(0,Number(it.g)||0);
+  if(byKey[key]){byKey[key].g+=g;return}
+  var ingredient={f:it.f,g:g,snapshot:{n:f.n,b:brand(f),k:f.k,c:f.c,p:f.p,g:f.g,kg:price(f)}};
+  byKey[key]=ingredient;out.push(ingredient);
+ });
+ return out;
+}
 function recipeIngredientWeight(recipe){return recipe.ingredients.reduce(function(total,item){return total+(Number(item.g)||0)},0)}
 function recipeTotals(recipe){
  var totals={k:0,c:0,p:0,g:0,$:0};
@@ -1465,13 +1476,13 @@ document.getElementById("ok").onclick=function(){
  searchReplace=null;save();ov.classList.remove("on");render()
 };
 var recipeOv=document.getElementById("recipeOv"),recipeForm=document.getElementById("recipeForm");
-function openRecipeEditor(id){
+function openRecipeEditor(id,initialDraft){
  recipeReturnToPicker=ov.classList.contains("on");
  var existing=S.recipes.filter(function(recipe){return recipe.id===id})[0];
- recipeDraft=existing?{
+ recipeDraft=initialDraft||(existing?{
   id:existing.id,n:existing.n,weight:existing.weight,unidades:foodUnits(existing),
   ingredients:existing.ingredients.map(function(item){return{f:item.f,g:item.g,snapshot:item.snapshot?Object.assign({},item.snapshot):null}})
- }:{id:"r"+Date.now(),n:"",weight:0,unidades:[],ingredients:[]};
+ }:{id:"r"+Date.now(),n:"",weight:0,unidades:[],ingredients:[]});
  drawRecipeEditor();recipeOv.classList.add("on");
 }
 function drawRecipeEditor(){
@@ -1665,7 +1676,7 @@ document.getElementById("new").onclick=function(){
  };
  sheet.classList.add("on")};
 // selection and reordering in the diary
-var selectionMode=false,msel={},lpT=null,lp=false,dr=null,sx=0,sy=0,lpArmedRow=null;
+var selectionMode=false,msel={},lpT=null,lp=false,dr=null,sx=0,sy=0,lpArmedRow=null,lpSelDrag=null,lpPointerId=null;
 var mm=document.getElementById("meals"),selectionBar=document.getElementById("selectionBar");
 function resetBarPosition(bar){bar.style.left="";bar.style.top="";bar.style.bottom="";bar.style.transform="";bar.style.width=""}
 function makeDraggableBar(bar){
@@ -1707,8 +1718,18 @@ function updateSelectionSummary(){
  document.getElementById("selectionCount").textContent=n+" alimento"+(n===1?" selecionado":"s selecionados");
  document.getElementById("selectionTotals").innerHTML='<div class="cC"><b>'+Math.round(t.c)+'</b><span>Carboidratos</span></div><div class="cP"><b>'+Math.round(t.p)+'</b><span>Proteína</span></div><div class="cG"><b>'+Math.round(t.g)+'</b><span>Gordura</span></div><div style="color:var(--k)"><b>'+Math.round(t.k)+'</b><span>Calorias</span></div><div class="money"><b>'+brl(t.$).replace("R$ ","")+'</b><span>Custo R$</span></div>';
  var button=document.getElementById("selectionDelete");button.disabled=!n;button.textContent=n?"Apagar ("+n+")":"Apagar";
+ var recipeButton=document.getElementById("selectionRecipe");recipeButton.hidden=n<2;recipeButton.disabled=n<2;
  selectionBar.classList.toggle("on",selectionMode);
 }
+document.getElementById("selectionRecipe").onclick=function(){
+ var entries=[],d=day();
+ MEALS.forEach(function(m){(d[m[0]]||[]).forEach(function(it){if(msel[it.u])entries.push(it)})});
+ if(entries.length<2)return;
+ var ingredients=recipeIngredientsFromEntries(entries);
+ if(!ingredients.length){alert("Não foi possível usar os alimentos selecionados.");return}
+ endSelection();
+ openRecipeEditor(null,{id:"r"+Date.now(),n:"",weight:0,unidades:[],ingredients:ingredients});
+};
 document.getElementById("selectionDelete").onclick=function(){
  var d=day();MEALS.forEach(function(m){d[m[0]]=(d[m[0]]||[]).filter(function(it){return !msel[it.u]})});
  msel={};save();render();
@@ -1754,24 +1775,29 @@ mm.addEventListener("pointerdown",function(e){
  mm.onpointerup=end;mm.onpointercancel=end;
 });
 function startMobileItemDrag(row, startX, startY){
+ var dragged=[].slice.call(mm.querySelectorAll(".it")).filter(function(item){return msel[item.dataset.u]});
+ if(dragged.indexOf(row)<0)dragged=[row];
  var ghost=document.createElement("div"),name=document.createElement("span");
- name.className="mn";name.textContent=row.querySelector(".nm").textContent;
+ name.className="mn";name.textContent=dragged.length===1?row.querySelector(".nm").textContent:dragged.length+" alimentos selecionados";
  ghost.className="drag-ghost";ghost.appendChild(name);
  var handle=document.createElement("span");handle.className="hd";handle.textContent="⠿";ghost.appendChild(handle);
  document.body.appendChild(ghost);ghost.style.left=startX+"px";ghost.style.top=startY+"px";
- row.classList.add("drag-source");
+ dragged.forEach(function(item){item.classList.add("drag-source")});
  function blockTouch(ev){if(ev.cancelable)ev.preventDefault()}
  function onMove(ev){
   ghost.style.left=ev.clientX+"px";ghost.style.top=ev.clientY+"px";
   if(ev.clientY<120)window.scrollBy(0,-10);else if(ev.clientY>innerHeight-110)window.scrollBy(0,10);
   var el=document.elementFromPoint(ev.clientX,ev.clientY);if(!el)return;
   var target=el.closest(".it"),meal=el.closest(".meal");
-  if(target&&target!==row){
-   var rect=target.getBoundingClientRect(),before=ev.clientY<rect.top+rect.height/2;
-   target.parentNode.insertBefore(row,before?target:target.nextSibling);
+  if(target&&dragged.indexOf(target)<0){
+   var rect=target.getBoundingClientRect(),before=ev.clientY<rect.top+rect.height/2,ref=before?target:target.nextSibling;
+   while(ref&&dragged.indexOf(ref)>=0)ref=ref.nextSibling;
+   dragged.forEach(function(item){target.parentNode.insertBefore(item,ref)});
+  }else if(target&&meal&&dragged.some(function(item){return item.closest(".meal")!==meal})){
+   dragged.forEach(function(item){meal.insertBefore(item,meal.querySelector(".tot"))});
   }else if(!target&&meal){
-   var ref=el.closest("h2")?(meal.querySelector(".it:not(.drag-source)")||meal.querySelector(".tot")):meal.querySelector(".tot");
-   meal.insertBefore(row,ref);
+   var first=meal.querySelector(".it:not(.drag-source)"),ref=el.closest("h2")?(first||meal.querySelector(".tot")):meal.querySelector(".tot");
+   dragged.forEach(function(item){meal.insertBefore(item,ref)});
   }
  }
  function end(){
@@ -1779,7 +1805,7 @@ function startMobileItemDrag(row, startX, startY){
   window.removeEventListener("pointerup",end);
   window.removeEventListener("pointercancel",end);
   window.removeEventListener("touchmove",blockTouch);
-  row.classList.remove("drag-source");
+  dragged.forEach(function(item){item.classList.remove("drag-source")});
   if(ghost.parentNode)ghost.parentNode.removeChild(ghost);
   setTimeout(function(){lp=false},50);
   commitMealOrder();
@@ -1794,32 +1820,30 @@ mm.addEventListener("pointerdown",function(e){
  lp=false;lpArmedRow=null;if(selectionMode||e.target.closest(".meal-hd"))return;
  var row=e.target.closest(".it");if(!row)return;
  if(e.target.closest("input, button, .trash"))return;
- sx=e.clientX;sy=e.clientY;clearTimeout(lpT);
+ sx=e.clientX;sy=e.clientY;lpPointerId=e.pointerId;clearTimeout(lpT);
  lpT=setTimeout(function(){
   lpT=null;if(swOn)return;
   var item=(day()[row.dataset.m]||[])[+row.dataset.i];
   if(!item)return;
-  lp=true;lpArmedRow=row;
+  if(mm.setPointerCapture&&lpPointerId!=null){try{mm.setPointerCapture(lpPointerId)}catch(error){}}
+  lp=true;lpSelDrag={u:item.u,x:sx,y:sy};
+  beginSelection(item);
  },320);
 });
 mm.addEventListener("pointermove",function(e){
- if(lpArmedRow){
-  if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){
-   var r=lpArmedRow;lpArmedRow=null;clearTimeout(lpT);lpT=null;
-   swEl=null;swOn=false;
-   if(r.isConnected)startMobileItemDrag(r,e.clientX,e.clientY);
+ if(lpSelDrag){
+  if(Math.abs(e.clientX-lpSelDrag.x)+Math.abs(e.clientY-lpSelDrag.y)>10){
+   var u=lpSelDrag.u;lpSelDrag=null;swEl=null;swOn=false;
+   var r=[].slice.call(mm.querySelectorAll(".it")).filter(function(node){return node.dataset.u===u})[0];
+   if(r)startMobileItemDrag(r,e.clientX,e.clientY);
   }
   return;
  }
  if(Math.abs(e.clientX-sx)+Math.abs(e.clientY-sy)>10){clearTimeout(lpT);lpT=null}
 });
 ["pointerup","pointercancel"].forEach(function(t){mm.addEventListener(t,function(){
- var armed=lpArmedRow,r=lpArmedRow;
- lpArmedRow=null;clearTimeout(lpT);lpT=null;
- if(t==="pointerup"&&armed&&r&&r.isConnected){
-  var item=(day()[r.dataset.m]||[])[+r.dataset.i];
-  if(item){beginSelection(item);setTimeout(function(){lp=false},50)}
- }
+ lpSelDrag=null;lpArmedRow=null;lpPointerId=null;clearTimeout(lpT);lpT=null;
+ if(lp)setTimeout(function(){lp=false},50);
 })});
 mm.oncontextmenu=function(e){if(e.target.closest(".it"))e.preventDefault()};
 // editar alimento, metas e refeições
@@ -2441,6 +2465,7 @@ render();
     </div>
     <div class="pc-sel-totals" id="pcSelTotals"></div>
     <div class="pc-sel-acts">
+      <button type="button" class="pc-btn sec" id="pcSelRecipe" hidden>Criar receita</button>
       <select id="pcSelMove" aria-label="Mover selecionados para refeição"></select>
       <button type="button" class="pc-btn sec" id="pcSelDone">Concluir</button>
       <button type="button" class="pc-btn" id="pcSelDel" disabled>Apagar</button>
@@ -2573,12 +2598,13 @@ render();
   var pcRecipeAfterSave = null;
   var pcSelectionMode = false;
   var pcMsel = {};
-  var pcLpT = null, pcLp = false, pcSx = 0, pcSy = 0, pcDr = null, pcPendRow = null, pcPendX = 0, pcPendY = 0, pcHoldArmed = false;
+  var pcLpT = null, pcLp = false, pcSx = 0, pcSy = 0, pcDr = null, pcPendRow = null, pcPendX = 0, pcPendY = 0, pcHoldArmed = false, pcSelDrag = null, pcPointerId = null;
   var pcSelBar = document.getElementById("pcSelBar");
   makeDraggableBar(pcSelBar);
   var pcSelCount = document.getElementById("pcSelCount");
   var pcSelTotals = document.getElementById("pcSelTotals");
   var pcSelDel = document.getElementById("pcSelDel");
+  var pcSelRecipe = document.getElementById("pcSelRecipe");
   var pcSelMove = document.getElementById("pcSelMove");
   var pcSelAll = document.getElementById("pcSelAll");
   function pcUid(){ return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -2623,6 +2649,8 @@ render();
       '<span class="pc-m"><b>'+brl(t.$)+'</b></span>';
     pcSelDel.disabled = !n;
     pcSelDel.textContent = n ? "Apagar ("+n+")" : "Apagar";
+    pcSelRecipe.hidden = n < 2;
+    pcSelRecipe.disabled = n < 2;
     pcSelMove.disabled = !n;
     pcSelMove.innerHTML = '<option value="">Mover para...</option>' + MEALS.map(function(m){
       return '<option value="'+esc(m[0])+'">'+esc(pcMealMeta(m).title)+'</option>';
@@ -4331,6 +4359,17 @@ render();
   document.getElementById("pcDayMenu").onclick = pcDayMenuModal;
 
   document.getElementById("pcSelDone").onclick = pcEndSelection;
+  pcSelRecipe.onclick = function(){
+    var entries = [], d = day();
+    MEALS.forEach(function(m){ (d[m[0]] || []).forEach(function(it){ if(pcMsel[it.u]) entries.push(it); }); });
+    if(entries.length < 2) return;
+    var ingredients = recipeIngredientsFromEntries(entries);
+    if(!ingredients.length){ alert("Não foi possível usar os alimentos selecionados."); return; }
+    pcEndSelection();
+    pcRecipeAfterSave = null;
+    pcRecipeDraft = {id:"r" + Date.now(), n:"", weight:0, unidades:[], ingredients:ingredients};
+    pcDrawRecipeModal();
+  };
   pcSelAll.onclick = function(){
     var d = day(), total = 0, selectedCount = 0;
     MEALS.forEach(function(m){ (d[m[0]] || []).forEach(function(it){ total++; if(pcMsel[it.u]) selectedCount++; }); });
@@ -4445,15 +4484,32 @@ render();
     var row = e.target.closest(".pc-row");
     if(!row) return;
     pcSx = e.clientX; pcSy = e.clientY; pcPendX = e.clientX; pcPendY = e.clientY;
-    pcPendRow = row;
+    pcPendRow = row; pcPointerId = e.pointerId;
     clearTimeout(pcLpT);
     pcLpT = setTimeout(function(){
       pcLpT = null;
       if(!pcPendRow) return;
-      pcHoldArmed = true; pcLp = true;
+      var r = pcPendRow; pcPendRow = null; pcHoldArmed = false;
+      var item = (day()[r.dataset.pcM] || [])[+r.dataset.pcI];
+      if(!item) return;
+      if(pcWrap.setPointerCapture && pcPointerId != null){ try{ pcWrap.setPointerCapture(pcPointerId); }catch(error){} }
+      pcLp = true; pcSelDrag = {u:item.u, x:pcSx, y:pcSy};
+      pcBeginSelection(item);
     }, 320);
   });
   pcWrap.addEventListener("pointermove", function(e){
+    if(pcSelDrag){
+      if(Math.abs(e.clientX - pcSelDrag.x) + Math.abs(e.clientY - pcSelDrag.y) > 6){
+        var u = pcSelDrag.u; pcSelDrag = null; pcLp = true;
+        var r = [].slice.call(pcWrap.querySelectorAll(".pc-row")).filter(function(node){ return node.dataset.pcU === u; })[0];
+        if(r){
+          var dragged = [].slice.call(pcWrap.querySelectorAll(".pc-row")).filter(function(node){ return pcMsel[node.dataset.pcU]; });
+          if(dragged.indexOf(r) < 0) dragged = [r];
+          pcStartRowDrag(r, dragged, e.clientX, e.clientY);
+        }
+      }
+      return;
+    }
     if(!pcPendRow) return;
     pcPendX = e.clientX; pcPendY = e.clientY;
     if(Math.abs(e.clientX - pcSx) + Math.abs(e.clientY - pcSy) > 6){
@@ -4464,15 +4520,8 @@ render();
   });
   ["pointerup","pointercancel"].forEach(function(evName){
     pcWrap.addEventListener(evName, function(){
-      var armed = pcHoldArmed, r = pcPendRow;
-      pcPendRow = null; pcHoldArmed = false; clearTimeout(pcLpT); pcLpT = null;
-      if(evName === "pointerup" && armed && r && r.isConnected){
-        var item = (day()[r.dataset.pcM] || [])[+r.dataset.pcI];
-        if(item){
-          pcBeginSelection(item);
-          setTimeout(function(){ pcLp = false; }, 50);
-        }
-      }
+      pcPendRow = null; pcHoldArmed = false; pcSelDrag = null; pcPointerId = null; clearTimeout(pcLpT); pcLpT = null;
+      if(pcLp) setTimeout(function(){ pcLp = false; }, 50);
     });
   });
   pcWrap.addEventListener("contextmenu", function(e){
