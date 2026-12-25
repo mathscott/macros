@@ -77,6 +77,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .selecting .it{overflow:visible}
 .selecting .sw{display:flex;align-items:center;gap:6px}
 .select-toggle{display:none;width:24px;height:24px;flex:none;border:2px solid var(--mu);border-radius:6px;background:none;color:#fff;padding:0;place-items:center;font-size:15px;cursor:pointer}
+.select-toggle svg{display:block;width:14px;height:14px;pointer-events:none}
 .selecting .select-toggle{display:grid}
 .select-toggle.on{background:var(--pri);border-color:var(--pri)}
 .meal-hd{display:none;flex:none;width:22px;height:36px;color:var(--mu);padding:0;font-size:20px;line-height:1;place-items:center;touch-action:none;cursor:grab;user-select:none}
@@ -250,7 +251,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
 .nv{display:grid;grid-template-columns:1fr auto 1fr}.ctr{display:flex;align-items:center;gap:12px;min-width:0}.rt{justify-self:end;display:flex}.rt button{padding:0 8px}
 .m.over b,.m.over small,.kc.over{color:#e5372b!important}.m.over .bar i,.kc.over .bar i{background:#e5372b!important}.dots{background:none;border:0;font-size:22px;line-height:1;color:var(--tx);padding:0 2px 0 12px;cursor:pointer}
 .mrow{display:flex;gap:8px;margin-bottom:8px}.mrow input{flex:1;width:auto}.mrow button{background:var(--bg);border:0;border-radius:10px;padding:0 16px;color:var(--pri);font-size:18px;cursor:pointer}
-.recipe-fields{padding:14px}.recipe-fields .rf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}.recipe-fields .rf-row:first-child{padding-top:0}.recipe-fields .rf-row:last-child{border-bottom:0;padding-bottom:0}.recipe-fields .rf-row input{width:45%;text-align:right;background:none;border:0;color:var(--tx);font:inherit;outline:0}.recipe-fields .rf-row input::placeholder{color:var(--mu)}.recipe-section{padding:14px}.recipe-section h3{margin:0 0 10px}.recipe-ingredient{position:relative;overflow:hidden;border-bottom:1px solid var(--ln)}.recipe-ingredient-trash{position:absolute;inset:0 0 0 auto;width:90px;border:0;background:#e0503f;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-size:20px;cursor:pointer;visibility:hidden}.recipe-ingredient-trash:disabled{cursor:default}.recipe-ingredient-sw{position:relative;z-index:1;padding:12px 0;background:var(--card);transition:transform .2s;touch-action:pan-y}.recipe-ingredient-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.recipe-ingredient-main .nm{min-width:0;overflow-wrap:anywhere}.recipe-ingredient-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin-top:3px}.recipe-ingredient-quantity{color:var(--mu);font-size:12px}.recipe-ingredient-quantity .recipe-price{color:var(--money);font-weight:600}.recipe-nutrition{display:flex;justify-content:flex-end;gap:6px;font-size:13px}.recipe-nutrition span{white-space:nowrap}.recipe-totals{background:var(--card);border-radius:12px;padding:4px 14px}.recipe-total{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-weight:600}.recipe-total:last-child{border:0}
+.recipe-fields{padding:14px}.recipe-fields .rf-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--ln)}.recipe-fields .rf-row:first-child{padding-top:0}.recipe-fields .rf-row:last-child{border-bottom:0;padding-bottom:0}.recipe-fields .rf-row input{width:45%;text-align:right;background:none;border:0;color:var(--tx);font:inherit;outline:0}.recipe-fields .rf-row input::placeholder{color:var(--mu)}.recipe-section{padding:14px}.recipe-section h3{margin:0 0 10px}.recipe-ingredient{position:relative;overflow:hidden;border-bottom:1px solid var(--ln)}.recipe-ingredient-trash{position:absolute;inset:0 0 0 auto;width:90px;border:0;background:#e0503f;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:24px;font-size:20px;cursor:pointer;visibility:hidden}.recipe-ingredient-trash:disabled{cursor:default}.recipe-ingredient-sw{position:relative;z-index:1;padding:12px 0;background:var(--card);transition:transform .2s;touch-action:pan-y}.recipe-ingredient-main{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px}.recipe-ingredient-main .nm{min-width:0;overflow-wrap:anywhere}.recipe-ingredient-main .recipe-ingredient-brand{display:block;color:var(--mu);font-size:11px;font-weight:500;margin-top:2px;overflow-wrap:anywhere}.recipe-ingredient-bottom{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px;margin-top:3px}.recipe-ingredient-quantity{color:var(--mu);font-size:12px}.recipe-ingredient-quantity .recipe-price{color:var(--money);font-weight:600}.recipe-nutrition{display:flex;justify-content:flex-end;gap:6px;font-size:13px}.recipe-nutrition span{white-space:nowrap}.recipe-totals{background:var(--card);border-radius:12px;padding:4px 14px}.recipe-total{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--ln);font-weight:600}.recipe-total:last-child{border:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
@@ -329,6 +330,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-selecting .pc-row{display:flex;align-items:center;gap:4px;cursor:pointer}
       .pc-row-body{flex:1;min-width:0}
       .pc-select-toggle{display:none;width:18px;height:18px;flex:none;border:2px solid var(--pc-mut);border-radius:6px;background:transparent;color:#fff;padding:0;place-items:center;font-size:12px;font-weight:700;cursor:pointer}
+      .pc-select-toggle svg{display:block;width:12px;height:12px;pointer-events:none}
       .pc-selecting .pc-select-toggle{display:grid}
       .pc-select-toggle.on{background:var(--pc-hd);border-color:var(--pc-hd)}
       .pc-meal-hd{display:none;flex:none;width:18px;height:20px;color:var(--pc-mut);font-size:16px;line-height:1;place-items:center;touch-action:none;cursor:grab;user-select:none;border-radius:6px}
@@ -345,6 +347,7 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-nm[data-pc-name]:hover{text-decoration:underline;color:var(--pc-tx)}
       .pc-nmw{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden}
       .pc-nmw .pc-nm{flex:0 1 auto}
+      .pc-fi .pc-rbrand{font-size:11px;color:var(--pc-mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
       .pc-runit{font-size:10.5px;color:var(--pc-mut);font-weight:500;white-space:nowrap;flex:none}
       .pc-r1 small{color:var(--pc-mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;flex:0 1 auto;min-width:0}
       .pc-rk{color:var(--pc-k);font-size:16px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
@@ -406,14 +409,12 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-swp:hover{background:color-mix(in srgb,var(--pc-k) 11%,transparent);color:var(--pc-k);border-color:color-mix(in srgb,var(--pc-k) 35%,transparent)}
       #pcCostBox{cursor:pointer}
       #pcCostBox:hover{border-color:var(--pc-m)}
-      .pc-selection-bar{display:none;position:fixed;z-index:60;bottom:16px;left:50%;transform:translateX(-50%);width:min(760px,calc(100vw - 48px));background:var(--pc-card);border:1px solid var(--pc-line);border-radius:16px;padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.22);touch-action:none;cursor:grab}
+      .pc-selection-bar{display:none;position:fixed;z-index:60;bottom:16px;left:50%;transform:translateX(-50%);width:min(980px,calc(100vw - 48px));background:var(--pc-card);border:1px solid var(--pc-line);border-radius:16px;padding:12px 18px;box-shadow:0 16px 40px rgba(0,0,0,.22);touch-action:none;cursor:grab}
       .pc-selection-bar.dragging{cursor:grabbing;user-select:none}
       .pc-selection-bar.on{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-      .pc-sel-info{display:flex;flex-direction:column;gap:2px;min-width:150px}
-      .pc-sel-count{font-size:13px;font-weight:700}
-      .pc-sel-totals{display:flex;gap:14px;font-size:12.5px;color:var(--pc-mut);font-variant-numeric:tabular-nums;flex:1;flex-wrap:wrap}
+      .pc-sel-totals{order:1;flex:1 1 auto;display:flex;gap:14px;font-size:12.5px;color:var(--pc-mut);font-variant-numeric:tabular-nums;flex-wrap:nowrap;white-space:nowrap}
       .pc-sel-totals b{font-weight:800}
-      .pc-sel-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+      .pc-sel-acts{order:2;display:flex;align-items:center;gap:8px;margin-left:auto}
       .pc-sel-acts select{border:1px solid var(--pc-line);background:var(--pc-bg);border-radius:9px;padding:7px 10px;font-size:13px;cursor:pointer}
       .pc-drag-ghost{position:fixed;z-index:120;pointer-events:none;width:320px;background:var(--pc-card);border:1px solid var(--pc-hd);border-radius:12px;box-shadow:0 14px 32px rgba(0,0,0,.25);display:flex;align-items:center;gap:10px;padding:10px 14px;transform:translate(-50%,-50%) scale(1.02);font-weight:600}
       .pc-drag-ghost span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1152,7 +1153,7 @@ function render(){
   var list=d[m[0]]||[],t=sum(list);for(var a in tot)tot[a]+=t[a];
   h+='<section class="meal" data-m="'+m[0]+'"><h2><span>'+m[1]+'</span><span><button class="dots" data-mm="'+m[0]+'" aria-label="Opções">⋮</button></span></h2><div class="mb"><i style="flex:1;background:var(--c)"></i><i style="flex:1;background:var(--p)"></i><i style="flex:3;background:var(--g)"></i></div>';
   list.forEach(function(it,i){var f=food(it.f)||it.cloudSnapshot;if(!f)return;var x=calc(it);if(!it.u)it.u=uid();var selected=!!(selectionMode&&msel[it.u]);
-   h+='<div class="it'+(selected?' selected':'')+'" data-u="'+(it.u||"")+'" data-m="'+m[0]+'" data-i="'+i+'"><div class="trash">🗑</div><div class="sw">'+(selectionMode?'<button type="button" class="select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'✓':'')+'</button>':'')+'<div class="meal-content"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(x.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+amountLabel(it)+' · <span class="money">'+brl(x.$)+'</span></span><span class="mac"><span class="cC">C: '+f1(x.c)+'</span><span class="cP">P: '+f1(x.p)+'</span><span class="cG">G: '+f1(x.g)+'</span></span></div></div>' +(selectionMode?'<span class="meal-hd" aria-label="Arrastar alimento">⠿</span>':'')+'</div></div>'});
+   h+='<div class="it'+(selected?' selected':'')+'" data-u="'+(it.u||"")+'" data-m="'+m[0]+'" data-i="'+i+'"><div class="trash">🗑</div><div class="sw">'+(selectionMode?'<button type="button" class="select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>':'')+'</button>':'')+'<div class="meal-content"><div class="row"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(x.k)+'</span></div><div class="row"><span class="sub">'+(brand(f)?esc(brand(f))+", ":"")+amountLabel(it)+' · <span class="money">'+brl(x.$)+'</span></span><span class="mac"><span class="cC">C: '+f1(x.c)+'</span><span class="cP">P: '+f1(x.p)+'</span><span class="cG">G: '+f1(x.g)+'</span></span></div></div>' +(selectionMode?'<span class="meal-hd" aria-label="Arrastar alimento">⠿</span>':'')+'</div></div>'});
   h+='<div class="tot"><div class="cC"><b>'+Math.round(t.c)+'</b>Carboidratos</div><div class="cP"><b>'+Math.round(t.p)+'</b>Proteína</div><div class="cG"><b>'+Math.round(t.g)+'</b>Gordura</div><div style="color:var(--k)"><b>'+Math.round(t.k)+'</b>Calorias</div><div class="money"><b>'+brl(t.$).replace("R$ ","")+'</b>Custo R$</div></div>';
   h+='<button class="add" data-add="'+m[0]+'"><u>+</u>Adicionar alimento</button></section>'});
  document.getElementById("meals").innerHTML=h;
@@ -1500,8 +1501,8 @@ function drawRecipeEditor(){
  if(!draft.ingredients.length)h+='<div class="live">Adicione os alimentos que fazem parte desta receita.</div>';
  draft.ingredients.forEach(function(item,index){
   var f=recipeIngredientFood(item)||{n:"Alimento removido",b:"",k:0,c:0,p:0,g:0};
-  var amount=Number(item.g)||0;
-  h+='<div class="recipe-ingredient" data-recipe-ingredient="'+index+'"><button class="recipe-ingredient-trash" type="button" aria-label="Remover ingrediente" disabled>🗑</button><div class="recipe-ingredient-sw"><div class="recipe-ingredient-main"><span class="nm">'+esc(f.n)+'</span><span class="kcal">'+Math.round(f.k*amount/100)+'</span></div>'+
+  var amount=Number(item.g)||0,fBrand=brand(f);
+  h+='<div class="recipe-ingredient" data-recipe-ingredient="'+index+'"><button class="recipe-ingredient-trash" type="button" aria-label="Remover ingrediente" disabled>🗑</button><div class="recipe-ingredient-sw"><div class="recipe-ingredient-main"><span class="nm">'+esc(f.n)+(fBrand?'<small class="recipe-ingredient-brand">'+esc(fBrand)+'</small>':'')+'</span><span class="kcal">'+Math.round(f.k*amount/100)+'</span></div>'+
    '<div class="recipe-ingredient-bottom"><span class="recipe-ingredient-quantity">'+f1(amount)+' g · <span class="recipe-price">'+brl(amount/1000*price(f))+'</span></span><div class="recipe-nutrition"><span class="cC">C: '+f1(f.c*amount/100)+'</span><span class="cP">P: '+f1(f.p*amount/100)+'</span><span class="cG">G: '+f1(f.g*amount/100)+'</span></div></div></div></div>';
  });
  h+='<button class="add" id="recipeAddIngredient"><u>+</u>Adicionar ingrediente</button></div>'+
@@ -2459,10 +2460,6 @@ render();
   </header>
   <main class="pc-wrap" id="pcWrap"></main>
   <div class="pc-selection-bar" id="pcSelBar" aria-live="polite">
-    <div class="pc-sel-info">
-      <span class="pc-sel-count" id="pcSelCount"></span>
-      <button type="button" class="pc-lnk" id="pcSelAll" style="text-align:left;padding:0;font-size:12px">Selecionar tudo</button>
-    </div>
     <div class="pc-sel-totals" id="pcSelTotals"></div>
     <div class="pc-sel-acts">
       <button type="button" class="pc-btn sec" id="pcSelRecipe" hidden>Criar receita</button>
@@ -2601,12 +2598,10 @@ render();
   var pcLpT = null, pcLp = false, pcSx = 0, pcSy = 0, pcDr = null, pcPendRow = null, pcPendX = 0, pcPendY = 0, pcHoldArmed = false, pcSelDrag = null, pcPointerId = null;
   var pcSelBar = document.getElementById("pcSelBar");
   makeDraggableBar(pcSelBar);
-  var pcSelCount = document.getElementById("pcSelCount");
   var pcSelTotals = document.getElementById("pcSelTotals");
   var pcSelDel = document.getElementById("pcSelDel");
   var pcSelRecipe = document.getElementById("pcSelRecipe");
   var pcSelMove = document.getElementById("pcSelMove");
-  var pcSelAll = document.getElementById("pcSelAll");
   function pcUid(){ return "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function pcBeginSelection(initialItem){
     var d = day();
@@ -2631,16 +2626,13 @@ render();
       pcSelBar.classList.remove("on");
       return;
     }
-    var selected = [], totalItems = 0, d = day();
+    var selected = [], d = day();
     MEALS.forEach(function(m){
       (d[m[0]] || []).forEach(function(it){
-        totalItems++;
         if(pcMsel[it.u]) selected.push(it);
       });
     });
     var t = sum(selected), n = selected.length;
-    pcSelCount.textContent = n + " alimento" + (n === 1 ? " selecionado" : "s selecionados");
-    pcSelAll.textContent = (n && n === totalItems) ? "Desmarcar tudo" : "Selecionar tudo";
     pcSelTotals.innerHTML =
       '<span class="pc-c">C <b>'+f1(t.c)+'</b> g</span>' +
       '<span class="pc-p">P <b>'+f1(t.p)+'</b> g</span>' +
@@ -2764,7 +2756,7 @@ render();
         var bLabel = brand(f);
         var unitLabel = entryUnitCountLabel(it);
         return '<div class="pc-row'+(selected?' selected':'')+'" data-pc-u="'+esc(it.u||"")+'" data-pc-m="'+esc(m[0])+'" data-pc-i="'+ii+'">' +
-          (pcSelectionMode ? '<button type="button" class="pc-select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'✓':'')+'</button>' : '') +
+          (pcSelectionMode ? '<button type="button" class="pc-select-toggle'+(selected?' on':'')+'" aria-label="Selecionar '+esc(f.n)+'" aria-pressed="'+selected+'">'+(selected?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>':'')+'</button>' : '') +
           '<div class="pc-row-body">' +
             '<div class="pc-r1">' +
               '<span class="pc-nmw"><span class="pc-nm" data-pc-name="'+esc(m[0])+':'+ii+'" title="Editar alimento e ver histórico">'+esc(f.n)+'</span>' +
@@ -3920,9 +3912,9 @@ render();
       '<div class="pc-flist" style="max-height:32vh">' +
         (draft.ingredients.length ? draft.ingredients.map(function(ing, idx){
           var f = recipeIngredientFood(ing) || {n:"Alimento removido",k:0,c:0,p:0,g:0,kg:0};
-          var g = Number(ing.g) || 0, x = g / 100;
+          var g = Number(ing.g) || 0, x = g / 100, fBrand = brand(f);
           return '<div class="pc-fi" style="cursor:default">' +
-            '<div class="pc-in"><div class="pc-fr"><span class="pc-nm">'+esc(f.n)+'</span><span class="pc-kcal">'+Math.round(f.k*x)+' kcal</span></div>' +
+            '<div class="pc-in"><div class="pc-fr"><span class="pc-nmw"><span class="pc-nm">'+esc(f.n)+'</span>'+(fBrand ? '<small class="pc-rbrand">'+esc(fBrand)+'</small>' : '')+'</span><span class="pc-kcal">'+Math.round(f.k*x)+' kcal</span></div>' +
             '<div class="pc-fr"><span class="pc-sub"><input type="text" inputmode="decimal" data-pc-ring="'+idx+'" value="'+g+'" style="width:70px;padding:2px 6px;margin:0;display:inline-block"> g · <b class="pc-m">'+brl(g/1000*price(f))+'</b></span>' +
             '<span class="pc-mac"><span class="pc-c">C: '+f1(f.c*x)+'</span> <span class="pc-p">P: '+f1(f.p*x)+'</span> <span class="pc-g">G: '+f1(f.g*x)+'</span></span></div></div>' +
             '<button type="button" class="pc-del" style="opacity:1" data-pc-rdel="'+idx+'" aria-label="Remover ingrediente">×</button>' +
@@ -4369,15 +4361,6 @@ render();
     pcRecipeAfterSave = null;
     pcRecipeDraft = {id:"r" + Date.now(), n:"", weight:0, unidades:[], ingredients:ingredients};
     pcDrawRecipeModal();
-  };
-  pcSelAll.onclick = function(){
-    var d = day(), total = 0, selectedCount = 0;
-    MEALS.forEach(function(m){ (d[m[0]] || []).forEach(function(it){ total++; if(pcMsel[it.u]) selectedCount++; }); });
-    pcMsel = {};
-    if(selectedCount < total){
-      MEALS.forEach(function(m){ (d[m[0]] || []).forEach(function(it){ if(it.u) pcMsel[it.u] = 1; }); });
-    }
-    renderPc();
   };
   pcSelDel.onclick = function(){
     var d = day();
