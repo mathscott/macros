@@ -1229,7 +1229,24 @@ document.getElementById("monthNext").onclick=function(){calendarCursor=new Date(
 calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(button)goToDate(button.dataset.date)};
 // busca
 var target=null,sel={},qt={},qtMode={},tab="mine",pickerMode="meal",searchReplace=null,foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g",tbcaFoods=[],tbcaLoaded=false,tbcaLoading=false,tbcaHasMore=true,tbcaOffset=0,tbcaError="",tbcaSearchTimer=null,tbcaWaiting=false,tbcaRequestId=0,tbcaCurrentQuery=null;
-var ov=document.getElementById("ov"),q=document.getElementById("q");
+var ov=document.getElementById("ov"),q=document.getElementById("q"),addFoodViewportRaf=null;
+function syncAddFoodViewport(){
+ if(!ov)return;
+ if(!ov.classList.contains("on")||!Object.keys(sel||{}).length){ov.style.top="";ov.style.height="";ov.style.bottom="";return}
+ var vv=window.visualViewport;
+ if(!vv){ov.style.top="";ov.style.height="";ov.style.bottom="";return}
+ ov.style.top=vv.offsetTop+"px";ov.style.height=vv.height+"px";ov.style.bottom="auto";
+}
+function scheduleAddFoodViewport(){
+ if(addFoodViewportRaf)return;
+ addFoodViewportRaf=requestAnimationFrame(function(){addFoodViewportRaf=null;syncAddFoodViewport()});
+}
+if(window.visualViewport){
+ window.visualViewport.addEventListener("resize",scheduleAddFoodViewport);
+ window.visualViewport.addEventListener("scroll",scheduleAddFoodViewport);
+}
+window.addEventListener("resize",scheduleAddFoodViewport);
+window.addEventListener("orientationchange",scheduleAddFoodViewport);
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function normalizeSearchPhrase(value){return normalizeSearchText(value).replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim()}
 function matchesSearch(value,query){var raw=String(query==null?"":query).trim();if(raw.length>=2&&raw.charAt(0)==="'"&&raw.charAt(raw.length-1)==="'"){var phrase=normalizeSearchPhrase(raw.slice(1,-1));if(!phrase)return true;return normalizeSearchPhrase(value).indexOf(phrase)>=0}var words=normalizeSearchText(raw).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})}
@@ -1245,7 +1262,7 @@ function foodPortionGrams(food){
 var searchBox=document.querySelector(".sb"),searchInput=document.getElementById("q");
 searchBox.onclick=function(){searchInput.focus();searchInput.select()};
 document.addEventListener("click",function(e){var input=e.target.closest('input[data-q],input[data-pc-fq],input[data-pc-gi]');if(input)input.select()});
-function openSearch(m,mode,replaceInfo){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;searchReplace=replaceInfo||null;sel={};qt={};qtMode={};q.value="";tab="mine";var title=document.getElementById("searchTitle"),keepWrap=document.getElementById("searchKeepWrap"),keep=document.getElementById("searchKeepKcal");if(title)title.textContent=searchReplace?"Substituir — "+(searchReplace.name||""):"Procurar";if(keepWrap)keepWrap.hidden=!searchReplace;if(keep)keep.checked=false;tabs();ov.classList.add("on");list();q.focus();q.select()}
+function openSearch(m,mode,replaceInfo){pickerMode=mode||"meal";if(pickerMode!=="ingredient")target=m;searchReplace=replaceInfo||null;sel={};qt={};qtMode={};q.value="";tab="mine";var title=document.getElementById("searchTitle"),keepWrap=document.getElementById("searchKeepWrap"),keep=document.getElementById("searchKeepKcal");if(title)title.textContent=searchReplace?"Substituir — "+(searchReplace.name||""):"Procurar";if(keepWrap)keepWrap.hidden=!searchReplace;if(keep)keep.checked=false;tabs();ov.classList.add("on");syncAddFoodViewport();list();q.focus();q.select()}
 function tabs(){document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.t===tab);if(b.dataset.t==="recipes")b.style.display=pickerMode==="ingredient"?"none":""});document.getElementById("new").style.visibility=tab==="tbca"?"hidden":""}
 async function loadTbca(reset){
  if(tbcaLoading||(!reset&&!tbcaHasMore))return;
@@ -1326,6 +1343,7 @@ function list(){
   });
  };
  var n=Object.keys(sel).length,b=document.getElementById("ok");b.disabled=!n;b.textContent=searchReplace?"Substituir":(n?(pickerMode==="ingredient"?"Adicionar ingrediente ("+n+")":"Adicionar ("+n+")"):(pickerMode==="ingredient"?"Adicionar ingrediente":"Adicionar"));
+ scheduleAddFoodViewport();
 }
 q.oninput=function(){if(tab!=="tbca"){list();return}clearTimeout(tbcaSearchTimer);tbcaRequestId++;tbcaLoading=false;tbcaWaiting=true;tbcaLoaded=false;tbcaFoods=[];tbcaOffset=0;tbcaHasMore=true;tbcaError="";document.getElementById("list").scrollTop=0;list();tbcaSearchTimer=setTimeout(function(){tbcaWaiting=false;loadTbca(true)},300)};
 q.onkeydown=function(e){
