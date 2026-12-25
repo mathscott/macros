@@ -1219,7 +1219,8 @@ calendarGrid.onclick=function(e){var button=e.target.closest("[data-date]");if(b
 var target=null,sel={},qt={},qtMode={},tab="mine",pickerMode="meal",searchReplace=null,foodSortBy="n",foodSortDir=1,foodAmount=100,foodAmountMode="g",tbcaFoods=[],tbcaLoaded=false,tbcaLoading=false,tbcaHasMore=true,tbcaOffset=0,tbcaError="",tbcaSearchTimer=null,tbcaWaiting=false,tbcaRequestId=0,tbcaCurrentQuery=null;
 var ov=document.getElementById("ov"),q=document.getElementById("q");
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
-function matchesSearch(value,query){var words=normalizeSearchText(query).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})}
+function normalizeSearchPhrase(value){return normalizeSearchText(value).replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim()}
+function matchesSearch(value,query){var raw=String(query==null?"":query).trim();if(raw.length>=2&&raw.charAt(0)==="'"&&raw.charAt(raw.length-1)==="'"){var phrase=normalizeSearchPhrase(raw.slice(1,-1));if(!phrase)return true;return normalizeSearchPhrase(value).indexOf(phrase)>=0}var words=normalizeSearchText(raw).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})}
 function foodPortionGrams(food){
  var rate=0;
  if(foodAmountMode==="kcal")rate=Number(food.k)||0;
