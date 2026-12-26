@@ -1002,6 +1002,7 @@ function save(){try{localStorage.setItem("mp-state",JSON.stringify({days:S.days,
 function key(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dateDisplay(value){var p=value.split("-").map(Number),d=new Date(p[0],p[1]-1,p[2]),today=new Date();today.setHours(0,0,0,0);var diff=(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()))/86400000;if(diff===0)return"Hoje";if(diff===-1)return"Ontem";if(diff===1)return"Amanhã";var parts=new Intl.DateTimeFormat("pt-BR",{weekday:"short",day:"numeric",month:"short"}).formatToParts(d),get=function(type){return parts.filter(function(part){return part.type===type})[0].value};return get("weekday")+", "+get("day")+" "+get("month")}
 function baseFood(id){var f=LIB.concat(S.custom).filter(function(item){return item.id===id})[0];return f&&S.over[id]?Object.assign({},f,S.over[id]):f}
+function effectiveFood(item){return item&&S.over[item.id]?Object.assign({},item,S.over[item.id]):item}
 function recipeIngredientFood(item){return baseFood(item.f)||item.snapshot||null}
 function recipeIngredientsFromEntries(entries){
  var out=[],byKey={};
@@ -1249,7 +1250,7 @@ window.addEventListener("resize",scheduleAddFoodViewport);
 window.addEventListener("orientationchange",scheduleAddFoodViewport);
 function normalizeSearchText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
 function normalizeSearchPhrase(value){return normalizeSearchText(value).replace(/\s+/g," ").replace(/\s+([,.;:!?])/g,"$1").trim()}
-function matchesSearch(value,query){var raw=String(query==null?"":query).trim();if(raw.length>=2&&raw.charAt(0)==="'"&&raw.charAt(raw.length-1)==="'"){var phrase=normalizeSearchPhrase(raw.slice(1,-1));if(!phrase)return true;return normalizeSearchPhrase(value).indexOf(phrase)>=0}var words=normalizeSearchText(raw).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})}
+function matchesSearch(value,query){var raw=String(query==null?"":query).trim();if(!raw)return true;var parts=raw.split("|").map(function(part){return part.trim()}).filter(Boolean);if(!parts.length)return true;return parts.some(function(part){if(part.length>=2&&part.charAt(0)==="'"&&part.charAt(part.length-1)==="'"){var phrase=normalizeSearchPhrase(part.slice(1,-1));if(!phrase)return true;return normalizeSearchPhrase(value).indexOf(phrase)>=0}var words=normalizeSearchText(part).replace(/[^a-z0-9]+/g," ").trim().split(/\s+/).filter(Boolean);if(!words.length)return true;var text=normalizeSearchText(value).replace(/[^a-z0-9]+/g," ");return words.every(function(word){return text.indexOf(word)>=0})})}
 function foodPortionGrams(food){
  var rate=0;
  if(foodAmountMode==="kcal")rate=Number(food.k)||0;
@@ -1292,7 +1293,7 @@ function searchDefaultGrams(f){
 }
 function list(){
  var t=normalizeSearchText(q.value.trim()),isRecipe=tab==="recipes",isTbca=tab==="tbca";
- var src=isRecipe?S.recipes:(isTbca?tbcaFoods:S.custom);
+ var src=isRecipe?S.recipes:(isTbca?tbcaFoods:S.custom.map(effectiveFood));
  var r=src.filter(function(item){
   var f=isRecipe?recipeFood(item):item;
   return !t||matchesSearch(f.n+" "+brand(f),t);
@@ -1301,8 +1302,8 @@ function list(){
  if(isTbca&&!tbcaLoaded){h+='<div class="lt">'+esc(tbcaLoading||tbcaWaiting?'Carregando alimentos da TBCA...':(tbcaError||'Carregando alimentos da TBCA...'))+'</div>';document.getElementById("list").innerHTML=h;if(!tbcaLoading&&!tbcaWaiting)loadTbca(true);return}
  if(!isRecipe&&!isTbca){
   h+='</div>';
-  var values={n:function(f){return normalizeSearchText(f.n)},w:function(f){return foodPortionGrams(f)},k:function(f){return Number(f.k)||0},"$":function(f){return Number(price(f))||0},c:function(f){return Number(f.c)||0},p:function(f){return Number(f.p)||0},g:function(f){return Number(f.g)||0}};
-  r.sort(function(a,b){var fa=a,fb=b,va=values[foodSortBy](fa),vb=values[foodSortBy](fb);return (typeof va==="string"?va.localeCompare(vb,"pt-BR"):va-vb)*foodSortDir||String(fa.n).localeCompare(String(fb.n),"pt-BR")});
+  var values={n:function(f){return normalizeSearchText(f.n)},w:function(f){return foodPortionGrams(f)},k:function(f){return (Number(f.k)||0)*foodPortionGrams(f)/100},"$":function(f){return (Number(price(f))||0)*foodPortionGrams(f)/1000},c:function(f){return (Number(f.c)||0)*foodPortionGrams(f)/100},p:function(f){return (Number(f.p)||0)*foodPortionGrams(f)/100},g:function(f){return (Number(f.g)||0)*foodPortionGrams(f)/100}};
+  r.sort(function(a,b){var fa=a,fb=b,va=values[foodSortBy](fa),vb=values[foodSortBy](fb);return (typeof va==="string"?va.localeCompare(vb,"pt-BR"):va-vb)*foodSortDir||String(fa.n).localeCompare(String(fb.n),"pt-BR")*foodSortDir});
  }
  if(!r.length)h+='<div class="lt">'+(isTbca?(tbcaLoading||tbcaWaiting?'Buscando na TBCA...':(tbcaError||'Nenhum alimento encontrado.')):'Nada encontrado. Toque em + para criar.')+'</div>';
  r.forEach(function(item){
@@ -1332,7 +1333,7 @@ function list(){
  if(amountInput)amountInput.oninput=function(){
   foodAmount=Math.max(0,Number(this.value)||0);
   document.querySelectorAll('#list .fi[data-id]').forEach(function(row){
-   var food=S.custom.find(function(item){return item.id===row.dataset.id});if(!food)return;
+   var food=effectiveFood(S.custom.find(function(item){return item.id===row.dataset.id}));if(!food)return;
    var grams=foodPortionGrams(food);
    row.querySelector('[data-portion-kcal]').textContent=Math.round(food.k*grams/100);
    row.querySelector('[data-portion-label]').textContent=f1(grams)+" g";
@@ -2708,20 +2709,23 @@ render();
     return mode === "g" ? amt : (rate > 0 ? amt * 100 / rate : 0);
   }
   function pcSortList(arr, sortBy, sortDir, amtMode, amt, isRecipe){
+    function portion(f){ return isRecipe ? 100 : pcPortionGrams(f, amtMode, amt); }
+    function factor(f){ return portion(f) / 100; }
     var getters = {
       n: function(f){ return normalizeSearchText(f.n); },
-      w: function(f){ return isRecipe ? 100 : pcPortionGrams(f, amtMode, amt); },
-      k: function(f){ return Number(f.k) || 0; },
-      $: function(f){ return Number(price(f)) || 0; },
-      c: function(f){ return Number(f.c) || 0; },
-      p: function(f){ return Number(f.p) || 0; },
-      g: function(f){ return Number(f.g) || 0; }
+      w: function(f){ return portion(f); },
+      k: function(f){ return (Number(f.k) || 0) * factor(f); },
+      $: function(f){ return isRecipe ? (Number(price(f)) || 0) : (Number(price(f)) || 0) * portion(f) / 1000; },
+      c: function(f){ return (Number(f.c) || 0) * factor(f); },
+      p: function(f){ return (Number(f.p) || 0) * factor(f); },
+      g: function(f){ return (Number(f.g) || 0) * factor(f); }
     };
     return arr.slice().sort(function(a, b){
       var fa = isRecipe ? recipeFood(a) : a;
       var fb = isRecipe ? recipeFood(b) : b;
       var x = getters[sortBy](fa), y = getters[sortBy](fb);
-      return (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * sortDir || String(fa.n).localeCompare(String(fb.n), "pt-BR");
+      var primary = (typeof x === "string" ? x.localeCompare(y, "pt-BR") : x - y) * sortDir;
+      return primary || String(fa.n).localeCompare(String(fb.n), "pt-BR") * sortDir;
     });
   }
   function pcFilterBarHtml(prefix, sortBy, sortDir, amtMode, amt){
@@ -2912,7 +2916,7 @@ render();
     grid.classList.toggle("list-view", pcCatView === "list");
     var isTbca = pcCatTab === "tbca";
     var qNorm = normalizeSearchText(pcCatQuery.trim());
-    var src = isTbca ? pcCatTbcaFoods : S.custom;
+    var src = isTbca ? pcCatTbcaFoods : S.custom.map(effectiveFood);
     var rows = isTbca ? pcSortList(src, pcCatSortBy, pcCatSortDir, pcCatAmtMode, pcCatAmt, false) : pcSortList(src.filter(function(f){return !qNorm || matchesSearch(f.n+" "+brand(f), qNorm);}), pcCatSortBy, pcCatSortDir, pcCatAmtMode, pcCatAmt, false);
     var mealOpts = MEALS.map(function(m){return '<option value="'+esc(m[0])+'"'+(pcCatMealId===m[0]?' selected':'')+'>'+esc(pcMealMeta(m).title)+'</option>';}).join("");
 
@@ -4111,7 +4115,7 @@ render();
   function pkList(){
     var qNorm = normalizeSearchText(pcQ.value.trim());
     var isRecipe = pkTab === "recipes", isTbca = pkTab === "tbca";
-    var src = isRecipe ? S.recipes : (isTbca ? pkTbcaFoods : S.custom);
+    var src = isRecipe ? S.recipes : (isTbca ? pkTbcaFoods : S.custom.map(effectiveFood));
     var rows = src.filter(function(item){
       var f = isRecipe ? recipeFood(item) : item;
       return !qNorm || matchesSearch(f.n + " " + brand(f), qNorm);

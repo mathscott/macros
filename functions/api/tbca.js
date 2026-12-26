@@ -29,14 +29,33 @@ export async function onRequest(context) {
     var limit = Math.min(100, Math.max(1, Number(params.get("limit")) || 40));
     var offset = Math.max(0, Math.floor(Number(params.get("offset")) || 0));
     var queryParams = new URLSearchParams({select: "*", order: "alimento.asc", limit: String(limit + 1), offset: String(offset)});
-    if (rawQuery.length >= 2 && rawQuery.charAt(0) === "'" && rawQuery.charAt(rawQuery.length - 1) === "'") {
-      var phrase = rawQuery.slice(1, -1).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-        .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
-      if (phrase) queryParams.set("busca", 'ilike."*' + phrase.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '*"');
+    function branchConditions(rawPart) {
+      var part = rawPart.trim();
+      if (!part) return [];
+      if (part.length >= 2 && part.charAt(0) === "'" && part.charAt(part.length - 1) === "'") {
+        var phrase = part.slice(1, -1).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+          .replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+        if (!phrase) return [];
+        return ['busca.ilike."*' + phrase.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '*"'];
+      }
+      var normalized = part.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      var words = normalized.split(/\s+/).map(function(word) { return word.replace(/[^a-z0-9]/g, ""); }).filter(Boolean).slice(0, 8);
+      return words.map(function(word) { return "busca.ilike.*" + word + "*"; });
+    }
+    var branches = rawQuery.split("|").map(function(part) { return part.trim(); }).filter(Boolean);
+    if (branches.length > 1) {
+      var alternatives = branches.slice(0, 8).map(function(part) {
+        var conditions = branchConditions(part);
+        if (!conditions.length) return "";
+        return conditions.length === 1 ? conditions[0] : "and(" + conditions.join(",") + ")";
+      }).filter(Boolean);
+      if (alternatives.length) queryParams.set("or", "(" + alternatives.join(",") + ")");
+    } else if (rawQuery.length >= 2 && rawQuery.charAt(0) === "'" && rawQuery.charAt(rawQuery.length - 1) === "'") {
+      var phraseConditions = branchConditions(rawQuery);
+      if (phraseConditions.length) queryParams.set("busca", phraseConditions[0].slice("busca.".length));
     } else {
-      var query = rawQuery.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-      var words = query.split(/\s+/).map(function(word) { return word.replace(/[^a-z0-9]/g, ""); }).filter(Boolean).slice(0, 8);
-      if (words.length) queryParams.set("and", "(" + words.map(function(word) { return "busca.ilike.*" + word + "*"; }).join(",") + ")");
+      var conditions = branchConditions(rawQuery);
+      if (conditions.length) queryParams.set("and", "(" + conditions.join(",") + ")");
     }
     var response = await fetch(apiUrl + "/rest/v1/alimentos_tbca_macros?" + queryParams.toString(), {headers: headers});
     var text = await response.text(), rows;

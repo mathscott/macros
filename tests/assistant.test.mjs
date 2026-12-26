@@ -440,3 +440,68 @@ test("rótulos de quantidade calculam plural, gramas e conversão de modo", asyn
     assert.ok(selectHtml.includes('<option value="g">gramas (digitar)</option>'));
     assert.ok(!selectHtml.includes('value="g" selected'));
 });
+
+test("busca com | funciona como OU no frontend e na TBCA", async () => {
+    const html = await readFile(path.join(root, "index.html"), "utf8");
+    const start = html.indexOf("function normalizeSearchText(value)");
+    const end = html.indexOf("function foodPortionGrams", start);
+    assert.ok(start > 0 && end > start);
+    const sandbox = {};
+    vm.createContext(sandbox);
+    new vm.Script(html.slice(start, end) + "\nthis.matches = matchesSearch;").runInContext(sandbox);
+    const matches = sandbox.matches;
+
+    assert.equal(matches("Frango grelhado", "frango|ovo"), true);
+    assert.equal(matches("Ovo cozido", "frango|ovo"), true);
+    assert.equal(matches("Arroz branco", "frango|ovo"), false);
+    assert.equal(matches("Peito de frango", "peito frango|ovo"), true);
+    assert.equal(matches("Peito de frango", "peito ovo|arroz"), false);
+    assert.equal(matches("Arroz branco", "peito ovo|arroz"), true);
+    assert.equal(matches("Ovo cozido", "'ovo cozido'|frango"), true);
+    assert.equal(matches("Ovo frito", "'ovo cozido'|frango"), false);
+    assert.equal(matches("Feijão preto", "feijao|arroz"), true);
+
+    const tbcaSource = await readFile(path.join(root, "functions", "api", "tbca.js"), "utf8");
+    const { onRequest } = await import("data:text/javascript;base64," + Buffer.from(tbcaSource).toString("base64"));
+    const originalFetch = globalThis.fetch;
+    let requested;
+    globalThis.fetch = async (url) => {
+        requested = new URL(url);
+        return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+    };
+    try {
+        const response = await onRequest({
+            request: new Request("https://example.test/api/tbca?q=" + encodeURIComponent("frango|ovo cozido")),
+            env: { SUPABASE_URL: "https://example.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service-key" }
+        });
+        assert.equal(response.status, 200);
+        assert.equal(requested.searchParams.get("or"), "(busca.ilike.*frango*,and(busca.ilike.*ovo*,busca.ilike.*cozido*))");
+        assert.equal(requested.searchParams.get("and"), null);
+    } finally {
+        globalThis.fetch = originalFetch;
+    }
+});
+
+test("ordenação de alimentos usa os valores exibidos conforme a porção calculada", async () => {
+    const html = await readFile(path.join(root, "index.html"), "utf8");
+    const start = html.indexOf("function pcPortionGrams");
+    const end = html.indexOf("function pcFilterBarHtml", start);
+    assert.ok(start > 0 && end > start);
+    const sandbox = {
+        normalizeSearchText: (value) => String(value == null ? "" : value).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
+        price: (f) => f.kg || 0,
+        recipeFood: (f) => f
+    };
+    vm.createContext(sandbox);
+    new vm.Script(html.slice(start, end) + "\nthis.sortList = pcSortList;").runInContext(sandbox);
+    const foods = [
+        { id: "a", n: "A", k: 100, c: 10, p: 5, g: 10, kg: 20 },
+        { id: "b", n: "B", k: 500, c: 30, p: 10, g: 20, kg: 40 },
+        { id: "c", n: "C", k: 200, c: 20, p: 20, g: 5, kg: 10 }
+    ];
+    const ids = (rows) => rows.map((f) => f.id);
+    assert.deepEqual(ids(sandbox.sortList(foods, "g", 1, "g", 100, false)), ["c", "a", "b"]);
+    assert.deepEqual(ids(sandbox.sortList(foods, "g", 1, "kcal", 100, false)), ["c", "b", "a"]);
+    assert.deepEqual(ids(sandbox.sortList(foods, "g", -1, "kcal", 100, false)), ["a", "b", "c"]);
+    assert.deepEqual(ids(sandbox.sortList(foods, "p", 1, "kcal", 100, false)), ["b", "a", "c"]);
+});
