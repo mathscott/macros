@@ -1,0 +1,1086 @@
+{
+  "current_page": 1,
+  "total_pages": 1,
+  "total_products": 5,
+  "products_per_page": 20,
+  "products": [
+    {
+      "id": 45672,
+      "sku": "000000000000933767-UN",
+      "barcode": "7896623100011",
+      "name": "Leite Pasteurizado Homogeneizado Tipo A Integral Xandô Garrafa 1l",
+      "url": "https://tendaatacado.com.br/produto/leite-pasteurizado-homogeneizado-tipo-a-integral-xando-garrafa-1l",
+      "token": "leite-pasteurizado-homogeneizado-tipo-a-integral-xando-garrafa-1l",
+      "thumbnail": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/933767-08-11-2022-17-19-15-431.jpg",
+      "price": 7.49,
+      "rating": 0,
+      "has_variations": false,
+      "currency": "R$",
+      "brand": "Xandô",
+      "brandToken": "xando",
+      "availability": "in_stock",
+      "totalStock": 500,
+      "description": "Leite Pasteurizado Homogeneizado Tipo A Integral Xandô Garrafa 1l é o verdadeiro leite tipo A. Puro,fresco, rico em nutrientes e proteínas que são fundamentais para nossa saúde em todas as fases da vida!\r\nSem conservantes ou aditivos, puro e saudável, é perfeito para você tomar no café da manhã ou para uso nas mais diversas receitas.\r\n\r\n\r\n**Atenção: Validade de produtos - Frios (Fatiados) 2 dias / Congelados 30 dias \r\n/ Ovos 7 dias / Carne (Vácuo e Peça) 15 dias / Carne (Bife) 1 dia / Pães 7 dias / Laticínios 7 dias",
+      "metaDescription": "Leite Xandô integral tipo A: para fazer receitas ou tomar nas pausas para o café. Compre o leite Xandô integral tipo A  no app do Tenda Atacado.",
+      "metaTitle": "Leite Xandô Integral tipo A: sabor inconfundível",
+      "deliveryAvailable": true,
+      "lockerAvailable": true,
+      "deliveryLongDistance": false,
+      "inventory": [
+        {
+          "branchId": "140",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "19",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "106",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "5",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "16",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "35",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "39",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "137",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "138",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "30",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "105",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "12",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "2199",
+          "totalAvailable": 53
+        },
+        {
+          "branchId": "7",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "11",
+          "totalAvailable": 9
+        },
+        {
+          "branchId": "6",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "14",
+          "totalAvailable": 21
+        },
+        {
+          "branchId": "43",
+          "totalAvailable": 4
+        },
+        {
+          "branchId": "45",
+          "totalAvailable": 20
+        },
+        {
+          "branchId": "13",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "47",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "46",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "41",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "107",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "22",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "44",
+          "totalAvailable": 29
+        },
+        {
+          "branchId": "34",
+          "totalAvailable": 20
+        },
+        {
+          "branchId": "10",
+          "totalAvailable": 51
+        },
+        {
+          "branchId": "8",
+          "totalAvailable": 67
+        },
+        {
+          "branchId": "72",
+          "totalAvailable": 25
+        },
+        {
+          "branchId": "42",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "18",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "4",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "139",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "9",
+          "totalAvailable": 32
+        },
+        {
+          "branchId": "40",
+          "totalAvailable": 37
+        },
+        {
+          "branchId": "21",
+          "totalAvailable": 38
+        },
+        {
+          "branchId": "15",
+          "totalAvailable": 20
+        },
+        {
+          "branchId": "53",
+          "totalAvailable": 26
+        },
+        {
+          "branchId": "2198",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "20",
+          "totalAvailable": 50
+        }
+      ],
+      "department": {
+        "id": 12,
+        "name": "Mercearia",
+        "link": "mercearia",
+        "linkBanner": "",
+        "parentId": 1,
+        "type": "DEPARTAMENTO",
+        "icon": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/mercearia.svg",
+        "imageMenu": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/merceariamerceariamerceariamerceariamerceariamerceariaselect-mercearia.jpg",
+        "description": "Procurando Arroz, Óleo, Açúcar e produtos de Mercearia pelo melhor preço? \u003Cbr /\u003EAqui no Tenda Atacado você encontra uma variedade enorme de produtos e ainda economiza muito. \u003Cbr /\u003ESão diversos produtos em promoção. Acesse e confira!",
+        "metaDescription": "Produtos de mercearia com preço de atacado: arroz, feijão, café, óleo e alimentos não perecíveis para casa e negócio. Compre no Tenda!\r\n\r\n",
+        "metaTitle": "Produtos de Mercearia: Arroz, Feijão, Café e Mais | Tenda Ataca",
+        "gearSeoHtml": "\u003Ch2\u003EProdutos de mercearia no Tenda Atacado: tudo para abastecer a despensa e o seu negócio\u003C/h2\u003E\r\n\u003Cp\u003EArroz, feijão, café, óleo e açúcar estão em quase toda lista de compras do brasileiro.\u003C/p\u003E\r\n\u003Cp\u003ENa mercearia do Tenda Atacado você encontra esses e milhares de outros \u003Cstrong\u003Eprodutos de mercearia com preço de atacado\u003C/strong\u003E, seja para a casa, para restaurante, lanchonete ou minimercado.\u003C/p\u003E\r\n\u003Cp\u003EA seção reúne mais de 7 mil itens organizados por tipo: de grãos e farinhas a temperos, conservas e doces.\u003C/p\u003E\r\n\u003Cp\u003EE quanto mais unidades do mesmo produto você leva, maior pode ser o desconto, graças ao Preço Atacado aplicado direto no carrinho.\u003C/p\u003E\r\n\u003Ch2\u003EQuais itens de mercearia você encontra no Tenda?\u003C/h2\u003E\r\n\u003Cp\u003EOs \u003Cstrong\u003Eitens de mercearia\u003C/strong\u003E são os alimentos secos e industrializados que formam a base das refeições. No Tenda, eles estão divididos em subcategorias para facilitar a busca:\u003C/p\u003E\r\n\u003Cul\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EGrãos e cereais:\u003C/strong\u003E \u003Ca href=\"https://www.tendaatacado.com.br/arroz\"\u003Earroz\u003C/a\u003E branco, parboilizado e integral, \u003Ca href=\"https://www.tendaatacado.com.br/feijao\"\u003Efeijão\u003C/a\u003E carioca e preto, grão-de-bico, lentilha, aveias e cereais matinais.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EBásicos da cozinha:\u003C/strong\u003E açúcar e adoçantes, farinhas, \u003Ca href=\"https://www.tendaatacado.com.br/oleos\"\u003Eóleos\u003C/a\u003E de soja, girassol e canola, azeites, sal e temperos prontos.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ECafé da manhã e lanche:\u003C/strong\u003E \u003Ca href=\"https://www.tendaatacado.com.br/cafe\"\u003Ecafé\u003C/a\u003E em pó, solúvel e em cápsula, achocolatados, leite em pó, chás, biscoitos e torradas.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EMassas, molhos e conservas:\u003C/strong\u003E macarrão, molho de tomate, atum, sardinha, milho, ervilha e outros enlatados.\u003C/li\u003E\r\n\u003C/ul\u003E\r\n\u003Ch2\u003EAlimentos não perecíveis para estocar com economia\u003C/h2\u003E\r\n\u003Cp\u003EBoa parte da mercearia é formada por \u003Cstrong\u003Ealimentos não perecíveis\u003C/strong\u003E, que duram meses fechados e podem ser guardados em temperatura ambiente.\u003C/p\u003E\r\n\u003Cp\u003EPor isso, a categoria é a mais indicada para quem prefere fazer uma compra grande no mês e evitar idas frequentes ao mercado.\u003C/p\u003E\r\n\u003Cp\u003EPara estocar bem, \u003Cstrong\u003Eguarde os pacotes em local seco e arejado, longe do calor\u003C/strong\u003E, e use primeiro o que tem validade mais próxima. Depois de abertos, grãos e farinhas ficam melhor em potes com tampa.\u003C/p\u003E\r\n\u003Ch2\u003EAtacado de alimentos para restaurantes, lanchonetes e mercadinhos\u003C/h2\u003E\r\n\u003Cp\u003EQuem tem um negócio de alimentação precisa de estoque constante e custo previsível.\u003C/p\u003E\r\n\u003Cp\u003EComprar no atacado de alimentos \u003Cstrong\u003Eajuda a reduzir o preço por unidade dos itens de maior giro\u003C/strong\u003E, como arroz, óleo, farinha e açúcar, e dá mais margem para o cardápio ou para a revenda.\u003C/p\u003E\r\n\u003Cp\u003ENo Tenda, os alimentos no atacado estão disponíveis em embalagens de uso doméstico e em versões maiores, e você pode comprar pelo site ou aplicativo e retirar na loja ou receber em casa, conforme a disponibilidade da sua região.\u003C/p\u003E\r\n\u003Ch2\u003EMarca de qualidade com bom custo-benefício\u003C/h2\u003E\r\n\u003Cp\u003EAlém das marcas conhecidas e já consagradas, a mercearia tem produtos da nossa \u003Ca href=\"https://www.tendaatacado.com.br/mercearia-select\"\u003Emarca própria Select\u003C/a\u003E, uma alternativa para quem quer economizar nos itens do dia a dia sem abrir mão da qualidade. Vamos experimentar?\u003C/p\u003E\r\n\u003Ch2\u003EPerguntas frequentes sobre produtos de mercearia\u003C/h2\u003E\r\n\u003Ch3\u003E1. O que é mercearia?\u003C/h3\u003E\r\n\u003Cp\u003EMercearia é o setor de alimentos secos e industrializados, como grãos, farinhas, óleos, café, massas, conservas e temperos. São produtos que não precisam de refrigeração antes de abertos e formam a base da despensa.\u003C/p\u003E\r\n\u003Ch3\u003E2. Quais são os produtos de mercearia mais comprados?\u003C/h3\u003E\r\n\u003Cp\u003EArroz, feijão, café, óleo, açúcar, farinha de trigo e macarrão estão entre os produtos de mercearia mais presentes nas listas de compra. Também são os itens que mais pesam no orçamento mensal, por isso vale comprá-los em quantidade para economizar\u003C/p\u003E\r\n\u003Ch3\u003E3. Comprar produtos de mercearia no atacado compensa para uso doméstico?\u003C/h3\u003E\r\n\u003Cp\u003ESim, principalmente para itens de consumo constante. No Tenda, o Preço Atacado reduz o valor por unidade quando você leva mais itens do mesmo produto, o que ajuda famílias grandes ou quem prefere fazer a compra do mês de uma vez só.\u003C/p\u003E\r\n\u003Ch3\u003E4. Quanto tempo duram os alimentos não perecíveis?\u003C/h3\u003E\r\n\u003Cp\u003EDepende do produto e da embalagem. Sempre confira a data de validade impressa no pacote e, depois de aberto, siga a orientação do fabricante para conservação.\u003C/p\u003E\r\n\u003Ch3\u003E5. Posso comprar itens de mercearia pelo site e retirar na loja?\u003C/h3\u003E\r\n\u003Cp\u003ESim. Você faz o pedido pelo site ou aplicativo do Tenda Atacado e escolhe entre retirada em loja ou entrega, de acordo com as opções disponíveis para o seu CEP.\u003C/p\u003E\r\n",
+        "hasChildren": false,
+        "featured": false,
+        "selfBrand": false,
+        "hasProducts": true,
+        "prohibitedMinors": false
+      },
+      "photos": [
+        {
+          "name": "933767-08-11-2022-17-19-15-431",
+          "type": "jpg",
+          "contentType": "image/jpg",
+          "url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/933767-08-11-2022-17-19-15-431.jpg"
+        }
+      ],
+      "urlVideo": "",
+      "gearSeoHtml": "\u003Ch2\u003ELeite Xandô Integral tipo A presente em suas refeições\u003C/h2\u003E\r\n\u003Cp\u003EO leite é um ingrediente indispensável na mesa de muitos brasileiros, e para apreciar as melhores opções, hoje você vai conhecer o \u003Cstrong\u003ELeite Xandô Integral tipo A\u003C/strong\u003E, que adiciona aquele toque especial ao café da manhã ou  em receitas diversas.\u003C/p\u003E\r\n\u003Cp\u003EDescubra o que torna esse \u003Ca href=\"https://www.tendaatacado.com.br/mercearia\"\u003Ealimento\u003C/a\u003E único e como ele pode fazer a diferença nas suas refeições. Afinal, quem resiste a um bom Leite Xandô Integral tipo A quentinho para começar o dia? Continue acompanhando a leitura e descubra mais!\u003C/p\u003E\r\n\u003CH2\u003ENutrição e saúde com essa opção\u003C/H2\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003Eleite\u003C/strong\u003E integral é reconhecido pela riqueza nutricional e o sabor inconfundível. Seu consumo traz diversos benefícios para a saúde e o bem-estar, tornando-o uma escolha incrível para a rotina. Preparado para descobrir mais sobre essa bebida deliciosa?\u003C/p\u003E\r\n\u003CH3\u003EPossui os nutrientes essenciais\u003C/H3\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003Eleite integral\u003C/strong\u003E é uma excelente fonte de nutrientes, como cálcio, proteína, vitamina D e vitamina B12. O cálcio é essencial para a saúde dos ossos e dos dentes, enquanto a proteína é fundamental para o crescimento e a reparação dos tecidos. As vitaminas D e B12 ajudam na função imunológica e no sistema nervoso.\u003C/p\u003E\r\n\u003CH3\u003EContribui para a saúde óssea\u003C/H3\u003E\r\n\u003Cp\u003EO cálcio presente na \u003Ca href=\"https://www.tendaatacado.com.br/bebidas\"\u003Ebebida\u003C/a\u003E é fundamental para a saúde dos ossos, ajudando a prevenir doenças como a osteoporose. O consumo regular de Leite Xandô Integral tipo A os fortalece, especialmente os de crianças em crescimento e adultos mais velhos, reduzindo o risco de fraturas e problemas ósseos.\u003C/p\u003E\r\n\u003CH3\u003EHidrata e sacia\u003C/H3\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003Eleite Xandô tipo A\u003C/strong\u003E é excelente para manter a hidratação do corpo. Sua rica composição de proteínas e gorduras saudáveis ajuda a manter a saciedade, o que é útil no controle do apetite.\u003C/p\u003E\r\n\u003CH2\u003EConheça mais sobre o Leite Xandô Integral\u003C/H2\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003ELeite Xandô\u003C/strong\u003E A2A2 na versão integral merece destaque pela qualidade e pureza inigualáveis. Com apenas 3,4% de gordura, ele é uma opção saudável e saborosa para todos os momentos do dia.\u003C/p\u003E\r\n\u003Cp\u003EO que faz o \u003Ca href=\"https://www.tendaatacado.com.br/leites\"\u003Eleite\u003C/a\u003E tipo A se destacar é o seu processo de produção cuidadosamente supervisionado. Essa bebida é produzida na Fazenda Colorado, que se tornou a primeira granja leiteira brasileira a obter a certificação de bem-estar animal.\u003C/p\u003E\r\n\u003Cp\u003EAlém disso, o Xandô integral é colhido nas melhores condições, sem contato manual, e chega à mesa do consumidor em até 24 horas após a ordenha. Isso garante uma experiência de consumo incomparável, com um sabor fresco e autêntico que realça a cada gole.\u003C/p\u003E\r\n\u003Cp\u003EE tem mais: o Leite Xandô Integral tipo A é o primeiro a ser comercializado em embalagem PET reciclada, o que demonstra um compromisso da marca com a sustentabilidade ambiental. Ainda, não contém glúten e possui a certificação Kosher.\u003C/p\u003E\r\n\u003CH2\u003ECompre leites Xandô no Tenda Atacado\u003C/H2\u003E\r\n\u003Cp\u003EO melhor de tudo é que, no Tenda Atacado, você não encontra apenas o Leite Xandô Integral tipo A, mas também uma ampla seleção de produtos para compor as suas \u003Ca href=\"https://www.tendaatacado.com.br/frios-e-laticinios\"\u003Erefeições\u003C/a\u003E e usar nas suas receitas!\u003C/p\u003E\r\n\u003Cp\u003EAproveite para explorar o catálogo de artigos para casa, \u003Ca href=\"https://www.tendaatacado.com.br/pet-shop\"\u003Epet shop\u003C/a\u003E, produtos de limpeza e muito mais. Faça as suas compras!\u003C/p\u003E",
+      "variationName": "",
+      "newness": false,
+      "anuncio": false,
+      "seller": {
+        "fantasyName": "Tenda",
+        "document": "01157555001186",
+        "status": true,
+        "commission": 0.01,
+        "id": 1,
+        "email": "tenda@tenda.com.br",
+        "dddCellPhone": "11",
+        "cellPhone": "40010040",
+        "dddComercialPhone": "11",
+        "comercialPhone": "40010040",
+        "address": {
+          "id": 7008590,
+          "zipCode": "07243580",
+          "addressLine1": "Rua Professor Joao Cavalheiro Salem",
+          "number": "365",
+          "addressLine2": "Galpao",
+          "state": "SP",
+          "city": "Guarulhos",
+          "district": "Guarulhos"
+        },
+        "logo": {
+          "name": "seller-logo-1706720235997",
+          "type": "webp",
+          "contentType": "image/webp",
+          "url": "https://tenda-bucket-prd.s3.sa-east-1.amazonaws.com/marketplace/product/seller/seller-logo-1706720235997.webp"
+        },
+        "slug": "tenda",
+        "tendaMainSeller": true
+      },
+      "onlyDelivery": false,
+      "promotions": [],
+      "safetyStock": 2,
+      "foodVoucher": true,
+      "prohibitedMinors": false
+    },
+    {
+      "id": 45674,
+      "sku": "000000000000933768-UN",
+      "barcode": "7896623100196",
+      "name": "Leite Pasteurizado Homogeneizado Tipo A Semidesnatado Xandô Garrafa 1l",
+      "url": "https://tendaatacado.com.br/produto/leite-pasteurizado-homogeneizado-tipo-a-semidesnatado-xando-garrafa1l",
+      "token": "leite-pasteurizado-homogeneizado-tipo-a-semidesnatado-xando-garrafa1l",
+      "thumbnail": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/933768-08-11-2022-16-55-04-712.jpg",
+      "price": 7.49,
+      "rating": 0,
+      "has_variations": false,
+      "currency": "R$",
+      "brand": "Xandô",
+      "brandToken": "xando",
+      "availability": "in_stock",
+      "totalStock": 500,
+      "description": "Leite Pasteurizado Homogeneizado Tipo A Semidesnatado Xandô Garrafa 1l L é um produto com todas as suas vitaminas, sendo rica fonte de cálcio para o seu organismo.\r\nSem conservantes ou aditivos, produto puro e saudável que vai manter seu corpo sempre disposto.\r\n\r\n**Atenção: Validade de produtos - Frios (Fatiados) 2 dias / Congelados 30 dias \r\n/ Ovos 7 dias / Carne (Vácuo e Peça) 15 dias / Carne (Bife) 1 dia / Pães 7 dias / Laticínios 7 dias",
+      "metaDescription": "O leite tipo A Xando é cheio de vitaminas para compor a sua refeição. Compre o leite tipo A Xando com preço de atacado na unidade no Tenda Atacado.",
+      "metaTitle": "Leite tipo A Xandô: rico em cálcio",
+      "deliveryAvailable": true,
+      "lockerAvailable": true,
+      "deliveryLongDistance": false,
+      "inventory": [
+        {
+          "branchId": "45",
+          "totalAvailable": 6
+        },
+        {
+          "branchId": "11",
+          "totalAvailable": 7
+        },
+        {
+          "branchId": "8",
+          "totalAvailable": 34
+        },
+        {
+          "branchId": "13",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "16",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "18",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "15",
+          "totalAvailable": 6
+        },
+        {
+          "branchId": "19",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "39",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "41",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "46",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "47",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "105",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "106",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "107",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "137",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "138",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "139",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "140",
+          "totalAvailable": 8
+        },
+        {
+          "branchId": "43",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "2199",
+          "totalAvailable": 22
+        },
+        {
+          "branchId": "35",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "5",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "20",
+          "totalAvailable": 30
+        },
+        {
+          "branchId": "22",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "6",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "9",
+          "totalAvailable": 21
+        },
+        {
+          "branchId": "30",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "4",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "12",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "7",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "42",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "34",
+          "totalAvailable": 17
+        },
+        {
+          "branchId": "14",
+          "totalAvailable": 18
+        },
+        {
+          "branchId": "44",
+          "totalAvailable": 57
+        },
+        {
+          "branchId": "40",
+          "totalAvailable": 24
+        },
+        {
+          "branchId": "72",
+          "totalAvailable": 22
+        },
+        {
+          "branchId": "10",
+          "totalAvailable": 33
+        },
+        {
+          "branchId": "2198",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "21",
+          "totalAvailable": 22
+        },
+        {
+          "branchId": "53",
+          "totalAvailable": 31
+        }
+      ],
+      "department": {
+        "id": 8,
+        "name": "Frios e Laticínios",
+        "link": "frios-e-laticinios",
+        "linkBanner": "",
+        "parentId": 1,
+        "type": "DEPARTAMENTO",
+        "icon": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/frios_laticinios.svg",
+        "imageMenu": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/frios-e-laticiniosfrios-e-laticinioscategoria-select-frios-laticinios.jpg",
+        "description": "Procurando Leite, Iogurte, Queijo, Manteiga e produtos de Frios e Laticínios pelo melhor preço?\u003Cbr /\u003EAqui no Tenda Atacado você encontra uma variedade enorme de produtos e ainda economiza muito.\u003Cbr /\u003ESão diversos produtos em promoção. Acesse e confira!",
+        "metaDescription": "Frios e laticínios para lanches, cafés e pratos deliciosos. Conheça a seleção perfeita para você e aproveite as melhores condições no Tenda Atacado!",
+        "metaTitle": "Frios e laticínios fresquinhos para o seu dia",
+        "gearSeoHtml": "\u003Ch2\u003EEncontre frios e laticínios com os melhores preços\u003C/h2\u003E\r\n\u003Cp\u003EOs \u003Cstrong\u003Efrios e laticínios\u003C/strong\u003E são essenciais na rotina, seja no café da manhã, no lanche ou na preparação de receitas especiais. Eles não apenas fornecem nutrientes importantes, mas também adicionam sabor e textura às receitas. \u003C/p\u003E\r\n\u003Cp\u003ENo Tenta, você encontra diversas opções de frios e laticínios, garantindo o produto certo para cada preparo e ocasião!\u003C/p\u003E\r\n\u003Ch2\u003ELeites\u003C/h2\u003E\r\n\u003Cp\u003EUm dos \u003Cstrong\u003Elaticínios\u003C/strong\u003E mais consumidos na dieta, o leite está disponível nos tipos integral, semidesnatado, desnatado, zero lactose e vegetal, para atender a seu gosto e necessidades.\u003C/p\u003E\r\n\u003Cp\u003EO \u003Ca href=\"https://www.tendaatacado.com.br/leite-integral\"\u003Eleite integral\u003C/a\u003E é rico em gorduras saudáveis e nutrientes essenciais, enquanto o semidesnatado combina mais sabor e nutrição. Já o desnatado é para quem quer reduzir a quantidade de gordura na dieta. Por fim, o zero lactose é indicado às pessoas com intolerância, mas que desejam facilitar os lanches.\u003C/p\u003E\r\n\u003Cp\u003EAo escolher o leite ideal para beber puro, preparar receitas ou usar com cereais, é importante considerar uma marca confiável, seu gosto e condição de saúde. Algumas marcas oferecem opções orgânicas, enquanto outras têm certificações específicas, como sem aditivos artificiais.\u003C/p\u003E\r\n\u003Ch2\u003EIogurtes e bebidas lácteas\u003C/h2\u003E\r\n\u003Cp\u003EOs iogurtes e bebidas lácteas são opções saudáveis para lanches rápidos. Existem diferentes tipos, como \u003Ca href=\"https://www.tendaatacado.com.br/iogurte-natural\"\u003Eiogurte natural\u003C/a\u003E, polpa com frutas, líquido ou em pote, garantindo uma variedade de sabores e auxiliando o sistema digestivo.\u003C/p\u003E\r\n\u003Cp\u003ENo Tenda Atacado, Você encontra marcas como Danone, Batavo e Vigor, líderes no mercado, com opções para todos os gostos. Além disso, existem alternativas de \u003Cstrong\u003Eiogurte\u003C/strong\u003E sem açúcar adicionado ou com baixo teor de gordura.\u003C/p\u003E\r\n\u003Ch2\u003EQueijos\u003C/h2\u003E\r\n\u003Cp\u003EOs queijos são fundamentais em muitas receitas, desde sanduíches até gratinados. E você pode contar com diversos tipos de \u003Cstrong\u003Equeijo\u003C/strong\u003E, como mussarela, prato, minas, parmesão e gorgonzola, cada um com sabor e textura únicos.\u003C/p\u003E\r\n\u003Cp\u003EAo escolher o melhor queijo para cada prato, é importante considerar a ocasião e o sabor desejado. Por exemplo, o \u003Ca href=\"https://www.tendaatacado.com.br/mussarela\"\u003Equeijo mussarela\u003C/a\u003E é ideal para sanduíches e pizzas, enquanto o queijo parmesão é perfeito para gratinados e saladas.\u003C/p\u003E\r\n\u003Cp\u003EQuer um lanche rápido e cremoso? O \u003Cstrong\u003Erequeijão\u003C/strong\u003E e outras opções processadas, como o cream cheese, são a melhor escolha.\u003C/p\u003E\r\n\u003Ch2\u003EManteiga e margarina\u003C/h2\u003E\r\n\u003Cp\u003EA manteiga e a \u003Cstrong\u003Emargarina\u003C/strong\u003E são essenciais em muitas receitas. E para deixá-las mais saborosas, no Tenda, você encontra as melhores marcas, como Doriana, Qualy e Aviação.\u003C/p\u003E\r\n\u003Cp\u003ESeja para pães, receitas, molhos e sobremesas, ao escolher, considere que a manteiga é ideal para torrar pão e fazer croissants, enquanto a margarina é perfeita para fazer molhos.\u003C/p\u003E\r\n\u003Ch2\u003EFrios e embutidos\u003C/h2\u003E\r\n\u003Cp\u003EOs \u003Cstrong\u003Efrios\u003C/strong\u003E e embutidos, como presunto, peito de peru, mortadela e salame, são perfeitos para compor seus lanches e a preparação de pratos, adicionando ainda mais sabor e textura.\u003C/p\u003E\r\n\u003Cp\u003EAlém de escolher os melhores \u003Ca href=\"https://www.tendaatacado.com.br/frios-e-embutidos\"\u003Efrios e embutidos\u003C/a\u003E para cada ocasião, considere os cuidados para conservação e harmonização.\u003C/p\u003E\r\n\u003Ch2\u003EMelhores marcas de frios e laticínios para cada receita\u003C/h2\u003E\r\n\u003Cp\u003EAo adquirir os produtos certos para cada receita, considere a ocasião e o sabor desejado — seja queijo para gratinar, leite para doces ou frios para lanches quentes.\u003C/p\u003E\r\n\u003Cp\u003EE para te ajudar na escolha, no Tenda Atacado, você encontra uma variedade de produtos e marcas confiáveis, como Itambé, Vigor, Tirol, Sadia, Seara, Batavo e outras. Ao comprar no Tenda, você pode ter certeza da qualidade e pode confiar em cada produto.\u003C/p\u003E\r\n\u003Ch2\u003EAproveite as ofertas exclusivas do Tenda Atacado\u003C/h2\u003E\r\n\u003Cp\u003ECompre frios e laticínios com condições especiais, preços de atacado e muita variedade! Seja para abastecer sua casa ou seu negócio, o \u003Ca href=\"https://www.tendaatacado.com.br/pates-e-antepastos\"\u003ETenda\u003C/a\u003E tem tudo o que você precisa, com qualidade e economia garantidas. Aproveite agora mesmo!\u003C/p\u003E",
+        "hasChildren": false,
+        "featured": false,
+        "selfBrand": false,
+        "hasProducts": true,
+        "prohibitedMinors": false
+      },
+      "photos": [
+        {
+          "name": "933768-08-11-2022-16-55-04-712",
+          "type": "jpg",
+          "contentType": "image/jpg",
+          "url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/933768-08-11-2022-16-55-04-712.jpg"
+        }
+      ],
+      "urlVideo": "",
+      "gearSeoHtml": "\u003Ch2\u003ELeite tipo A Xandô: 1 litro para todos consumirem\u003C/h2\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003Eleite tipo A Xandô\u003C/strong\u003E é uma opção de qualidade que combina muito bem com as refeições da manhã, para começar o dia, à tarde, na hora do lanche, ou à noite, antes de dormir, seja puro ou com algum acompanhamento.\u003C/p\u003E\r\n\u003Cp\u003EOs mais tradicionais são o achocolatado e o café. Mas você pode usar o \u003Cstrong\u003Eleite semidesnatado\u003C/strong\u003E também para preparar vitaminas, batendo no liquidificador com frutas de sua preferência.\u003C/p\u003E\r\n\u003Cp\u003EAinda, é um bom ingrediente para usar no preparo das mais diversas receitas doces ou salgadas, como \u003Ca href=\"https://www.tendaatacado.com.br/bolos\"\u003Ebolos\u003C/a\u003E, pavês, sorvetes, tortas, massas, entre outras. Saiba mais sobre o leite tipo A Xandô!\u003C/p\u003E\r\n\u003CH2\u003EExperimente o leite semidesnatado Xandô\u003C/H2\u003E\r\n\u003Cp\u003EO \u003Cstrong\u003Eleite Xandô semidesnatado\u003C/strong\u003E é uma bebida pasteurizada homogeneizada Tipo A. É rica em vitaminas e uma boa fonte de cálcio para organismo, o que é ótimo para o fortalecimento ósseo e o crescimento muscular.\u003C/p\u003E\r\n\u003Cp\u003EEle é produzido sem conservantes e aditivos, e vendido em garrafas de 1 L, sendo ideal para ter em casa ou em estabelecimentos comerciais do ramo alimentício, como confeitarias e lanchonetes.\u003C/p\u003E\r\n\u003Cp\u003EO leite tipo A Xandô é puro e saudável, e ajuda a manter o corpo sempre disposto, além de ser uma boa opção para quem quer ou precisa seguir uma dieta sem restrição total de gorduras.\u003C/p\u003E\r\n\u003Cp\u003EEle não possui tanta gordura como os leites integrais, mas tem mais sabor que os \u003Ca href=\"https://www.tendaatacado.com.br/leite-desnatado\"\u003Eleites desnatados\u003C/a\u003E, o que faz com que seja uma das escolhas mais vantajosas para incluir no cardápio.\u003C/p\u003E\r\n\u003Cp\u003EIsso porque o \u003Ca href=\"https://www.tendaatacado.com.br/leite-semidesnatado\"\u003Eleite semidesnatado\u003C/a\u003E é um produto que ajuda a saciar a fome, garante mais prazer ao ser consumido e ainda tem um baixo teor calórico. Você sabia?\u003C/p\u003E\r\n\u003CH3\u003EConheça mais sobre a Xandô\u003C/H3\u003E\r\n\u003Cp\u003EA marca fabricante do leite Xandô semidesnatado tem mais de 50 anos de história. Ela surgiu de uma fusão entre duas fazendas no interior do estado de São Paulo e, assim, passou a ser a maior granja leiteira do Brasil.\u003C/p\u003E\r\n\u003Cp\u003ENa década de 1960, os primeiros produtos eram vendidos em sacos plásticos. Posteriormente, a empresa optou pelo \u003Cstrong\u003Eleite\u003C/strong\u003E de garrafa, que é mais prático — basta abrir e consumir!\u003C/p\u003E\r\n\u003Cp\u003EAlém da preocupação com a qualidade dos \u003Cstrong\u003Eleites Xandô\u003C/strong\u003E, a marca tem atenção especial aos cuidados com os animais, investindo em tecnologias modernas, para que a produção seja rápida e confortável.\u003C/p\u003E\r\n\u003CH2\u003EEncontre essa opção de Xandô e muito mais no Tenda Atacado\u003C/H2\u003E\r\n\u003Cp\u003EPara comprar leite tipo A Xandô sem precisar gastar muito, o Tenda Atacado é a melhor escolha. No site ou no \u003Ca href=\"https://www.tendaatacado.com.br/baixe-app\"\u003Eapp\u003C/a\u003E, você encontra uma grande variedade de produtos e marcas a preços que não pesam no orçamento.\u003C/p\u003E\r\n\u003Cp\u003EConfira todas as opções do setor de \u003Ca href=\"https://www.tendaatacado.com.br/frios-e-laticinios\"\u003Elaticínios\u003C/a\u003E e aproveite para fazer o seu pedido para não deixar a sua dispensa sem essa delícia. Assim, você economiza dinheiro e também o seu tempo. Não perca!\u003C/p\u003E",
+      "variationName": "",
+      "newness": false,
+      "anuncio": false,
+      "seller": {
+        "fantasyName": "Tenda",
+        "document": "01157555001186",
+        "status": true,
+        "commission": 0.01,
+        "id": 1,
+        "email": "tenda@tenda.com.br",
+        "dddCellPhone": "11",
+        "cellPhone": "40010040",
+        "dddComercialPhone": "11",
+        "comercialPhone": "40010040",
+        "address": {
+          "id": 7008590,
+          "zipCode": "07243580",
+          "addressLine1": "Rua Professor Joao Cavalheiro Salem",
+          "number": "365",
+          "addressLine2": "Galpao",
+          "state": "SP",
+          "city": "Guarulhos",
+          "district": "Guarulhos"
+        },
+        "logo": {
+          "name": "seller-logo-1706720235997",
+          "type": "webp",
+          "contentType": "image/webp",
+          "url": "https://tenda-bucket-prd.s3.sa-east-1.amazonaws.com/marketplace/product/seller/seller-logo-1706720235997.webp"
+        },
+        "slug": "tenda",
+        "tendaMainSeller": true
+      },
+      "onlyDelivery": false,
+      "promotions": [],
+      "safetyStock": 2,
+      "foodVoucher": true,
+      "prohibitedMinors": false
+    },
+    {
+      "id": 60244,
+      "sku": "000000000000944549-UN",
+      "barcode": "7896623100912",
+      "name": "Suco Tangerina Xandô 1,5L",
+      "url": "https://tendaatacado.com.br/produto/suco-tangerina-xando-1-5l",
+      "token": "suco-tangerina-xando-1-5l",
+      "thumbnail": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/7896623100912-27-05-2026-11-25-40-444.jpg",
+      "price": 16.89,
+      "rating": 0,
+      "has_variations": false,
+      "currency": "R$",
+      "brand": "Xandô",
+      "brandToken": "xando",
+      "availability": "in_stock",
+      "totalStock": 500,
+      "description": "O suco de tangerina é 100% natural, sem adição de açúcares ou conservantes. Sua embalagem é 100% reciclável e possui certificação Kosher o que o torna autorizado para consumo dentro das normas religiosas, conforme as leis judaicas. É pratico, saboroso e pronto para beber.\r\n",
+      "metaDescription": "Suco Tangerina Xandô 1,5L com preço especial no Tenda Atacado. Clique e Aproveite!",
+      "metaTitle": "Suco Tangerina Xandô 1,5L",
+      "deliveryAvailable": true,
+      "lockerAvailable": true,
+      "deliveryLongDistance": false,
+      "inventory": [
+        {
+          "branchId": "15",
+          "totalAvailable": 9
+        },
+        {
+          "branchId": "107",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "20",
+          "totalAvailable": 26
+        },
+        {
+          "branchId": "45",
+          "totalAvailable": 1
+        },
+        {
+          "branchId": "106",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "140",
+          "totalAvailable": 5
+        },
+        {
+          "branchId": "53",
+          "totalAvailable": 42
+        },
+        {
+          "branchId": "72",
+          "totalAvailable": 35
+        },
+        {
+          "branchId": "4",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "34",
+          "totalAvailable": 30
+        },
+        {
+          "branchId": "44",
+          "totalAvailable": 23
+        },
+        {
+          "branchId": "43",
+          "totalAvailable": 35
+        },
+        {
+          "branchId": "2198",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "11",
+          "totalAvailable": 29
+        },
+        {
+          "branchId": "2199",
+          "totalAvailable": 66
+        },
+        {
+          "branchId": "21",
+          "totalAvailable": 44
+        },
+        {
+          "branchId": "14",
+          "totalAvailable": 30
+        },
+        {
+          "branchId": "10",
+          "totalAvailable": 54
+        },
+        {
+          "branchId": "40",
+          "totalAvailable": 37
+        },
+        {
+          "branchId": "8",
+          "totalAvailable": 22
+        },
+        {
+          "branchId": "9",
+          "totalAvailable": 45
+        }
+      ],
+      "department": {
+        "id": 4,
+        "name": "Bebidas",
+        "link": "bebidas",
+        "linkBanner": "",
+        "parentId": 1,
+        "type": "DEPARTAMENTO",
+        "icon": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasbebidas.svg",
+        "imageMenu": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasponta-de-gondulaice.jpg",
+        "linkImageMenu": "/smirnoff-ice",
+        "description": "Procurando Cervejas, Refrigerantes, Vinhos, Sucos e outras Bebidas pelo melhor preço? Aqui no Tenda Atacado você encontra uma variedade enorme de produtos e ainda economiza muito.\u003Cbr /\u003ESão diversos produtos em promoção. Acesse e confira!",
+        "metaDescription": "Atacado de bebidas no Tenda: cervejas, refrigerantes, águas, sucos e vinhos com preço baixo. Compre bebidas online e economize. Confira!\r\n\r\n",
+        "metaTitle": "Atacado de Bebidas: Cervejas, Sucos e mais | Tenda Atacado",
+        "gearSeoHtml": "\u003Ch2\u003EAtacado de bebidas no Tenda: variedade para o dia a dia, festas e o seu negócio\u003C/h2\u003E\r\n\u003Cp\u003EDo refrigerante do almoço à cerveja do churrasco, o atacado de bebidas do Tenda reúne mais de \u003Cstrong\u003E3 mil produtos com preço baixo\u003C/strong\u003E.\u003C/p\u003E\r\n\u003Cp\u003ETem opção para abastecer a geladeira de casa, preparar uma festa ou repor o estoque de bar, lanchonete e restaurante.\u003C/p\u003E\r\n\u003Cp\u003EComprar \u003Cstrong\u003Ebebidas no atacado\u003C/strong\u003E faz diferença no orçamento: no Tenda, o Preço Atacado reduz o valor por unidade quando você leva mais peças do mesmo item. O desconto é dado direto no carrinho.\u003C/p\u003E\r\n\u003Ch2\u003EBebidas não alcoólicas para todas as horas\u003C/h2\u003E\r\n\u003Cp\u003EAs \u003Cstrong\u003Ebebidas não alcoólicas\u003C/strong\u003E são as mais compradas na rotina. No Tenda você encontra:\u003C/p\u003E\r\n\u003Cul\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EÁguas:\u003C/strong\u003E mineral com e sem gás, saborizada e de coco, em garrafinhas e galões. Veja todas as opções em \u003Ca href=\"https://www.tendaatacado.com.br/aguas\"\u003Eáguas\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ERefrigerantes:\u003C/strong\u003E cola, guaraná, laranja, limão e versões sem açúcar, em lata, 1 litro e 2 litros. Confira os \u003Ca href=\"https://www.tendaatacado.com.br/refrigerantes\"\u003Erefrigerantes\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ESucos, chás e energéticos:\u003C/strong\u003E sucos prontos e integrais, refrescos em pó, chás gelados, isotônicos e energéticos. A seção de \u003Ca href=\"https://www.tendaatacado.com.br/sucos-e-refrescos\"\u003Esucos e refrescos\u003C/a\u003E é a escolha ideal para lancheira e festa infantil.\u003C/li\u003E\r\n\u003C/ul\u003E\r\n\u003Ch2\u003EBebidas alcoólicas para curtir com moderação\u003C/h2\u003E\r\n\u003Cp\u003EEntre as \u003Cstrong\u003Ebebidas alcoólicas\u003C/strong\u003E, a cerveja é a mais procurada. O Tenda tem \u003Ca href=\"https://www.tendaatacado.com.br/cervejas\"\u003Ecervejas\u003C/a\u003E tradicionais, puro malte, artesanais, IPA e sem álcool, em lata, long neck e garrafa.\u003C/p\u003E\r\n\u003Cp\u003EPara ocasiões especiais, há \u003Ca href=\"https://www.tendaatacado.com.br/vinhos\"\u003Evinhos\u003C/a\u003E tintos, brancos e rosés, sendo nacionais e importados, além de espumantes, whisky, vodka, gin, cachaça e drinks prontos.\u003C/p\u003E\r\n\u003Cp\u003E\u003Cstrong\u003EA venda de bebidas alcoólicas é proibida para menores de 18 anos.\u003C/strong\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas para festa: como calcular a quantidade?\u003C/h2\u003E\r\n\u003Cp\u003ENa hora de comprar \u003Cstrong\u003Ebebidas para festa\u003C/strong\u003E, considere o número de convidados, a duração do evento e o clima.\u003C/p\u003E\r\n\u003Cp\u003EEm dias quentes, o consumo de água, refrigerante e cerveja costuma subir, então vale reforçar essas opções e lembrar das bebidas sem álcool para menores de idade e motoristas.\u003C/p\u003E\r\n\u003Cp\u003EComprar tudo de uma vez no atacado ajuda a \u003Cstrong\u003Egarantir que nada falte e a pagar menos por unidade,\u003C/strong\u003E principalmente nos itens que saem em maior quantidade.\u003C/p\u003E\r\n\u003Cp\u003ELeia também: \u003Ca href=\"https://www.tendaatacado.com.br/dicas/estoque-de-bebidas/\"\u003EEstoque de bebidas: dicas para organizar e planejar\u003C/a\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas baratas e online, com a praticidade do Tenda\u003C/h2\u003E\r\n\u003Cp\u003EProcurando \u003Cstrong\u003Ebebidas baratas\u003C/strong\u003E? Além do Preço Atacado, o site e o aplicativo do Tenda trazem ofertas exclusivas.\u003C/p\u003E\r\n\u003Cp\u003EVocê compra \u003Cstrong\u003Ebebidas online a qualquer hora\u003C/strong\u003E e escolhe retirar na loja ou receber em casa, conforme a disponibilidade para o seu CEP.\u003C/p\u003E\r\n\u003Ch2\u003EPerguntas frequentes sobre atacado de bebidas\u003C/h2\u003E\r\n\u003Ch3\u003E1. Pessoa física pode comprar no atacado de bebidas do Tenda?\u003C/h3\u003E\r\n\u003Cp\u003ESim. O Tenda vende tanto para consumidores quanto para negócios. O desconto do Preço Atacado é aplicado automaticamente conforme a quantidade de unidades do mesmo produto no carrinho.\u003C/p\u003E\r\n\u003Ch3\u003E2. Quais bebidas compensa comprar em grande quantidade?\u003C/h3\u003E\r\n\u003Cp\u003EAs de consumo frequente e validade longa, como água mineral, refrigerantes, cervejas em lata e sucos de caixinha. Assim você aproveita o preço menor por unidade sem risco de perder produto.\u003C/p\u003E\r\n\u003Ch3\u003E3. Como armazenar bebidas depois da compra?\u003C/h3\u003E\r\n\u003Cp\u003EGuarde em local fresco, seco e longe da luz direta do sol. Vinhos devem ficar deitados e em temperatura estável. Siga sempre as orientações do rótulo. Para cervejas, evite deixar em temperatura ambiente após gelar.\u003C/p\u003E\r\n\u003Ch3\u003E4. O Tenda tem bebidas sem açúcar e sem álcool?\u003C/h3\u003E\r\n\u003Cp\u003ESim. Há refrigerantes sem açúcar, cervejas sem álcool, águas saborizadas e bebidas vegetais. Confira a composição na página de cada produto.\u003C/p\u003E\r\n\u003Ch3\u003E5. Posso comprar bebidas alcoólicas pelo site?\u003C/h3\u003E\r\n\u003Cp\u003ESim, para maiores de 18 anos. A venda de bebidas alcoólicas a menores de idade é proibida por lei.\u003C/p\u003E\r\n",
+        "hasChildren": false,
+        "featured": false,
+        "selfBrand": false,
+        "hasProducts": true,
+        "prohibitedMinors": false
+      },
+      "photos": [
+        {
+          "name": "7896623100912-27-05-2026-11-25-40-444",
+          "type": "jpg",
+          "contentType": "image/jpg",
+          "url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/7896623100912-27-05-2026-11-25-40-444.jpg"
+        }
+      ],
+      "urlVideo": "",
+      "gearSeoHtml": "",
+      "variationName": "",
+      "newness": false,
+      "anuncio": false,
+      "seller": {
+        "fantasyName": "Tenda",
+        "document": "01157555001186",
+        "status": true,
+        "commission": 0.01,
+        "id": 1,
+        "email": "tenda@tenda.com.br",
+        "dddCellPhone": "11",
+        "cellPhone": "40010040",
+        "dddComercialPhone": "11",
+        "comercialPhone": "40010040",
+        "address": {
+          "id": 7008590,
+          "zipCode": "07243580",
+          "addressLine1": "Rua Professor Joao Cavalheiro Salem",
+          "number": "365",
+          "addressLine2": "Galpao",
+          "state": "SP",
+          "city": "Guarulhos",
+          "district": "Guarulhos"
+        },
+        "logo": {
+          "name": "seller-logo-1706720235997",
+          "type": "webp",
+          "contentType": "image/webp",
+          "url": "https://tenda-bucket-prd.s3.sa-east-1.amazonaws.com/marketplace/product/seller/seller-logo-1706720235997.webp"
+        },
+        "slug": "tenda",
+        "tendaMainSeller": true
+      },
+      "onlyDelivery": false,
+      "promotions": [],
+      "safetyStock": 2,
+      "foodVoucher": true,
+      "prohibitedMinors": false
+    },
+    {
+      "id": 60266,
+      "sku": "000000000000944561-UN",
+      "barcode": "7896623100721",
+      "name": "Suco Integral Laranja Xandô 3L",
+      "url": "https://tendaatacado.com.br/produto/suco-integral-laranja-xando-3l",
+      "token": "suco-integral-laranja-xando-3l",
+      "thumbnail": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/944561-16-10-2024-10-16-39-650.jpg",
+      "price": 29.89,
+      "rating": 0,
+      "has_variations": false,
+      "currency": "R$",
+      "brand": "Xandô",
+      "brandToken": "xando",
+      "availability": "in_stock",
+      "totalStock": 500,
+      "description": "Suco de laranja integral, sem adição de açúcares. Laranja pura, fresca e mais nada! Prático e saboroso. Sua embalagem é 100% reciclável e possui certificação Kosher o que o torna autorizado para consumo dentro das normas religiosas, conforme as leis judaicas.\r\n",
+      "metaDescription": "Suco Integral Laranja Xandô 3L com preço especial no Tenda Atacado. Clique e Aproveite!",
+      "metaTitle": "Suco Integral Laranja Xandô 3L",
+      "deliveryAvailable": true,
+      "lockerAvailable": true,
+      "deliveryLongDistance": false,
+      "inventory": [
+        {
+          "branchId": "40",
+          "totalAvailable": 25
+        },
+        {
+          "branchId": "34",
+          "totalAvailable": 3
+        },
+        {
+          "branchId": "45",
+          "totalAvailable": 18
+        },
+        {
+          "branchId": "72",
+          "totalAvailable": 2
+        },
+        {
+          "branchId": "8",
+          "totalAvailable": 19
+        },
+        {
+          "branchId": "107",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "4",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "15",
+          "totalAvailable": 1
+        },
+        {
+          "branchId": "14",
+          "totalAvailable": 21
+        },
+        {
+          "branchId": "53",
+          "totalAvailable": 24
+        },
+        {
+          "branchId": "106",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "2198",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "140",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "43",
+          "totalAvailable": 17
+        },
+        {
+          "branchId": "10",
+          "totalAvailable": 33
+        },
+        {
+          "branchId": "44",
+          "totalAvailable": 9
+        },
+        {
+          "branchId": "20",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "2199",
+          "totalAvailable": 12
+        },
+        {
+          "branchId": "21",
+          "totalAvailable": 33
+        },
+        {
+          "branchId": "11",
+          "totalAvailable": 35
+        },
+        {
+          "branchId": "9",
+          "totalAvailable": 28
+        }
+      ],
+      "department": {
+        "id": 4,
+        "name": "Bebidas",
+        "link": "bebidas",
+        "linkBanner": "",
+        "parentId": 1,
+        "type": "DEPARTAMENTO",
+        "icon": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasbebidas.svg",
+        "imageMenu": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasponta-de-gondulaice.jpg",
+        "linkImageMenu": "/smirnoff-ice",
+        "description": "Procurando Cervejas, Refrigerantes, Vinhos, Sucos e outras Bebidas pelo melhor preço? Aqui no Tenda Atacado você encontra uma variedade enorme de produtos e ainda economiza muito.\u003Cbr /\u003ESão diversos produtos em promoção. Acesse e confira!",
+        "metaDescription": "Atacado de bebidas no Tenda: cervejas, refrigerantes, águas, sucos e vinhos com preço baixo. Compre bebidas online e economize. Confira!\r\n\r\n",
+        "metaTitle": "Atacado de Bebidas: Cervejas, Sucos e mais | Tenda Atacado",
+        "gearSeoHtml": "\u003Ch2\u003EAtacado de bebidas no Tenda: variedade para o dia a dia, festas e o seu negócio\u003C/h2\u003E\r\n\u003Cp\u003EDo refrigerante do almoço à cerveja do churrasco, o atacado de bebidas do Tenda reúne mais de \u003Cstrong\u003E3 mil produtos com preço baixo\u003C/strong\u003E.\u003C/p\u003E\r\n\u003Cp\u003ETem opção para abastecer a geladeira de casa, preparar uma festa ou repor o estoque de bar, lanchonete e restaurante.\u003C/p\u003E\r\n\u003Cp\u003EComprar \u003Cstrong\u003Ebebidas no atacado\u003C/strong\u003E faz diferença no orçamento: no Tenda, o Preço Atacado reduz o valor por unidade quando você leva mais peças do mesmo item. O desconto é dado direto no carrinho.\u003C/p\u003E\r\n\u003Ch2\u003EBebidas não alcoólicas para todas as horas\u003C/h2\u003E\r\n\u003Cp\u003EAs \u003Cstrong\u003Ebebidas não alcoólicas\u003C/strong\u003E são as mais compradas na rotina. No Tenda você encontra:\u003C/p\u003E\r\n\u003Cul\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EÁguas:\u003C/strong\u003E mineral com e sem gás, saborizada e de coco, em garrafinhas e galões. Veja todas as opções em \u003Ca href=\"https://www.tendaatacado.com.br/aguas\"\u003Eáguas\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ERefrigerantes:\u003C/strong\u003E cola, guaraná, laranja, limão e versões sem açúcar, em lata, 1 litro e 2 litros. Confira os \u003Ca href=\"https://www.tendaatacado.com.br/refrigerantes\"\u003Erefrigerantes\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ESucos, chás e energéticos:\u003C/strong\u003E sucos prontos e integrais, refrescos em pó, chás gelados, isotônicos e energéticos. A seção de \u003Ca href=\"https://www.tendaatacado.com.br/sucos-e-refrescos\"\u003Esucos e refrescos\u003C/a\u003E é a escolha ideal para lancheira e festa infantil.\u003C/li\u003E\r\n\u003C/ul\u003E\r\n\u003Ch2\u003EBebidas alcoólicas para curtir com moderação\u003C/h2\u003E\r\n\u003Cp\u003EEntre as \u003Cstrong\u003Ebebidas alcoólicas\u003C/strong\u003E, a cerveja é a mais procurada. O Tenda tem \u003Ca href=\"https://www.tendaatacado.com.br/cervejas\"\u003Ecervejas\u003C/a\u003E tradicionais, puro malte, artesanais, IPA e sem álcool, em lata, long neck e garrafa.\u003C/p\u003E\r\n\u003Cp\u003EPara ocasiões especiais, há \u003Ca href=\"https://www.tendaatacado.com.br/vinhos\"\u003Evinhos\u003C/a\u003E tintos, brancos e rosés, sendo nacionais e importados, além de espumantes, whisky, vodka, gin, cachaça e drinks prontos.\u003C/p\u003E\r\n\u003Cp\u003E\u003Cstrong\u003EA venda de bebidas alcoólicas é proibida para menores de 18 anos.\u003C/strong\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas para festa: como calcular a quantidade?\u003C/h2\u003E\r\n\u003Cp\u003ENa hora de comprar \u003Cstrong\u003Ebebidas para festa\u003C/strong\u003E, considere o número de convidados, a duração do evento e o clima.\u003C/p\u003E\r\n\u003Cp\u003EEm dias quentes, o consumo de água, refrigerante e cerveja costuma subir, então vale reforçar essas opções e lembrar das bebidas sem álcool para menores de idade e motoristas.\u003C/p\u003E\r\n\u003Cp\u003EComprar tudo de uma vez no atacado ajuda a \u003Cstrong\u003Egarantir que nada falte e a pagar menos por unidade,\u003C/strong\u003E principalmente nos itens que saem em maior quantidade.\u003C/p\u003E\r\n\u003Cp\u003ELeia também: \u003Ca href=\"https://www.tendaatacado.com.br/dicas/estoque-de-bebidas/\"\u003EEstoque de bebidas: dicas para organizar e planejar\u003C/a\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas baratas e online, com a praticidade do Tenda\u003C/h2\u003E\r\n\u003Cp\u003EProcurando \u003Cstrong\u003Ebebidas baratas\u003C/strong\u003E? Além do Preço Atacado, o site e o aplicativo do Tenda trazem ofertas exclusivas.\u003C/p\u003E\r\n\u003Cp\u003EVocê compra \u003Cstrong\u003Ebebidas online a qualquer hora\u003C/strong\u003E e escolhe retirar na loja ou receber em casa, conforme a disponibilidade para o seu CEP.\u003C/p\u003E\r\n\u003Ch2\u003EPerguntas frequentes sobre atacado de bebidas\u003C/h2\u003E\r\n\u003Ch3\u003E1. Pessoa física pode comprar no atacado de bebidas do Tenda?\u003C/h3\u003E\r\n\u003Cp\u003ESim. O Tenda vende tanto para consumidores quanto para negócios. O desconto do Preço Atacado é aplicado automaticamente conforme a quantidade de unidades do mesmo produto no carrinho.\u003C/p\u003E\r\n\u003Ch3\u003E2. Quais bebidas compensa comprar em grande quantidade?\u003C/h3\u003E\r\n\u003Cp\u003EAs de consumo frequente e validade longa, como água mineral, refrigerantes, cervejas em lata e sucos de caixinha. Assim você aproveita o preço menor por unidade sem risco de perder produto.\u003C/p\u003E\r\n\u003Ch3\u003E3. Como armazenar bebidas depois da compra?\u003C/h3\u003E\r\n\u003Cp\u003EGuarde em local fresco, seco e longe da luz direta do sol. Vinhos devem ficar deitados e em temperatura estável. Siga sempre as orientações do rótulo. Para cervejas, evite deixar em temperatura ambiente após gelar.\u003C/p\u003E\r\n\u003Ch3\u003E4. O Tenda tem bebidas sem açúcar e sem álcool?\u003C/h3\u003E\r\n\u003Cp\u003ESim. Há refrigerantes sem açúcar, cervejas sem álcool, águas saborizadas e bebidas vegetais. Confira a composição na página de cada produto.\u003C/p\u003E\r\n\u003Ch3\u003E5. Posso comprar bebidas alcoólicas pelo site?\u003C/h3\u003E\r\n\u003Cp\u003ESim, para maiores de 18 anos. A venda de bebidas alcoólicas a menores de idade é proibida por lei.\u003C/p\u003E\r\n",
+        "hasChildren": false,
+        "featured": false,
+        "selfBrand": false,
+        "hasProducts": true,
+        "prohibitedMinors": false
+      },
+      "photos": [
+        {
+          "name": "944561-16-10-2024-10-16-39-650",
+          "type": "jpg",
+          "contentType": "image/jpg",
+          "url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/944561-16-10-2024-10-16-39-650.jpg"
+        }
+      ],
+      "specifications": [
+        {
+          "id": 196224,
+          "name": "Categoria",
+          "value": "Bebidas"
+        },
+        {
+          "id": 196225,
+          "name": "Conteúdo da Embalagem",
+          "value": "Suco"
+        },
+        {
+          "id": 196223,
+          "name": "Marca",
+          "value": "Xandô "
+        }
+      ],
+      "urlVideo": "",
+      "gearSeoHtml": "",
+      "variationName": "",
+      "newness": false,
+      "anuncio": false,
+      "seller": {
+        "fantasyName": "Tenda",
+        "document": "01157555001186",
+        "status": true,
+        "commission": 0.01,
+        "id": 1,
+        "email": "tenda@tenda.com.br",
+        "dddCellPhone": "11",
+        "cellPhone": "40010040",
+        "dddComercialPhone": "11",
+        "comercialPhone": "40010040",
+        "address": {
+          "id": 7008590,
+          "zipCode": "07243580",
+          "addressLine1": "Rua Professor Joao Cavalheiro Salem",
+          "number": "365",
+          "addressLine2": "Galpao",
+          "state": "SP",
+          "city": "Guarulhos",
+          "district": "Guarulhos"
+        },
+        "logo": {
+          "name": "seller-logo-1706720235997",
+          "type": "webp",
+          "contentType": "image/webp",
+          "url": "https://tenda-bucket-prd.s3.sa-east-1.amazonaws.com/marketplace/product/seller/seller-logo-1706720235997.webp"
+        },
+        "slug": "tenda",
+        "tendaMainSeller": true
+      },
+      "onlyDelivery": false,
+      "promotions": [],
+      "safetyStock": 2,
+      "foodVoucher": true,
+      "prohibitedMinors": false
+    },
+    {
+      "id": 60270,
+      "sku": "000000000000944550-UN",
+      "barcode": "7896623100714",
+      "name": "Suco Integral Laranja Xandô 1,5L",
+      "url": "https://tendaatacado.com.br/produto/suco-integral-laranja-xando-1-5l",
+      "token": "suco-integral-laranja-xando-1-5l",
+      "thumbnail": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/944550-16-10-2024-10-22-08-945.jpg",
+      "price": 16.89,
+      "rating": 0,
+      "has_variations": false,
+      "currency": "R$",
+      "brand": "Xandô",
+      "brandToken": "xando",
+      "availability": "in_stock",
+      "totalStock": 500,
+      "description": "Suco de laranja integral, sem adição de açucares. Laranja pura, fresca e mais nada! Pratico e saboroso. Sua embalagem é 100% reciclável e possui certificação Kosher o que o torna autorizado para consumo dentro das normas religiosas, conforme as leis judaicas.\r\n",
+      "metaDescription": "Suco Integral Laranja Xandô 1,5L com preço especial no Tenda Atacado. Clique e Aproveite!",
+      "metaTitle": "Suco Integral Laranja Xandô 1,5L",
+      "deliveryAvailable": true,
+      "lockerAvailable": true,
+      "deliveryLongDistance": false,
+      "inventory": [
+        {
+          "branchId": "11",
+          "totalAvailable": 56
+        },
+        {
+          "branchId": "20",
+          "totalAvailable": 54
+        },
+        {
+          "branchId": "4",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "107",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "8",
+          "totalAvailable": 48
+        },
+        {
+          "branchId": "72",
+          "totalAvailable": 73
+        },
+        {
+          "branchId": "106",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "2198",
+          "totalAvailable": 0
+        },
+        {
+          "branchId": "14",
+          "totalAvailable": 59
+        },
+        {
+          "branchId": "34",
+          "totalAvailable": 28
+        },
+        {
+          "branchId": "45",
+          "totalAvailable": 17
+        },
+        {
+          "branchId": "15",
+          "totalAvailable": 89
+        },
+        {
+          "branchId": "53",
+          "totalAvailable": 81
+        },
+        {
+          "branchId": "43",
+          "totalAvailable": 55
+        },
+        {
+          "branchId": "2199",
+          "totalAvailable": 63
+        },
+        {
+          "branchId": "44",
+          "totalAvailable": 41
+        },
+        {
+          "branchId": "10",
+          "totalAvailable": 119
+        },
+        {
+          "branchId": "21",
+          "totalAvailable": 89
+        },
+        {
+          "branchId": "9",
+          "totalAvailable": 58
+        },
+        {
+          "branchId": "140",
+          "totalAvailable": 18
+        },
+        {
+          "branchId": "40",
+          "totalAvailable": 59
+        }
+      ],
+      "department": {
+        "id": 4,
+        "name": "Bebidas",
+        "link": "bebidas",
+        "linkBanner": "",
+        "parentId": 1,
+        "type": "DEPARTAMENTO",
+        "icon": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasbebidas.svg",
+        "imageMenu": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/bebidasbebidasponta-de-gondulaice.jpg",
+        "linkImageMenu": "/smirnoff-ice",
+        "description": "Procurando Cervejas, Refrigerantes, Vinhos, Sucos e outras Bebidas pelo melhor preço? Aqui no Tenda Atacado você encontra uma variedade enorme de produtos e ainda economiza muito.\u003Cbr /\u003ESão diversos produtos em promoção. Acesse e confira!",
+        "metaDescription": "Atacado de bebidas no Tenda: cervejas, refrigerantes, águas, sucos e vinhos com preço baixo. Compre bebidas online e economize. Confira!\r\n\r\n",
+        "metaTitle": "Atacado de Bebidas: Cervejas, Sucos e mais | Tenda Atacado",
+        "gearSeoHtml": "\u003Ch2\u003EAtacado de bebidas no Tenda: variedade para o dia a dia, festas e o seu negócio\u003C/h2\u003E\r\n\u003Cp\u003EDo refrigerante do almoço à cerveja do churrasco, o atacado de bebidas do Tenda reúne mais de \u003Cstrong\u003E3 mil produtos com preço baixo\u003C/strong\u003E.\u003C/p\u003E\r\n\u003Cp\u003ETem opção para abastecer a geladeira de casa, preparar uma festa ou repor o estoque de bar, lanchonete e restaurante.\u003C/p\u003E\r\n\u003Cp\u003EComprar \u003Cstrong\u003Ebebidas no atacado\u003C/strong\u003E faz diferença no orçamento: no Tenda, o Preço Atacado reduz o valor por unidade quando você leva mais peças do mesmo item. O desconto é dado direto no carrinho.\u003C/p\u003E\r\n\u003Ch2\u003EBebidas não alcoólicas para todas as horas\u003C/h2\u003E\r\n\u003Cp\u003EAs \u003Cstrong\u003Ebebidas não alcoólicas\u003C/strong\u003E são as mais compradas na rotina. No Tenda você encontra:\u003C/p\u003E\r\n\u003Cul\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003EÁguas:\u003C/strong\u003E mineral com e sem gás, saborizada e de coco, em garrafinhas e galões. Veja todas as opções em \u003Ca href=\"https://www.tendaatacado.com.br/aguas\"\u003Eáguas\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ERefrigerantes:\u003C/strong\u003E cola, guaraná, laranja, limão e versões sem açúcar, em lata, 1 litro e 2 litros. Confira os \u003Ca href=\"https://www.tendaatacado.com.br/refrigerantes\"\u003Erefrigerantes\u003C/a\u003E.\u003C/li\u003E\r\n  \u003Cli\u003E\u003Cstrong\u003ESucos, chás e energéticos:\u003C/strong\u003E sucos prontos e integrais, refrescos em pó, chás gelados, isotônicos e energéticos. A seção de \u003Ca href=\"https://www.tendaatacado.com.br/sucos-e-refrescos\"\u003Esucos e refrescos\u003C/a\u003E é a escolha ideal para lancheira e festa infantil.\u003C/li\u003E\r\n\u003C/ul\u003E\r\n\u003Ch2\u003EBebidas alcoólicas para curtir com moderação\u003C/h2\u003E\r\n\u003Cp\u003EEntre as \u003Cstrong\u003Ebebidas alcoólicas\u003C/strong\u003E, a cerveja é a mais procurada. O Tenda tem \u003Ca href=\"https://www.tendaatacado.com.br/cervejas\"\u003Ecervejas\u003C/a\u003E tradicionais, puro malte, artesanais, IPA e sem álcool, em lata, long neck e garrafa.\u003C/p\u003E\r\n\u003Cp\u003EPara ocasiões especiais, há \u003Ca href=\"https://www.tendaatacado.com.br/vinhos\"\u003Evinhos\u003C/a\u003E tintos, brancos e rosés, sendo nacionais e importados, além de espumantes, whisky, vodka, gin, cachaça e drinks prontos.\u003C/p\u003E\r\n\u003Cp\u003E\u003Cstrong\u003EA venda de bebidas alcoólicas é proibida para menores de 18 anos.\u003C/strong\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas para festa: como calcular a quantidade?\u003C/h2\u003E\r\n\u003Cp\u003ENa hora de comprar \u003Cstrong\u003Ebebidas para festa\u003C/strong\u003E, considere o número de convidados, a duração do evento e o clima.\u003C/p\u003E\r\n\u003Cp\u003EEm dias quentes, o consumo de água, refrigerante e cerveja costuma subir, então vale reforçar essas opções e lembrar das bebidas sem álcool para menores de idade e motoristas.\u003C/p\u003E\r\n\u003Cp\u003EComprar tudo de uma vez no atacado ajuda a \u003Cstrong\u003Egarantir que nada falte e a pagar menos por unidade,\u003C/strong\u003E principalmente nos itens que saem em maior quantidade.\u003C/p\u003E\r\n\u003Cp\u003ELeia também: \u003Ca href=\"https://www.tendaatacado.com.br/dicas/estoque-de-bebidas/\"\u003EEstoque de bebidas: dicas para organizar e planejar\u003C/a\u003E\u003C/p\u003E\r\n\u003Ch2\u003EBebidas baratas e online, com a praticidade do Tenda\u003C/h2\u003E\r\n\u003Cp\u003EProcurando \u003Cstrong\u003Ebebidas baratas\u003C/strong\u003E? Além do Preço Atacado, o site e o aplicativo do Tenda trazem ofertas exclusivas.\u003C/p\u003E\r\n\u003Cp\u003EVocê compra \u003Cstrong\u003Ebebidas online a qualquer hora\u003C/strong\u003E e escolhe retirar na loja ou receber em casa, conforme a disponibilidade para o seu CEP.\u003C/p\u003E\r\n\u003Ch2\u003EPerguntas frequentes sobre atacado de bebidas\u003C/h2\u003E\r\n\u003Ch3\u003E1. Pessoa física pode comprar no atacado de bebidas do Tenda?\u003C/h3\u003E\r\n\u003Cp\u003ESim. O Tenda vende tanto para consumidores quanto para negócios. O desconto do Preço Atacado é aplicado automaticamente conforme a quantidade de unidades do mesmo produto no carrinho.\u003C/p\u003E\r\n\u003Ch3\u003E2. Quais bebidas compensa comprar em grande quantidade?\u003C/h3\u003E\r\n\u003Cp\u003EAs de consumo frequente e validade longa, como água mineral, refrigerantes, cervejas em lata e sucos de caixinha. Assim você aproveita o preço menor por unidade sem risco de perder produto.\u003C/p\u003E\r\n\u003Ch3\u003E3. Como armazenar bebidas depois da compra?\u003C/h3\u003E\r\n\u003Cp\u003EGuarde em local fresco, seco e longe da luz direta do sol. Vinhos devem ficar deitados e em temperatura estável. Siga sempre as orientações do rótulo. Para cervejas, evite deixar em temperatura ambiente após gelar.\u003C/p\u003E\r\n\u003Ch3\u003E4. O Tenda tem bebidas sem açúcar e sem álcool?\u003C/h3\u003E\r\n\u003Cp\u003ESim. Há refrigerantes sem açúcar, cervejas sem álcool, águas saborizadas e bebidas vegetais. Confira a composição na página de cada produto.\u003C/p\u003E\r\n\u003Ch3\u003E5. Posso comprar bebidas alcoólicas pelo site?\u003C/h3\u003E\r\n\u003Cp\u003ESim, para maiores de 18 anos. A venda de bebidas alcoólicas a menores de idade é proibida por lei.\u003C/p\u003E\r\n",
+        "hasChildren": false,
+        "featured": false,
+        "selfBrand": false,
+        "hasProducts": true,
+        "prohibitedMinors": false
+      },
+      "photos": [
+        {
+          "name": "944550-16-10-2024-10-22-08-945",
+          "type": "jpg",
+          "contentType": "image/jpg",
+          "url": "https://d3gdr9n5lqb5z7.cloudfront.net/fotos/944550-16-10-2024-10-22-08-945.jpg"
+        }
+      ],
+      "specifications": [
+        {
+          "id": 196227,
+          "name": "Categoria",
+          "value": "Bebidas"
+        },
+        {
+          "id": 196228,
+          "name": "Conteúdo da Embalagem",
+          "value": "Suco"
+        },
+        {
+          "id": 196226,
+          "name": "Marca",
+          "value": "Xandô "
+        }
+      ],
+      "urlVideo": "",
+      "gearSeoHtml": "",
+      "variationName": "",
+      "newness": false,
+      "anuncio": false,
+      "seller": {
+        "fantasyName": "Tenda",
+        "document": "01157555001186",
+        "status": true,
+        "commission": 0.01,
+        "id": 1,
+        "email": "tenda@tenda.com.br",
+        "dddCellPhone": "11",
+        "cellPhone": "40010040",
+        "dddComercialPhone": "11",
+        "comercialPhone": "40010040",
+        "address": {
+          "id": 7008590,
+          "zipCode": "07243580",
+          "addressLine1": "Rua Professor Joao Cavalheiro Salem",
+          "number": "365",
+          "addressLine2": "Galpao",
+          "state": "SP",
+          "city": "Guarulhos",
+          "district": "Guarulhos"
+        },
+        "logo": {
+          "name": "seller-logo-1706720235997",
+          "type": "webp",
+          "contentType": "image/webp",
+          "url": "https://tenda-bucket-prd.s3.sa-east-1.amazonaws.com/marketplace/product/seller/seller-logo-1706720235997.webp"
+        },
+        "slug": "tenda",
+        "tendaMainSeller": true
+      },
+      "onlyDelivery": false,
+      "promotions": [],
+      "safetyStock": 2,
+      "foodVoucher": true,
+      "prohibitedMinors": false
+    }
+  ],
+  "termos": "Suco Tangerina Xandô 1,5L;Suco Integral Laranja Xandô 3L;Suco Integral Laranja Xandô 1,5L;Leite Pasteurizado Homogeneizado Tipo A Integral Xandô Garrafa 1l;Leite Pasteurizado Homogeneizado Tipo A Semidesnatado Xandô Garrafa 1l"
+}

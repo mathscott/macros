@@ -575,6 +575,17 @@ header{position:sticky;top:0;z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.08)}.top
       .pc-form-grid{display:grid;gap:8px}
       .pc-form-grid input,.pc-form-grid select,.pc-form-grid textarea{width:100%;border:1px solid var(--pc-line);background:var(--pc-bg);border-radius:10px;padding:8px 11px;color:var(--pc-tx)}
       .pc-form-grid label{display:block;font-size:12px;color:var(--pc-mut);margin:6px 0 3px}
+      .pc-price-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+      .pc-price-card{padding:12px;gap:7px}
+      .pc-price-img{height:132px;display:grid;place-items:center;background:#fff;border-radius:10px;overflow:hidden}
+      .pc-price-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+      .pc-price-noimg{color:var(--pc-mut);font-size:12px}
+      .pc-price-nm{font-size:13.5px;line-height:1.3}
+      .pc-price-foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:auto;padding-top:6px}
+      .pc-price-val{font-size:19px;font-weight:800;color:var(--pc-m);font-variant-numeric:tabular-nums}
+      .pc-price-link{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+      .pc-stock-ok{color:#2f8a50;font-weight:700}
+      .pc-stock-out{color:#d92d20;font-weight:700}
     }
     @media (min-width: 1024px) and (max-height: 700px){
       body{overflow:auto;height:auto}
@@ -2461,6 +2472,7 @@ render();
         <button type="button" class="on" data-pctab="diario">Diário</button>
         <button type="button" data-pctab="alimentos">Alimentos</button>
         <button type="button" data-pctab="receitas">Receitas</button>
+        <button type="button" data-pctab="precos">Preços</button>
         <button type="button" data-pctab="progresso">Resumo</button>
         <button type="button" data-pctab="metas">Metas</button>
       </nav>
@@ -2586,6 +2598,19 @@ render();
   var pcCatTbcaReqId = 0;
   var pcRecQuery = "";
   var pcRecMealId = "";
+
+  // Prices tab state (Tenda Atacado)
+  var pcPriceQuery = "";
+  var pcPriceSearchedQuery = "";
+  var pcPriceProducts = [];
+  var pcPricePage = 0;
+  var pcPriceTotalPages = 0;
+  var pcPriceTotal = 0;
+  var pcPriceLoading = false;
+  var pcPriceLoaded = false;
+  var pcPriceHasMore = false;
+  var pcPriceError = "";
+  var pcPriceReqId = 0;
 
   // Picker modal state
   var pkTarget = null;
@@ -3068,6 +3093,125 @@ render();
     document.getElementById("pcRecNew").onclick = function(){ pcOpenRecipeEditor(null); };
   }
 
+  function pcRenderPriceResults(){
+    var host = document.getElementById("pcPriceResults");
+    if(!host) return;
+    var query = pcPriceSearchedQuery;
+    if(!query){
+      host.innerHTML = '<div class="pc-box"><p class="pc-sub" style="margin:0">Digite o nome de um produto para buscar os preços no Tenda Atacado.</p></div>';
+      return;
+    }
+    if(pcPriceLoading && !pcPriceProducts.length){
+      host.innerHTML = '<div class="pc-box"><p class="pc-sub" style="margin:0">Buscando preços no Tenda Atacado...</p></div>';
+      return;
+    }
+    if(pcPriceError && !pcPriceProducts.length){
+      host.innerHTML = '<div class="pc-box"><p class="pc-sub" style="margin:0;color:#e5372b">'+esc(pcPriceError)+'</p></div>';
+      return;
+    }
+    if(!pcPriceProducts.length){
+      host.innerHTML = '<div class="pc-box"><p class="pc-sub" style="margin:0">Nenhum produto encontrado para “'+esc(query)+'”.</p></div>';
+      return;
+    }
+    var cards = pcPriceProducts.map(function(p){
+      var name = p.name || "Produto";
+      var price = isFinite(Number(p.price)) && Number(p.price) > 0 ? brl(Number(p.price)) : "—";
+      var stockValue = (p.stock === undefined || p.stock === null) ? NaN : Number(p.stock);
+      var hasStock = Number.isFinite(stockValue);
+      var stockClass = "";
+      var stockLabel;
+      if (hasStock) {
+        stockClass = stockValue > 0 ? "pc-stock-ok" : "pc-stock-out";
+        stockLabel = stockValue > 0 ? "Em estoque · " + stockValue + " un." : "Sem estoque";
+      } else {
+        stockLabel = p.availability === "in_stock" ? "Em estoque" : (p.availability === "out_of_stock" ? "Sem estoque" : (p.availability || ""));
+      }
+      var img = p.thumbnail ? '<img src="'+esc(p.thumbnail)+'" alt="'+esc(name)+'" loading="lazy">' : '<span class="pc-price-noimg">Sem foto</span>';
+      return '<article class="pc-fcard pc-price-card">' +
+        '<div class="pc-price-img">'+img+'</div>' +
+        '<div class="pc-fcard-top"><strong class="pc-price-nm">'+esc(name)+'</strong></div>' +
+        (p.brand ? '<div class="pc-sub">'+esc(p.brand)+'</div>' : '') +
+        '<div class="pc-price-foot"><span class="pc-price-val">'+price+'</span>' + (stockLabel ? '<span class="pc-sub ' + stockClass + '">'+esc(stockLabel)+'</span>' : '') + '</div>' +
+        (p.url ? '<div class="pc-fcard-acts"><a class="pc-btn sec sm pc-price-link" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Ver produto</a></div>' : '') +
+      '</article>';
+    }).join("");
+    var totalLabel = pcPriceTotal === 1 ? "1 produto" : pcPriceTotal + " produtos";
+    var pageLabel = pcPriceTotalPages ? " · página " + pcPricePage + " de " + pcPriceTotalPages : "";
+    host.innerHTML =
+      '<div class="pc-sub" style="margin:0 2px 10px">'+totalLabel+pageLabel+(pcPriceLoading ? " · carregando..." : "")+(pcPriceError ? " · " + esc(pcPriceError) : "")+'</div>' +
+      '<div class="pc-price-grid">'+cards+'</div>' +
+      (pcPriceHasMore ? '<div style="text-align:center;margin-top:14px"><button type="button" class="pc-btn sec" id="pcPriceMore"'+(pcPriceLoading ? " disabled" : "")+'>'+(pcPriceLoading ? "Carregando..." : "Carregar mais")+'</button></div>' : '');
+    var more = document.getElementById("pcPriceMore");
+    if(more) more.onclick = function(){ pcPriceSearch(false); };
+  }
+
+  async function pcPriceSearch(reset){
+    var query = reset ? pcPriceQuery.trim() : pcPriceSearchedQuery;
+    if(reset){
+      pcPriceReqId++;
+      pcPriceSearchedQuery = query;
+      pcPriceProducts = [];
+      pcPricePage = 0;
+      pcPriceTotalPages = 0;
+      pcPriceTotal = 0;
+      pcPriceHasMore = false;
+      pcPriceLoaded = false;
+      pcPriceError = "";
+      pcPriceLoading = false;
+    }
+    if(!query){
+      pcPriceError = "";
+      pcPriceLoaded = true;
+      pcRenderPriceResults();
+      return;
+    }
+    if(!reset && (pcPriceLoading || !pcPriceHasMore)) return;
+    var reqId = pcPriceReqId, page = reset ? 1 : pcPricePage + 1;
+    pcPriceLoading = true;
+    pcPriceError = "";
+    pcRenderPriceResults();
+    try {
+      var params = new URLSearchParams({q: query, page: String(page)});
+      var response = await fetch("/api/tenda?" + params.toString());
+      var data = await response.json().catch(function(){ return {}; });
+      if(reqId !== pcPriceReqId) return;
+      if(!response.ok) throw new Error(data && data.error || "Erro ao buscar preços.");
+      var pageProducts = Array.isArray(data.products) ? data.products : [];
+      pcPriceProducts = page > 1 ? pcPriceProducts.concat(pageProducts) : pageProducts;
+      pcPricePage = Number(data.current_page) || page;
+      pcPriceTotalPages = Number(data.total_pages) || 0;
+      pcPriceTotal = Number(data.total_products) || pcPriceProducts.length;
+      pcPriceHasMore = pcPricePage < pcPriceTotalPages && pageProducts.length > 0;
+      pcPriceLoaded = true;
+    } catch(error) {
+      if(reqId !== pcPriceReqId) return;
+      pcPriceError = error && error.message ? error.message : "Erro ao buscar preços.";
+      pcPriceLoaded = true;
+    }
+    if(reqId === pcPriceReqId){
+      pcPriceLoading = false;
+      pcRenderPriceResults();
+    }
+  }
+
+  function pcRenderPricesTab(){
+    pcWrap.className = "pc-wrap pc-page";
+    pcWrap.innerHTML = '<div class="pc-page-single">' +
+      '<div class="pc-box"><div class="pc-toolbar">' +
+        '<input type="search" class="pc-search" id="pcPriceQ" placeholder="Buscar preços no Tenda Atacado..." value="'+esc(pcPriceQuery)+'" autocomplete="off">' +
+        '<button type="button" class="pc-btn" id="pcPriceGo">Buscar</button>' +
+      '</div><p class="pc-sub" style="margin:8px 0 0">Consulte preços e disponibilidade de produtos no Tenda Atacado (estoque do branch 51).</p></div>' +
+      '<div id="pcPriceResults"></div>' +
+    '</div>';
+    var input = document.getElementById("pcPriceQ");
+    input.oninput = function(e){ pcPriceQuery = e.target.value; };
+    input.onkeydown = function(e){
+      if(e.key === "Enter"){ e.preventDefault(); pcPriceSearch(true); }
+    };
+    document.getElementById("pcPriceGo").onclick = function(){ pcPriceSearch(true); };
+    pcRenderPriceResults();
+  }
+
   function pcComputePeriodSummary(start, end){
     if(!start || !end) return {error:"Selecione as duas datas."};
     if(start > end) return {error:"A data inicial deve ser anterior ou igual à data final."};
@@ -3322,6 +3466,7 @@ render();
       pcSelBar.classList.remove("on");
       if(pcTab === "alimentos") pcRenderFoodsTab();
       else if(pcTab === "receitas") pcRenderRecipesTab();
+      else if(pcTab === "precos") pcRenderPricesTab();
       else if(pcTab === "progresso") pcRenderProgressTab();
       else if(pcTab === "metas") pcRenderMetasTab();
     }

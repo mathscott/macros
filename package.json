@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "wrangler pages dev . --ip 0.0.0.0 --port 8888 --compatibility-date=2026-12-13",
-    "test": "node --test tests/assistant.test.mjs"
+    "test": "node --test tests/assistant.test.mjs tests/tenda.test.mjs"
   },
   "keywords": [],
   "author": "",
