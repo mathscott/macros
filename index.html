@@ -4485,7 +4485,15 @@ render();
     }
 
     pcLp = false; pcPendRow = null; pcHoldArmed = false;
-    if(pcSelectionMode || e.target.closest("input, button, label")) return;
+    if(pcSelectionMode){
+      if(e.target.closest("input, button, label, .pc-meal-hd")) return;
+      var selRow = e.target.closest(".pc-row");
+      if(!selRow) return;
+      pcSx = e.clientX; pcSy = e.clientY;
+      pcPendRow = selRow; pcPointerId = e.pointerId;
+      return;
+    }
+    if(e.target.closest("input, button, label")) return;
     var row = e.target.closest(".pc-row");
     if(!row) return;
     pcSx = e.clientX; pcSy = e.clientY; pcPendX = e.clientX; pcPendY = e.clientY;
@@ -4520,7 +4528,15 @@ render();
     if(Math.abs(e.clientX - pcSx) + Math.abs(e.clientY - pcSy) > 6){
       clearTimeout(pcLpT); pcLpT = null;
       var r = pcPendRow; pcPendRow = null; pcHoldArmed = false;
-      if(r.isConnected){ pcLp = true; pcStartRowDrag(r, [r], e.clientX, e.clientY); }
+      if(r.isConnected){
+        if(pcSelectionMode){
+          var dragged = [].slice.call(pcWrap.querySelectorAll(".pc-row")).filter(function(node){ return pcMsel[node.dataset.pcU]; });
+          if(dragged.indexOf(r) < 0) dragged = [r];
+          pcLp = true; pcStartRowDrag(r, dragged, e.clientX, e.clientY);
+        }else{
+          pcLp = true; pcStartRowDrag(r, [r], e.clientX, e.clientY);
+        }
+      }
     }
   });
   ["pointerup","pointercancel"].forEach(function(evName){
